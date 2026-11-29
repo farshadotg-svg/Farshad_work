@@ -54,9 +54,19 @@ def replace_once(old, new, label):
 
 firebase_bridge_old = "fbAuth=fbApp.auth();   fbDb=fbApp.firestore();   try{fbStorage=fbApp.storage()}catch(storageError){fbStorage=null}   window.cloudReady=!!(fbAuth&&fbDb);"
 firebase_bridge_new = "fbAuth=fbApp.auth();   fbDb=fbApp.firestore();   window.fbAuth=fbAuth;window.fbDb=fbDb;   try{fbStorage=fbApp.storage()}catch(storageError){fbStorage=null}   window.cloudReady=!!(fbAuth&&fbDb);"
+firebase_bridge_old_multiline = "  fbAuth=fbApp.auth();\\n  fbDb=fbApp.firestore();\\n  try{fbStorage=fbApp.storage()}catch(storageError){fbStorage=null}\\n  window.cloudReady=!!(fbAuth&&fbDb);"
+firebase_bridge_new_multiline = "  fbAuth=fbApp.auth();\\n  fbDb=fbApp.firestore();\\n  window.fbAuth=fbAuth;window.fbDb=fbDb;\\n  try{fbStorage=fbApp.storage()}catch(storageError){fbStorage=null}\\n  window.cloudReady=!!(fbAuth&&fbDb);"
 if html.count(firebase_bridge_old) == 1:
     html = html.replace(firebase_bridge_old, firebase_bridge_new, 1)
-elif html.count(firebase_bridge_new) != 1:
+elif html.count(firebase_bridge_new) == 1:
+    pass
+elif html.count(firebase_bridge_old_multiline) == 1:
+    html = html.replace(firebase_bridge_old_multiline, firebase_bridge_new_multiline, 1)
+elif html.count(firebase_bridge_new_multiline) == 1:
+    pass
+elif "window.fbAuth=fbAuth;window.fbDb=fbDb;" in html and "fbAuth=fbApp.auth();" in html and "fbDb=fbApp.firestore();" in html:
+    pass
+else:
     raise SystemExit("Firebase initialization anchor changed unexpectedly; refusing an unsafe patch.")
 
 old_contact = "async function pickCustomerContact(){if(!('contacts' in navigator)||typeof navigator.contacts.select!=='function'){alert('انتخاب مستقیم مخاطب در این مرورگر پشتیبانی نمی‌شود. نام و شماره را دستی وارد کن؛ برنامه برای دفعات بعد شماره را به خاطر می‌سپارد.');return}try{const contacts=await navigator.contacts.select(['name','tel'],{multiple:false});if(!contacts||!contacts.length)return;const c=contacts[0],name=(c.name&&c.name[0]||'').trim(),phone=(c.tel&&c.tel[0]||'').trim();if(name)$('customer').value=name;if(phone)$('customerPhone').value=phone;$('customerPhone').dataset.edited='1';if(name&&phone)rememberCustomerPhone(name,phone);updatePreview()}catch(e){if(e&&e.name!=='AbortError')alert('مخاطب انتخاب نشد. می‌توانی نام و شماره را دستی وارد کنی.')}}"
