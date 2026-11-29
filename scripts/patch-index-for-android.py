@@ -79,16 +79,6 @@ if html.count(old_gallery_picker) != 2:
     raise SystemExit(f"Expected two direct gallery picker anchors, found {html.count(old_gallery_picker)}.")
 html = html.replace(old_gallery_picker, new_gallery_picker)
 
-replace_once(
-    '<div class="invoice-crop-actions"><button type="button" id="invoiceCropConfirm" class="primary">تأیید برش</button>',
-    '<div class="invoice-crop-actions"><button type="button" id="invoiceCropRotate">چرخش ۹۰° ↻</button><button type="button" id="invoiceCropConfirm" class="primary">تأیید برش</button>',
-    "crop rotate button"
-)
-replace_once(
-    "img.onload=()=>{modal.classList.add('show');document.body.style.overflow='hidden';requestAnimationFrame(layout)};img.onerror=()=>close(null,new Error('Image could not be opened'));img.src=url;",
-    "img.onload=()=>{modal.classList.add('show');document.body.style.overflow='hidden';requestAnimationFrame(layout)};img.onerror=()=>close(null,new Error('Image could not be opened'));$('invoiceCropRotate').onclick=()=>{try{const c=document.createElement('canvas');c.width=img.naturalHeight;c.height=img.naturalWidth;const cx=c.getContext('2d');cx.translate(c.width/2,c.height/2);cx.rotate(Math.PI/2);cx.drawImage(img,-img.naturalWidth/2,-img.naturalHeight/2);img.src=c.toDataURL('image/jpeg',.94)}catch(err){alert('چرخاندن تصویر ممکن نشد.')}};img.src=url;",
-    "crop rotation handler"
-)
 
 # Keep date and ignored badge in a predictable order even when the service is ignored.
 html += '\n<style id="ignored-service-date-order-v16">.service-title .service-title-name{order:1;flex:1 1 100%}.service-title .service-date{order:2;margin-inline-start:auto}.service-title .ignored-tag{order:3;flex:0 0 auto}#appSelectOptions{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior:contain}#appSelectDialog{overscroll-behavior:contain}#appLockBiometric{display:none!important}</style>\n'
