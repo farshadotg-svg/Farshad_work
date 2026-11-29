@@ -115,9 +115,10 @@ if 'id="app-select-popup-script"' in html:
 # Fix temporal-dead-zone startup: initialize the main UI only after the Firebase
 # default config binding has been initialized.
 init_marker = chr(10) + "init();" + chr(10) + chr(10) + "function applyTheme"
-if html.count(init_marker) != 1:
-    raise SystemExit("Could not locate the early init() call for safe Firebase initialization.")
-html = html.replace(init_marker, chr(10) + "function applyTheme", 1)
+if html.count(init_marker) == 1:
+    html = html.replace(init_marker, chr(10) + "function applyTheme", 1)
+elif "// init() is started after all application scripts are parsed." not in html:
+    raise SystemExit("Could not verify that init() has already been moved after application scripts.")
 firebase_boot = "try { const saved=JSON.parse(localStorage.getItem('waterFirebaseConfig_v1')||'null'); initFirebase(saved || DEFAULT_FIREBASE_CONFIG); } catch(e) { initFirebase(DEFAULT_FIREBASE_CONFIG); }"
 if html.count(firebase_boot) != 1:
     raise SystemExit("Could not locate the Firebase startup block.")
