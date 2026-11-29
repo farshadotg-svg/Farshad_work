@@ -52,12 +52,12 @@ def replace_once(old, new, label):
         raise SystemExit(f"Expected one {label} anchor, found {count}; refusing a partial patch.")
     html = html.replace(old, new, 1)
 
-firebase_bridge_old = "fbAuth=fbApp.auth();fbDb=fbApp.firestore();window.cloudReady=true;"
-firebase_bridge_new = "fbAuth=fbApp.auth();fbDb=fbApp.firestore();window.fbAuth=fbAuth;window.fbDb=fbDb;window.cloudReady=true;"
+firebase_bridge_old = "fbAuth=fbApp.auth();   fbDb=fbApp.firestore();   try{fbStorage=fbApp.storage()}catch(storageError){fbStorage=null}   window.cloudReady=!!(fbAuth&&fbDb);"
+firebase_bridge_new = "fbAuth=fbApp.auth();   fbDb=fbApp.firestore();   window.fbAuth=fbAuth;window.fbDb=fbDb;   try{fbStorage=fbApp.storage()}catch(storageError){fbStorage=null}   window.cloudReady=!!(fbAuth&&fbDb);"
 if html.count(firebase_bridge_old) == 1:
     html = html.replace(firebase_bridge_old, firebase_bridge_new, 1)
 elif html.count(firebase_bridge_new) != 1:
-    raise SystemExit("Firebase window bridge is neither missing nor already correctly installed; refusing an unsafe patch.")
+    raise SystemExit("Firebase initialization anchor changed unexpectedly; refusing an unsafe patch.")
 
 old_contact = "async function pickCustomerContact(){if(!('contacts' in navigator)||typeof navigator.contacts.select!=='function'){alert('انتخاب مستقیم مخاطب در این مرورگر پشتیبانی نمی‌شود. نام و شماره را دستی وارد کن؛ برنامه برای دفعات بعد شماره را به خاطر می‌سپارد.');return}try{const contacts=await navigator.contacts.select(['name','tel'],{multiple:false});if(!contacts||!contacts.length)return;const c=contacts[0],name=(c.name&&c.name[0]||'').trim(),phone=(c.tel&&c.tel[0]||'').trim();if(name)$('customer').value=name;if(phone)$('customerPhone').value=phone;$('customerPhone').dataset.edited='1';if(name&&phone)rememberCustomerPhone(name,phone);updatePreview()}catch(e){if(e&&e.name!=='AbortError')alert('مخاطب انتخاب نشد. می‌توانی نام و شماره را دستی وارد کنی.')}}"
 new_contact = "async function pickCustomerContact(){if(window.AndroidBridge&&typeof window.AndroidBridge.pickContact==='function'){window.onNativeContactPicked=(name,phone)=>{if(name)$('customer').value=name;if(phone)$('customerPhone').value=phone;$('customerPhone').dataset.edited='1';if(name&&phone)rememberCustomerPhone(name,phone);updatePreview()};window.AndroidBridge.pickContact();return}if(!('contacts' in navigator)||typeof navigator.contacts.select!=='function'){alert('انتخاب مخاطب در این مرورگر پشتیبانی نمی‌شود.');return}try{const contacts=await navigator.contacts.select(['name','tel'],{multiple:false});if(!contacts||!contacts.length)return;const c=contacts[0],name=(c.name&&c.name[0]||'').trim(),phone=(c.tel&&c.tel[0]||'').trim();if(name)$('customer').value=name;if(phone)$('customerPhone').value=phone;$('customerPhone').dataset.edited='1';if(name&&phone)rememberCustomerPhone(name,phone);updatePreview()}catch(e){if(e&&e.name!=='AbortError')alert('مخاطب انتخاب نشد.')}}"
