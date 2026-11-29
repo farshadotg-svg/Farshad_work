@@ -997,8 +997,7 @@ body:not(.light) .aino-nav svg,body:not(.light) button svg{stroke:currentColor!i
 body:not(.light) .aino-eyebrow{color:#c2a8ff!important}
 
 /* Make secondary labels and interactive states readable in both modes */
-body.light button:not(.primary):not(.gold):not(.tab){color:inherit}
-body:not(.light) button:not(.primary):not(.gold):not(.tab){color:inherit}
+body.light button:not(.primary):not(.gold):not(.tab){color:inherit}body:not(.light) button:not(.primary):not(.gold):not(.tab){color:inherit}
 body:not(.light) a{color:#c6aaff!important}
 body.light a{color:#6740ac!important}
 body:not(.light) .aino-dashboard-intro{display:none!important}
@@ -1997,8 +1996,7 @@ body.light .hero-banner .hero-status-row .hero-datetime {
   color:#e8c77f !important;
 }
 body:not(.light) header.hero.hero-banner #liveDate,
-body:not(.light) header.hero.hero-banner #liveTime,
-body.light header.hero.hero-banner #liveDate,
+body:not(.light) header.hero.hero-banner #liveTime,body.light header.hero.hero-banner #liveDate,
 body.light header.hero.hero-banner #liveTime { color:#e8c77f !important; }
 /* Compact, consistent shortcut panel: no oversized gold tile, no subtitles, one-color icons. */
 body #page-home .aino-quick-head { margin:4px 2px 9px !important; }
@@ -2984,7 +2982,6 @@ body:not(.light) #page-notes .note-flag-pinned span{color:#a9c1d5!important}
  .hero-status-row .hero-control-buttons .cloud-toggle svg{width:24px!important;height:24px!important;flex-basis:24px!important}
 }
 </style>
-
 
 
 
@@ -3997,8 +3994,7 @@ async function cloudUploadSnapshot(uid,expectedGeneration=null){
    let oldPhotoRefs=[];
    try{
     const oldParts=old.docs.map(d=>d.data()).sort((a,b)=>a.index-b.index);
-    if(oldParts.length&&oldParts.every((part,i)=>part.index===i&&typeof part.data==='string')){
-     const oldPayload=JSON.parse(oldParts.map(part=>part.data).join(''));
+    if(oldParts.length&&oldParts.every((part,i)=>part.index===i&&typeof part.data==='string')){     const oldPayload=JSON.parse(oldParts.map(part=>part.data).join(''));
      oldPhotoRefs=Array.isArray(oldPayload.invoicePhotos)?oldPayload.invoicePhotos.filter(x=>x&&x.path).map(x=>x.path):[];
     }
    }catch(parseOldError){}
