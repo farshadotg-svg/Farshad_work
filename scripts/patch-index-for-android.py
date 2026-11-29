@@ -32,9 +32,11 @@ if old_backup in html:
 # Remove the redundant second Firebase initialization. The earlier startup
 # block already initializes Firebase from the saved configuration (or default).
 duplicate_firebase_init = "try{const c=DEFAULT_FIREBASE_CONFIG;localStorage.setItem('waterFirebaseConfig_v1',JSON.stringify(c));initFirebase(c)}catch(e){setCloudStatus('راه‌اندازی Firebase ناموفق بود: '+e.message)}"
-if html.count(duplicate_firebase_init) != 1:
-    raise SystemExit("Expected exactly one redundant Firebase initialization block; refusing an unsafe patch.")
-html = html.replace(duplicate_firebase_init, "", 1)
+duplicate_firebase_count = html.count(duplicate_firebase_init)
+if duplicate_firebase_count > 1:
+    raise SystemExit(f"Expected at most one redundant Firebase initialization block; found {duplicate_firebase_count}. Refusing an unsafe patch.")
+if duplicate_firebase_count == 1:
+    html = html.replace(duplicate_firebase_init, "", 1)
 
 # Avoid temporal-dead-zone failures if Android/WebView invokes a Firebase callback
 # while the global config binding is being initialized in a later script block.
