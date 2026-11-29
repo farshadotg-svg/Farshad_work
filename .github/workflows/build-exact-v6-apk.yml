@@ -1,0 +1,40 @@
+name: Build Exact V6 Android APK
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout exact V6 source
+        uses: actions/checkout@v4
+        with:
+          ref: build/exact-v6-notes-pin
+      - name: Verify bundled HTML exists
+        run: |
+          test -s app/src/main/assets/index.html
+          sha256sum app/src/main/assets/index.html
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Configure CI debug keystore
+        run: |
+          mkdir -p "$HOME/.config/.android"
+          base64 --decode app/ci-debug-keystore.b64 > "$HOME/.config/.android/debug.keystore"
+          chmod 600 "$HOME/.config/.android/debug.keystore"
+      - name: Build debug APK without modifying HTML
+        run: gradle assembleDebug
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Farshad-V6-Exact-HTML-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
