@@ -20,7 +20,7 @@ new_upload = r'''async function cloudUploadSnapshot(uid,expectedGeneration=null)
  const photoChars=photoItems.reduce((sum,photo)=>sum+(typeof photo.dataUrl==='string'?photo.dataUrl.length:0),0);
  // Firestore-only photo backup: keep each chunk far below Firestore's 1 MiB document limit.
  // The total cap prevents unexpectedly large uploads and keeps usage predictable on the free tier.
- if(photoChars>12*1024*1024)throw new Error('حجم مجموع عکس‌ها برای پشتیبان‌گیری ابری بیش از ۱۲ مگابایت است. تعداد عکس‌ها را کمتر کن یا از فایل پشتیبان استفاده کن.');
+ if(photoChars>8*1024*1024)throw new Error('حجم مجموع عکس‌ها برای پشتیبان‌گیری ابری بیش از ۸ مگابایت است. تعداد عکس‌ها را کمتر کن یا از فایل پشتیبان استفاده کن.');
  const base=fbDb.collection('users').doc(uid);
  const previous=await base.get();
  const oldGeneration=previous.exists&&previous.data().backupManifest?previous.data().backupManifest.generation:null;
