@@ -54,8 +54,8 @@ def replace_once(old, new, label):
 
 firebase_bridge_old = "fbAuth=fbApp.auth();   fbDb=fbApp.firestore();   try{fbStorage=fbApp.storage()}catch(storageError){fbStorage=null}   window.cloudReady=!!(fbAuth&&fbDb);"
 firebase_bridge_new = "fbAuth=fbApp.auth();   fbDb=fbApp.firestore();   window.fbAuth=fbAuth;window.fbDb=fbDb;   try{fbStorage=fbApp.storage()}catch(storageError){fbStorage=null}   window.cloudReady=!!(fbAuth&&fbDb);"
-firebase_bridge_old_multiline = "  fbAuth=fbApp.auth();\\n  fbDb=fbApp.firestore();\\n  try{fbStorage=fbApp.storage()}catch(storageError){fbStorage=null}\\n  window.cloudReady=!!(fbAuth&&fbDb);"
-firebase_bridge_new_multiline = "  fbAuth=fbApp.auth();\\n  fbDb=fbApp.firestore();\\n  window.fbAuth=fbAuth;window.fbDb=fbDb;\\n  try{fbStorage=fbApp.storage()}catch(storageError){fbStorage=null}\\n  window.cloudReady=!!(fbAuth&&fbDb);"
+firebase_bridge_old_multiline = "  fbAuth=fbApp.auth();\n  fbDb=fbApp.firestore();\n  try{fbStorage=fbApp.storage()}catch(storageError){fbStorage=null}\n  window.cloudReady=!!(fbAuth&&fbDb);"
+firebase_bridge_new_multiline = "  fbAuth=fbApp.auth();\n  fbDb=fbApp.firestore();\n  window.fbAuth=fbAuth;window.fbDb=fbDb;\n  try{fbStorage=fbApp.storage()}catch(storageError){fbStorage=null}\n  window.cloudReady=!!(fbAuth&&fbDb);"
 if html.count(firebase_bridge_old) == 1:
     html = html.replace(firebase_bridge_old, firebase_bridge_new, 1)
 elif html.count(firebase_bridge_new) == 1:
