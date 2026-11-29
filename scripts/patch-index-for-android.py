@@ -105,31 +105,4 @@ for marker in required:
 if 'id="app-select-popup-script"' in html:
     raise SystemExit("Duplicate app-select popup layer unexpectedly exists in source.")
 
-# Fix temporal-dead-zone startup: initialize the main UI only after the Firebase
-# default config binding has been initialized.
-init_marker = chr(10) + "init();" + chr(10) + chr(10) + "function applyTheme"
-if html.count(init_marker) == 1:
-    html = html.replace(init_marker, chr(10) + "function applyTheme", 1)
-elif "// init() is started after all application scripts are parsed." not in html:
-    raise SystemExit("Could not verify that init() has already been moved after application scripts.")
-firebase_boot = "try { const saved=JSON.parse(localStorage.getItem('waterFirebaseConfig_v1')||'null'); initFirebase(saved || DEFAULT_FIREBASE_CONFIG); } catch(e) { initFirebase(DEFAULT_FIREBASE_CONFIG); }"
-if html.count(firebase_boot) != 1:
-    raise SystemExit("Could not locate the Firebase startup block.")
-html = html.replace(firebase_boot, firebase_boot + chr(10) + "init();", 1)
-
-# Classification report image: include table heading and spacing in canvas height,
-# and reserve enough footer space so both totals are visible.
-old_canvas = "async function classShareCategoryImage(saveOnly=false){const rows=classCategoryRecords(),W=1200,rowH=76,headerH=240,footerH=155,canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');"
-new_canvas = "async function classShareCategoryImage(saveOnly=false){const rows=classCategoryRecords(),W=1200,rowH=76,headerH=250,tableHeadH=52,footerH=180,canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');"
-if html.count(old_canvas) != 1:
-    raise SystemExit("Classification image function anchor not found exactly once.")
-html = html.replace(old_canvas,new_canvas,1)
-height_pattern = r"canvas\.width=W;canvas\.height=headerH\+Math\.max\(1,rows\.length\)\*rowH\+footerH;"
-html, height_count = re.subn(height_pattern, "canvas.width=W;canvas.height=headerH+tableHeadH+Math.max(1,rows.length)*rowH+10+footerH;", html, count=1)
-if height_count != 1:
-    raise SystemExit(f"Classification image canvas height anchor not found (matches={height_count}).")
-html = html.replace("ctx.fillText('تعداد سرویس: '+faNum(countTrips(rows))+' ',W-35,175);let y=headerH;ctx.fillStyle='#dce8f5';ctx.fillRect(20,y,W-40,52);","ctx.fillText('تعداد سرویس: '+faNum(countTrips(rows))+' ',W-35,205);let y=headerH;ctx.fillStyle='#dce8f5';ctx.fillRect(20,y,W-40,tableHeadH);",1)
-if "tableHeadH" not in html or "footerH=180" not in html:
-    raise SystemExit("Classification image layout validation failed.")
-
 path.write_text(html, encoding="utf-8")
