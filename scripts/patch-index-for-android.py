@@ -106,3 +106,5 @@ if 'id="app-select-popup-script"' in html:
     raise SystemExit("Duplicate app-select popup layer unexpectedly exists in source.")
 
 path.write_text(html, encoding="utf-8")
+
+# Build compatibility: optional presentation patches are maintained separately.
