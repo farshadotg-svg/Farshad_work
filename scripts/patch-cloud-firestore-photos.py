@@ -87,3 +87,5 @@ if 'schemaVersion:4' not in html or 'payload.schemaVersion===4' not in html:
     raise SystemExit('Firestore photo backup patch verification failed.')
 path.write_text(html, encoding='utf-8')
 print('Firestore-only photo backup patch applied.')
+
+# Build pipeline trigger: validate and apply the Firestore-only photo backup patch.
