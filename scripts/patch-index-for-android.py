@@ -88,13 +88,6 @@ old_class_share = "if(saveOnly){await saveImageToGallery(blob,'gozaresh-daste.pn
 new_class_share = "if(saveOnly){await saveImageToGallery(blob,'gozaresh-daste.png');return}if(window.AndroidBridge&&typeof window.AndroidBridge.shareImageBase64==='function'){const bytes=new Uint8Array(await blob.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));window.AndroidBridge.shareImageBase64(btoa(binary),'gozaresh-daste.png');return}const file=new File([blob],'gozaresh-daste.png',{type:'image/png'});"
 replace_once(old_class_share,new_class_share,"classification image sharing")
 
-# Ensure the generated APK never prompts for biometrics at app launch.
-# The Android activity is initialized directly; hide the optional fingerprint action in the HTML lock UI.
-replace_once(
-    '<button type="button" id="appLockBiometric" onclick="securityTryFingerprint()">اثر انگشت</button>',
-    '',
-    "fingerprint login control"
-)
 
 required = [
     "window.AndroidBridge.copyText(txt)",
