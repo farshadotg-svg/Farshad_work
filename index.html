@@ -3450,23 +3450,32 @@ body.light #cloudUser.cloud-account-pill.connected{background:#eaf8f0!important;
 .calculator-toggle svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 body.light .hero-banner .hero-status-row .hero-control-buttons .calculator-toggle{background:#fff!important;color:#8c682b!important;border-color:#c9a45d!important}
 @media(max-width:420px){.hero-banner .hero-status-row .hero-control-buttons .calculator-toggle{flex-basis:33px!important;width:33px!important;height:33px!important;min-width:33px!important}}
-/* Movable, compact calculator window */
-#portableCalculator{position:fixed;z-index:99990;top:calc(env(safe-area-inset-top,0px) + 100px);left:12px;width:min(300px,calc(100vw - 24px));padding:0;border:1px solid #c9a45d;border-radius:17px;background:#122338;color:#f4f7fb;box-shadow:0 18px 48px #0008;overflow:hidden;display:none;direction:ltr;touch-action:pan-y}
+/* Redesigned portable calculator: compact, balanced and touch-friendly */
+#portableCalculator{position:fixed;z-index:99990;top:calc(env(safe-area-inset-top,0px) + 100px);left:12px;width:min(318px,calc(100vw - 24px));padding:0;border:1px solid #c9a45d;border-radius:20px;background:linear-gradient(160deg,#172d43,#0d1b2b);color:#f4f7fb;box-shadow:0 22px 60px #0009;overflow:hidden;display:none;direction:ltr;touch-action:pan-y}
 #portableCalculator.open{display:block}
-#portableCalculator .calc-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:linear-gradient(135deg,#203a52,#0b1a2a);color:#e8c77f;cursor:move;user-select:none;touch-action:none;font-size:14px;font-weight:800}
-#portableCalculator .calc-close{border:0!important;background:transparent!important;color:inherit!important;padding:2px 7px!important;font-size:21px!important;line-height:1!important;min-width:30px!important}
-#portableCalculator .calc-display{width:calc(100% - 20px);margin:10px;padding:12px 10px;border:1px solid #42566e;border-radius:10px;background:#071321;color:#fff;text-align:right;direction:ltr;font-size:26px;font-weight:700;min-height:54px;overflow:hidden;white-space:nowrap}
-#portableCalculator .calc-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:0 10px 11px}
-#portableCalculator .calc-keys button{min-height:43px;margin:0!important;border:1px solid #41556b!important;border-radius:10px!important;background:#20364e!important;color:#f5f7fa!important;font-size:17px!important;font-weight:700!important;padding:6px!important}
-#portableCalculator .calc-keys button.calc-op{background:#334a61!important;color:#f0cf84!important;border-color:#927b4e!important}
-#portableCalculator .calc-keys button.calc-equals{background:#c9a45d!important;color:#18283a!important;border-color:#c9a45d!important}
-#portableCalculator .calc-keys button.calc-wide{grid-column:span 2}
-body.light #portableCalculator{background:#fff;color:#263747;box-shadow:0 18px 48px #24364b40}
-body.light #portableCalculator .calc-head{background:linear-gradient(135deg,#f7edda,#e9d6b1);color:#60491f}
-body.light #portableCalculator .calc-display{background:#f3f6f8;color:#263747;border-color:#d5dee4}
-body.light #portableCalculator .calc-keys button{background:#edf1f4!important;color:#263747!important;border-color:#d5dee4!important}
-body.light #portableCalculator .calc-keys button.calc-op{background:#f3ead8!important;color:#72521d!important}
-body.light #portableCalculator .calc-keys button.calc-equals{background:#b58b49!important;color:#fff!important}
+#portableCalculator .calc-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;background:linear-gradient(120deg,#263f58,#14283d);color:#f1d18b;cursor:move;user-select:none;touch-action:none;font-size:13px;font-weight:800;letter-spacing:.2px}
+#portableCalculator .calc-head span{display:flex;align-items:center;gap:8px}
+#portableCalculator .calc-head span:before{content:'▦';display:grid;place-items:center;width:25px;height:25px;border:1px solid #c9a45d66;border-radius:8px;background:#c9a45d18;font-size:15px}
+#portableCalculator .calc-close{display:grid!important;place-items:center!important;width:30px!important;height:30px!important;min-width:30px!important;padding:0!important;border:1px solid #ffffff24!important;border-radius:9px!important;background:#ffffff0b!important;color:#f4f7fb!important;font-size:20px!important;line-height:1!important}
+#portableCalculator .calc-display{display:flex;align-items:center;justify-content:flex-end;width:calc(100% - 24px);min-height:68px;margin:12px;padding:12px 14px;border:1px solid #3d5873;border-radius:14px;background:linear-gradient(135deg,#081522,#0b1b2b);color:#fff;text-align:right;direction:ltr;font-size:clamp(27px,7vw,34px);font-weight:700;font-variant-numeric:tabular-nums;overflow:hidden;white-space:nowrap;box-shadow:inset 0 2px 10px #0005}
+#portableCalculator .calc-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;padding:0 12px 13px}
+#portableCalculator .calc-keys button{display:grid;place-items:center;min-width:0;min-height:49px;margin:0!important;padding:7px!important;border:1px solid #3a526b!important;border-radius:13px!important;background:linear-gradient(145deg,#263f58,#1b3046)!important;color:#f4f7fb!important;font-size:18px!important;font-weight:700!important;line-height:1!important;box-shadow:0 3px 7px #0002!important;transition:transform .12s,border-color .12s,filter .12s!important}
+#portableCalculator .calc-keys button:active{transform:scale(.95)!important;filter:brightness(1.18)!important}
+#portableCalculator .calc-keys button.calc-op{background:linear-gradient(145deg,#3a4551,#2b3948)!important;color:#f0cf84!important;border-color:#8b754d!important}
+#portableCalculator .calc-keys button.calc-clear{background:linear-gradient(145deg,#573b37,#3b2a2a)!important;color:#ffb7a8!important;border-color:#a96b5e!important;font-size:14px!important}
+#portableCalculator .calc-keys button.calc-backspace{background:linear-gradient(145deg,#3d4655,#29384a)!important;color:#d9e8f8!important;font-size:21px!important}
+#portableCalculator .calc-keys button.calc-equals{background:linear-gradient(145deg,#e6c16d,#b98a36)!important;color:#17283a!important;border-color:#f0d28b!important;font-size:21px!important}
+body.light #portableCalculator{background:linear-gradient(160deg,#fff,#f2f6fa);color:#263747;border-color:#c5a15c;box-shadow:0 22px 55px #24364b38}
+body.light #portableCalculator .calc-head{background:linear-gradient(120deg,#f8efd9,#ead8b5);color:#654d22}
+body.light #portableCalculator .calc-close{background:#ffffff9c!important;color:#654d22!important;border-color:#d7c49c!important}
+body.light #portableCalculator .calc-display{background:linear-gradient(135deg,#f4f7fa,#eaf0f5);color:#1d3045;border-color:#d2dce6;box-shadow:inset 0 2px 8px #24364b12}
+body.light #portableCalculator .calc-keys button{background:linear-gradient(145deg,#fff,#eaf0f5)!important;color:#263747!important;border-color:#d4dee8!important;box-shadow:0 3px 7px #26374712!important}
+body.light #portableCalculator .calc-keys button.calc-op{background:linear-gradient(145deg,#f6efdf,#eee2c8)!important;color:#76551e!important;border-color:#d7c49c!important}
+body.light #portableCalculator .calc-keys button.calc-clear{background:linear-gradient(145deg,#fff0ed,#f8dfda)!important;color:#a94d40!important;border-color:#e8b9b0!important}
+body.light #portableCalculator .calc-keys button.calc-backspace{background:linear-gradient(145deg,#f1f5f8,#e4ebf2)!important;color:#344b62!important}
+body.light #portableCalculator .calc-keys button.calc-equals{background:linear-gradient(145deg,#d6b15f,#b58b49)!important;color:#fff!important;border-color:#b58b49!important}
+@media(max-width:380px){#portableCalculator{width:min(294px,calc(100vw - 20px))}#portableCalculator .calc-keys{gap:6px;padding:0 10px 11px}#portableCalculator .calc-keys button{min-height:44px;border-radius:11px!important;font-size:17px!important}#portableCalculator .calc-display{min-height:60px;font-size:27px}}
+
 </style>
 </head>
 <body>
@@ -4422,11 +4431,11 @@ button{-webkit-tap-highlight-color:transparent}
  <div class="calc-head" id="calculatorDragHandle"><span>ماشین حساب</span><button type="button" class="calc-close" id="calculatorClose" aria-label="بستن">×</button></div>
  <div class="calc-display" id="calculatorDisplay" aria-live="polite">0</div>
  <div class="calc-keys">
-  <button type="button" data-calc="clear" class="calc-op">C</button><button type="button" data-calc="sign" class="calc-op">±</button><button type="button" data-calc="percent" class="calc-op">%</button><button type="button" data-calc="operator" data-value="/" class="calc-op">÷</button>
+  <button type="button" data-calc="clear" class="calc-clear">AC</button><button type="button" data-calc="backspace" class="calc-backspace" aria-label="پاک کردن رقم آخر" title="پاک کردن رقم آخر">⌫</button><button type="button" data-calc="percent" class="calc-op">%</button><button type="button" data-calc="operator" data-value="/" class="calc-op">÷</button>
   <button type="button" data-calc="digit" data-value="7">7</button><button type="button" data-calc="digit" data-value="8">8</button><button type="button" data-calc="digit" data-value="9">9</button><button type="button" data-calc="operator" data-value="*" class="calc-op">×</button>
   <button type="button" data-calc="digit" data-value="4">4</button><button type="button" data-calc="digit" data-value="5">5</button><button type="button" data-calc="digit" data-value="6">6</button><button type="button" data-calc="operator" data-value="-" class="calc-op">−</button>
   <button type="button" data-calc="digit" data-value="1">1</button><button type="button" data-calc="digit" data-value="2">2</button><button type="button" data-calc="digit" data-value="3">3</button><button type="button" data-calc="operator" data-value="+" class="calc-op">+</button>
-  <button type="button" data-calc="digit" data-value="0" class="calc-wide">0</button><button type="button" data-calc="decimal">.</button><button type="button" data-calc="equals" class="calc-equals">=</button>
+  <button type="button" data-calc="sign" class="calc-op">±</button><button type="button" data-calc="digit" data-value="0">0</button><button type="button" data-calc="decimal">.</button><button type="button" data-calc="equals" class="calc-equals">=</button>
  </div>
 </div>
 <script id="farshad-portable-calculator-script">
@@ -4435,18 +4444,20 @@ button{-webkit-tap-highlight-color:transparent}
  const launcher=$('calculatorToggle'),panel=$('portableCalculator'),display=$('calculatorDisplay'),close=$('calculatorClose'),handle=$('calculatorDragHandle');
  if(!launcher||!panel||!display||!close||!handle)return;
  let current='0',stored=null,operator=null,waiting=false;
- const show=()=>{display.textContent=current.length>14?Number(current).toPrecision(10):current};
+ const show=()=>{display.textContent=current.length>15?Number(current).toPrecision(11):current};
  const clean=n=>Number.isFinite(n)?String(Number(n.toPrecision(12))):'خطا';
  const calculate=()=>{if(stored===null||!operator)return;const a=stored,b=Number(current);let v=0;if(operator==='+')v=a+b;else if(operator==='-')v=a-b;else if(operator==='*')v=a*b;else if(operator==='/')v=b===0?NaN:a/b;current=clean(v);stored=null;operator=null;waiting=true;show()};
- const open=()=>{panel.classList.add('open');launcher.setAttribute('aria-expanded','true');if(!panel.dataset.positioned){const r=launcher.getBoundingClientRect();panel.style.left=Math.max(8,Math.min(window.innerWidth-308,r.left-100))+'px';panel.style.top=Math.max(12,r.bottom+10)+'px';panel.dataset.positioned='1'}};
+ const backspace=()=>{if(current==='خطا'){current='0';return}if(waiting&&operator){current='0';return}current=current.length>1?current.slice(0,-1):'0';if(current==='-')current='0';waiting=false};
+ const open=()=>{panel.classList.add('open');launcher.setAttribute('aria-expanded','true');if(!panel.dataset.positioned){const r=launcher.getBoundingClientRect();panel.style.left=Math.max(8,Math.min(window.innerWidth-panel.offsetWidth-8,r.left-110))+'px';panel.style.top=Math.max(12,Math.min(window.innerHeight-panel.offsetHeight-12,r.bottom+10))+'px';panel.dataset.positioned='1'}};
  const hide=()=>{panel.classList.remove('open');launcher.setAttribute('aria-expanded','false')};
  launcher.setAttribute('aria-expanded','false');launcher.addEventListener('click',()=>panel.classList.contains('open')?hide():open());close.addEventListener('click',hide);
  panel.addEventListener('click',e=>{const b=e.target.closest('button[data-calc]');if(!b)return;const kind=b.dataset.calc,val=b.dataset.value;
   if(kind==='clear'){current='0';stored=null;operator=null;waiting=false}
-  else if(kind==='digit'){if(waiting){current=val;waiting=false}else current=current==='0'?val:current+val;if(current.length>15)current=current.slice(0,15)}
+  else if(kind==='backspace')backspace();
+  else if(kind==='digit'){if(waiting){current=val;waiting=false}else current=current==='0'?val:current+val;if(current.length>16)current=current.slice(0,16)}
   else if(kind==='decimal'){if(waiting){current='0.';waiting=false}else if(!current.includes('.'))current+='.'}
-  else if(kind==='sign'){if(current!=='0')current=current.startsWith('-')?current.slice(1):'-'+current}
-  else if(kind==='percent'){current=clean(Number(current)/100)}
+  else if(kind==='sign'){if(current!=='0'&&current!=='خطا')current=current.startsWith('-')?current.slice(1):'-'+current}
+  else if(kind==='percent'){current=clean(Number(current)/100);waiting=false}
   else if(kind==='operator'){if(operator&&!waiting)calculate();stored=Number(current);operator=val;waiting=true}
   else if(kind==='equals')calculate();show();
  });
@@ -4454,7 +4465,16 @@ button{-webkit-tap-highlight-color:transparent}
  handle.addEventListener('pointerdown',e=>{if(e.target===close)return;const r=panel.getBoundingClientRect();drag={x:e.clientX-r.left,y:e.clientY-r.top};handle.setPointerCapture(e.pointerId)});
  handle.addEventListener('pointermove',e=>{if(!drag)return;const x=Math.max(4,Math.min(window.innerWidth-panel.offsetWidth-4,e.clientX-drag.x));const y=Math.max(4,Math.min(window.innerHeight-panel.offsetHeight-4,e.clientY-drag.y));panel.style.left=x+'px';panel.style.top=y+'px'});
  const endDrag=()=>{drag=null};handle.addEventListener('pointerup',endDrag);handle.addEventListener('pointercancel',endDrag);
- document.addEventListener('keydown',e=>{if(!panel.classList.contains('open'))return;if(/^[0-9]$/.test(e.key)){panel.querySelector('[data-calc="digit"][data-value="'+e.key+'"]')?.click()}else if(e.key==='.'||e.key===',')panel.querySelector('[data-calc="decimal"]')?.click();else if(['+','-','*','/'].includes(e.key))panel.querySelector('[data-calc="operator"][data-value="'+e.key+'"]')?.click();else if(e.key==='Enter'||e.key==='=')panel.querySelector('[data-calc="equals"]')?.click();else if(e.key==='Escape')hide();else if(e.key==='Backspace'){current=current.length>1?current.slice(0,-1):'0';show()}});
+ document.addEventListener('keydown',e=>{if(!panel.classList.contains('open'))return;if(/^[0-9]$/.test(e.key)){panel.querySelector('[data-calc="digit"][data-value="'+e.key+'"]')?.click()}else if(e.key==='.'||e.key===',')panel.querySelector('[data-calc="decimal"]')?.click();else if(['+','-','*','/'].includes(e.key))panel.querySelector('[data-calc="operator"][data-value="'+e.key+'"]')?.click();else if(e.key==='Enter'||e.key==='=')panel.querySelector('[data-calc="equals"]')?.click();else if(e.key==='Escape')hide();else if(e.key==='Backspace'){e.preventDefault();panel.querySelector('[data-calc="backspace"]')?.click()}});
 })();
 </script>
+
+<style id="notes-checkbox-alignment-final-v1">
+/* Keep each checkbox directly beside its Persian label on one consistent baseline. */
+#page-notes .note-checks{direction:rtl!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;align-items:stretch!important;gap:8px!important}
+#page-notes .note-checks label{display:flex!important;flex-direction:row!important;direction:rtl!important;align-items:center!important;justify-content:flex-start!important;gap:7px!important;min-width:0!important;width:100%!important;padding:7px 8px!important;text-align:right!important;white-space:nowrap!important}
+#page-notes .note-checks label input[type=checkbox]{display:block!important;position:relative!important;flex:0 0 17px!important;width:17px!important;height:17px!important;min-width:17px!important;min-height:17px!important;margin:0!important;padding:0!important}
+#page-notes .note-checks label{font-size:clamp(10px,2.9vw,12px)!important;line-height:1.4!important}
+@media(max-width:380px){#page-notes .note-checks{gap:6px!important;padding:7px!important}#page-notes .note-checks label{gap:5px!important;padding:6px 5px!important;font-size:10px!important}}
+</style>
 </body></html>
