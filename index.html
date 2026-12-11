@@ -3521,7 +3521,7 @@ body:not(.light) #page-notes .note-task-row:last-child{border-bottom:1px solid #
 <p class="set-gsub">ساعت و متن رو تنظیم کن تا سر وقت نوتیف بیاد و چند بار تکرار بشه. نوتیف وقتی برنامه بسته‌ست با نسخه APK فعال می‌شود.</p>
 <label class="rem-label" for="remText">متن یادآور</label>
 <textarea id="remText" placeholder="متن یادآور را بنویس…" rows="2"></textarea>
-<div class="v50-rem-dt"><div><label class="rem-label" for="remDate">تاریخ یادآور</label><input id="remDate" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۲۱" autocomplete="off"></div><div><label class="rem-label" for="remTime">ساعت یادآور</label><input id="remTime" type="time" value="08:00"></div></div>
+<div class="v50-rem-dt"><div><label class="rem-label" for="remDate">تاریخ یادآور</label><input id="remDate" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۲۱" autocomplete="off"></div><div><label class="rem-label" for="remTime">ساعت یادآور</label><input id="remTime" type="text" inputmode="numeric" dir="ltr" placeholder="23:48" value="08:00" autocomplete="off"></div></div>
 <label class="rem-label">فاصله تکرار</label>
 <div class="notice-chips" id="remIntervalChips">
 <button class="notice-chip" data-v="15" onclick="remPick(this,'interval')" type="button">۱۵ دقیقه</button>
@@ -3622,7 +3622,7 @@ body:not(.light) #page-notes .note-task-row:last-child{border-bottom:1px solid #
 <div class="set-card set-about">
 <div class="f-mark">F</div>
 <p>FARSHAD SMART NOTEBOOK</p>
-<div class="ver">نسخه ۵۳ • ساخته‌شده با ❤️ برای فرشاد</div>
+<div class="ver">نسخه ۵۴ • ساخته‌شده با ❤️ برای فرشاد</div>
 </div>
 </section>
 <section class="page" id="page-cloud"><div class="card v50-cloud">
@@ -3843,7 +3843,7 @@ function render(){saveCustomers();renderStats();renderDays('daysList',true);rend
 function renderStats(){let today=dayRecords(localISO()),t=total(today);$('todayTotal').textContent=toman(t);$('todayShare').textContent=toman(shareOf(t));$('todayCount').textContent=enNum(countTrips(today));$('allTotal').textContent=toman(total(records));$('allShare').textContent=toman(shareOf(total(records)));$('allCount').textContent=enNum(countTrips(records));updateDailyGoalBar()}
 function renderDays(target,showTodayEmpty){let el=$(target),keys=dayKeys();
 if(showTodayEmpty&&!keys.includes(localISO()))keys.unshift(localISO());
-if(!keys.length){el.innerHTML='<div class="empty">هنوز سرویسی ثبت نشده است.<br>از بخش «ثبت سرویس» شروع کنید.</div>';return}const dayCards=keys.map(day=>{let list=dayRecords(day),sum=total(list),open=expanded.has(day),hasIgnored=list.some(r=>r.ignored);return `<article class="day"><button type="button" class="dayhead" onclick="toggleDay(${jsArg(day)})"><span class="v51-day-date"><strong>${esc(faDate(day))}${hasIgnored?'<i class="day-ignored-dot" title="این روز سرویس نادیده‌گرفته‌شده دارد" aria-label="دارای سرویس نادیده‌گرفته‌شده"></i>':''}</strong></span><span class="daymoney">${enNum(sum)} تومان</span><span class="v50-chev" style="${open?'transform:rotate(180deg)':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span><span class="v51-day-pills"><span class="v51-pill">${enNum(countTrips(list))} سرویس</span><span class="v51-pill">سهم فرشاد: ${enNum(shareOf(sum))}</span></span></button>${open?`<div class="daydetails">${list.length?list.map(serviceHTML).join(''):'<div class="empty">برای این روز هنوز سرویسی ثبت نشده.</div>'}<div class="daily-total"><div>کل درآمد<b>${enNum(sum)}</b></div><div class="daily-share">سهم فرشاد<b>${enNum(shareOf(sum))}</b></div><div>تعداد سرویس<b>${enNum(countTrips(list))}</b></div></div><div class="toolbar"><button type="button" onclick="exportDay(${jsArg(day)})">خروجی متن روز</button><button type="button" onclick="printDay(${jsArg(day)})">فاکتور / ذخیره PDF</button><button type="button" onclick="shareDay(${jsArg(day)})">اشتراک‌گذاری متن</button><button type="button" onclick="shareDayImage(${jsArg(day)})">ذخیره تصویر در گالری</button><button type="button" class="danger" onclick="deleteDay(${jsArg(day)})">حذف کل روز</button></div></div>`:''}</article>`});
+if(!keys.length){el.innerHTML='<div class="empty">هنوز سرویسی ثبت نشده است.<br>از بخش «ثبت سرویس» شروع کنید.</div>';return}const dayCards=keys.map(day=>{let list=dayRecords(day),sum=total(list),open=expanded.has(day),hasIgnored=list.some(r=>r.ignored);return `<article class="day"><button type="button" class="dayhead" onclick="toggleDay(${jsArg(day)})"><span class="v51-day-date"><strong>${esc(faDate(day))}${hasIgnored?'<i class="day-ignored-dot" title="این روز سرویس نادیده‌گرفته‌شده دارد" aria-label="دارای سرویس نادیده‌گرفته‌شده"></i>':''}</strong></span><span class="daymoney">${enNum(sum)} تومان</span><span class="v50-chev" style="${open?'transform:rotate(180deg) !important':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span><span class="v51-day-pills"><span class="v51-pill">${enNum(countTrips(list))} سرویس</span><span class="v51-pill">سهم فرشاد: ${enNum(shareOf(sum))}</span></span></button>${open?`<div class="daydetails">${list.length?list.map(serviceHTML).join(''):'<div class="empty">برای این روز هنوز سرویسی ثبت نشده.</div>'}<div class="daily-total"><div>کل درآمد<b>${enNum(sum)}</b></div><div class="daily-share">سهم فرشاد<b>${enNum(shareOf(sum))}</b></div><div>تعداد سرویس<b>${enNum(countTrips(list))}</b></div></div><div class="toolbar"><button type="button" onclick="exportDay(${jsArg(day)})">خروجی متن روز</button><button type="button" onclick="printDay(${jsArg(day)})">فاکتور / ذخیره PDF</button><button type="button" onclick="shareDay(${jsArg(day)})">اشتراک‌گذاری متن</button><button type="button" onclick="shareDayImage(${jsArg(day)})">ذخیره تصویر در گالری</button><button type="button" class="danger" onclick="deleteDay(${jsArg(day)})">حذف کل روز</button></div></div>`:''}</article>`});
 const monthGroups=[];const monthSeen={};
 keys.forEach((day,idx)=>{const mk=toJalali(day).slice(0,7);if(!monthSeen[mk]){monthSeen[mk]={key:mk,days:[],html:[]};monthGroups.push(monthSeen[mk])}monthSeen[mk].days.push(day);monthSeen[mk].html.push(dayCards[idx])});
 el.innerHTML=monthGroups.map(g=>{const parts=g.key.split('/');const mName=(typeof jalaliMonths!=='undefined'?jalaliMonths[+parts[1]-1]:parts[1])+' '+String(parts[0]).replace(/\d/g,c=>'۰۱۲۳۴۵۶۷۸۹'[c]);const mSum=g.days.reduce((s,d)=>s+total(dayRecords(d)),0);const openMonth=window.__v50OpenMonths&&window.__v50OpenMonths.has(target+':'+g.key);
@@ -4803,7 +4803,7 @@ function classCategoryStats(name,periodFiltered){const all=records.filter(r=>cla
 function classRefreshFormCategories(){const sel=$('serviceCategory');if(!sel)return;const current=sel.value;sel.innerHTML='<option value="">بدون دسته‌بندی</option>'+classAllCategories().filter(c=>c!=='دسته‌بندی نشده').map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');sel.value=current}
 let classSearchTerm='';
 function classSearchNormalize(value){return String(value||'').toLocaleLowerCase('fa').replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').replace(/[‌\s]+/g,' ').trim()}
-function classFilterCategoryCards(value){classSearchTerm=String(value||'');const q=classSearchNormalize(classSearchTerm);const list=$('classCategoryList');if(!list)return;const cards=[...list.querySelectorAll('[data-class-category]')];let shown=0;cards.forEach(card=>{const hay=classSearchNormalize(card.getAttribute('data-search')||card.getAttribute('data-class-category'));const match=!q||hay.includes(q);card.style.display=match?'block':'none';if(match)shown++});let empty=$('classSearchNoResults');if(q&&cards.length&&shown===0){if(!empty){empty=document.createElement('div');empty.id='classSearchNoResults';empty.className='class-empty';list.appendChild(empty)}empty.textContent='موردی با این نام پیدا نشد؛ نام را کوتاه‌تر یا بخشی از آن را وارد کن.'}else if(empty)empty.remove();const count=$('classSearchCount');if(count)count.textContent=q?`${faNum(shown)} نتیجه از ${faNum(cards.length)} پروژه پیدا شد`:'با نوشتن نام پروژه یا مشتری، نتیجه‌ها همین‌جا نمایش داده می‌شوند';const clear=$('classSearchClear');if(clear){clear.style.display=q?'inline-flex':'none';clear.style.visibility='visible'}}
+function classFilterCategoryCards(value){classSearchTerm=String(value||'');const q=classSearchNormalize(classSearchTerm);const list=$('classCategoryList');if(!list)return;const cards=[...list.querySelectorAll('[data-class-category]')];let shown=0;cards.forEach(card=>{const hay=classSearchNormalize(card.getAttribute('data-search')||card.getAttribute('data-class-category'));const match=!q||hay.includes(q);card.style.display=match?'block':'none';if(match)shown++});let empty=$('classSearchNoResults');if(q&&cards.length&&shown===0){if(!empty){empty=document.createElement('div');empty.id='classSearchNoResults';empty.className='class-empty';list.appendChild(empty)}empty.textContent='موردی با این نام پیدا نشد؛ نام را کوتاه‌تر یا بخشی از آن را وارد کن.'}else if(empty)empty.remove();const count=$('classSearchCount');if(count)count.textContent=q?`${faNum(shown)} نتیجه از ${faNum(cards.length)} پروژه پیدا شد`:'نتیجه‌ها همین‌جا نمایش داده می‌شوند';const clear=$('classSearchClear');if(clear){clear.style.display=q?'inline-flex':'none';clear.style.visibility='visible'}}
 function classClearSearch(){const input=$('classSearchInput');if(input)input.value='';classFilterCategoryCards('');if(input)input.focus()}
 function renderClassification(){classRefreshFormCategories();
 const overview=$('classOverview'),listEl=$('classCategoryList'),smart=$('classSmartBox');
@@ -8562,6 +8562,199 @@ html body[class] #page-notes .note-status-icon{width:30px !important;height:30px
 html body[class] #page-notes .note-status-icon[aria-pressed="true"]{background:rgba(217,181,108,.18) !important;border-color:#d9b56c !important;box-shadow:0 0 0 3px rgba(217,181,108,.15) !important}
 html body[class].light #page-notes .note-status-icon[aria-pressed="true"]{background:rgba(217,181,108,.25) !important}
 html body[class] #page-notes .note-status-item{padding:8px 4px !important}
+</style>
+
+<style id="v54-style">
+/* v54 fix round 4 (video defects): chevrons, one-sided titles, opaque fields, compact tiles */
+/* 1) chevron direction: closed=down, open=up. Legacy .v50-month.open .v50-chev rotated EVERY chevron inside an open month (day cards pointed up while closed). */
+html body[class] .v50-chev{transform:rotate(0deg) !important;transition:transform .25s !important}
+html body[class] .v50-month.open>.v50-month-head .v50-chev{transform:rotate(180deg) !important}
+html body[class] .dayhead .v50-chev,html body[class] .class-category-arrow .v50-chev,html body[class] .v51-note-more .v50-chev{transform:rotate(0deg) !important}
+/* 2) one-sided titles: title right, diamond, line to the left only; kill centred two-sided + crescent pseudos */
+html body[class] .page .v50-head,html body[class] #page-home .sectionhead,html body[class] .sectionhead{
+ display:flex !important;align-items:center !important;gap:9px !important;width:100% !important;border:0 !important;padding:0 !important}
+html body[class] .sectionhead::before,html body[class] .sectionhead::after,
+html body[class] .page .v50-head::before,html body[class] .page .v50-head::after,
+html body[class] #page-memory .memory-range h3::before,html body[class] #page-memory .memory-range h3::after,
+html body[class] .page h2::before,html body[class] .page h2::after{content:none !important;display:none !important}
+html body[class] .sectionhead h2,html body[class] .page .v50-head h2,html body[class] .page .v50-head h3{
+ flex:0 0 auto !important;width:auto !important;max-width:75% !important;margin:0 !important;text-align:right !important;
+ justify-content:flex-start !important;white-space:nowrap !important;border:0 !important;padding:0 !important;background:none !important}
+html body[class] .sectionhead h2::before,html body[class] .sectionhead h2::after{content:none !important;display:none !important}
+html body[class] .sectionhead::after{content:'' !important;display:block !important;flex:1 1 auto !important;min-width:24px !important;height:1px !important;
+ background:linear-gradient(90deg,transparent,#d9b56c) !important;position:static !important;width:auto !important}
+html body[class] .page .v50-head .v50-line{flex:1 1 auto !important;min-width:24px !important;height:1px !important;background:linear-gradient(90deg,transparent,#d9b56c) !important}
+html body[class] #page-memory .memory-range h3{border:0 !important}
+/* month header: no stray diamond */
+html body[class] .v50-month-head .v50-dia{display:none !important}
+html body[class] .v50-month-head .t::before,html body[class] .v50-month-head .t::after{content:none !important;display:none !important}
+/* 3) dark fields opaque themed (no black search, no glassy dropdowns) */
+html body[class]:not(.light) .page input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),
+html body[class]:not(.light) .page textarea,html body[class]:not(.light) .page select,
+html body[class]:not(.light) .page .fs-select-trigger,html body[class]:not(.light) .page button.fs-select-trigger,
+html body[class]:not(.light) #pickContactBtn,html body[class]:not(.light) .class-search-wrap,
+html body[class]:not(.light) .notes-search-wrap,html body[class]:not(.light) .class-search-wrap input,
+html body[class]:not(.light) .notes-search-wrap input,
+html body[class]:not(.light) #page-notes .note-editor input,html body[class]:not(.light) #page-notes .note-editor select,
+html body[class]:not(.light) #page-notes .note-editor textarea,html body[class]:not(.light) #page-notes .note-editor .fs-select-trigger,
+html body[class]:not(.light) #reminderPanel textarea,html body[class]:not(.light) #reminderPanel input,
+html body[class]:not(.light) #noticePanel textarea,html body[class]:not(.light) .invoice-photo-actions button,
+html body[class]:not(.light) #page-add .invoice-photo-actions button{
+ background:linear-gradient(180deg,#1b2138,#141a2e) !important;background-color:#171d33 !important;
+ border:1px solid rgba(217,181,108,.45) !important;color:#f2f5f9 !important;box-shadow:inset 0 1px 0 rgba(255,255,255,.05) !important}
+html body[class]:not(.light) .class-search-wrap input,html body[class]:not(.light) .notes-search-wrap input{
+ background:transparent !important;background-image:none !important;border:0 !important;box-shadow:none !important}
+html body[class] .class-search-wrap,html body[class] .notes-search-wrap{min-height:46px !important;height:46px !important;border-radius:15px !important;padding:3px 4px !important}
+html body[class].light .class-search-wrap,html body[class].light .notes-search-wrap,
+html body[class].light .class-search-wrap input,html body[class].light .notes-search-wrap input{
+ background:#fdf6e3 !important;border-color:#e8d5a8 !important;color:#26304a !important}
+html body[class].light .class-search-wrap input,html body[class].light .notes-search-wrap input{border:0 !important;box-shadow:none !important}
+/* dropdown popup menus opaque themed */
+html body[class]:not(.light) .fs-select-menu,html body[class]:not(.light) .customer-suggestions{
+ background:#171d33 !important;border:1px solid rgba(217,181,108,.5) !important;color:#f2f5f9 !important;box-shadow:0 16px 34px rgba(0,0,0,.5) !important}
+html body[class].light .fs-select-menu,html body[class].light .customer-suggestions{
+ background:#fdf6e3 !important;border:1px solid #e8d5a8 !important;color:#26304a !important;box-shadow:0 16px 34px rgba(140,104,43,.22) !important}
+/* 4) paid-status tiles compact (was 94px coloured blocks) */
+html body[class] #page-add .form-chip-row{gap:8px !important}
+html body[class] #page-add .form-chip{flex-direction:row !important;align-items:center !important;justify-content:center !important;
+ gap:7px !important;min-height:50px !important;height:50px !important;padding:7px 6px !important;border-radius:14px !important}
+html body[class] #page-add .form-chip-icon{width:26px !important;height:26px !important;min-width:26px !important;border-radius:50% !important;
+ display:flex !important;align-items:center !important;justify-content:center !important;font-size:14px !important}
+html body[class] #page-add .form-chip-text{font-size:12.5px !important;white-space:nowrap !important}
+/* 5) note status chips compact + pin row themed (no blue) */
+html body[class] #page-notes .note-status-item{flex-direction:row !important;justify-content:center !important;gap:6px !important;
+ min-height:48px !important;height:48px !important;padding:6px 4px !important;border-radius:13px !important}
+html body[class] #page-notes .note-status-icon{width:26px !important;height:26px !important;min-width:26px !important;min-height:26px !important}
+html body[class] #page-notes .note-status-icon span{width:100% !important;height:100% !important;border-radius:50% !important}
+html body[class] #page-notes .note-status-text{font-size:11.5px !important;white-space:nowrap !important}
+html body[class] #page-notes .note-pin-option{padding:6px !important}
+html body[class] #page-notes .note-pin-option label{display:flex !important;align-items:center !important;justify-content:center !important;gap:8px !important;
+ width:100% !important;min-height:40px !important;padding:8px 12px !important;border-radius:11px !important;
+ background:rgba(217,181,108,.12) !important;border:1px solid rgba(217,181,108,.45) !important;color:#f4d48f !important;font-size:13px !important}
+html body[class].light #page-notes .note-pin-option label{background:#fdf6e3 !important;border-color:#e8d5a8 !important;color:#8c682b !important}
+html body[class] #page-notes .note-pin-option input[type=checkbox]{accent-color:#c79649 !important;width:18px !important;height:18px !important}
+/* note editor labels: gold diamond */
+html body[class] #page-notes .note-editor label::before{content:'◆ ' !important;color:#e8c77f !important;font-size:9px !important;vertical-align:2px !important}
+html body[class] #page-notes .note-pin-option label::before,html body[class] #page-notes .note-task-row::before{content:none !important}
+/* note detail tiles: solid themed, not blue-grey */
+html body[class]:not(.light) #page-notes .note-detail-grid>div{background:linear-gradient(180deg,#1c2238,#151b2f) !important;border:1px solid rgba(217,181,108,.4) !important}
+html body[class].light #page-notes .note-detail-grid>div{background:#fdf6e3 !important;border:1px solid #e8d5a8 !important}
+/* 6) classify: detail not very black, compact rows/tiles, category card gold detail pill */
+html body[class]:not(.light) #page-classify .class-inline-detail,html body[class]:not(.light) #page-classify .class-detail{
+ background:linear-gradient(180deg,rgba(38,32,66,.55),rgba(20,24,46,.55)) !important;border:1px solid rgba(217,181,108,.35) !important;border-radius:16px !important}
+html body[class]:not(.light) #page-classify .class-detail-stats>div{background:linear-gradient(180deg,#1e2440,#171d33) !important;border:1px solid rgba(217,181,108,.4) !important}
+html body[class].light #page-classify .class-detail-stats>div{background:#fdf6e3 !important;border:1px solid #e8d5a8 !important}
+html body[class] #page-classify .class-detail-stats>div{padding:8px 4px !important}
+html body[class] #page-classify .class-day>button{min-height:46px !important;padding:6px 12px !important}
+html body[class] #page-classify .class-category{border-top:2px solid rgba(217,181,108,.65) !important}
+html body[class] #page-classify .class-category-arrow{display:inline-flex !important;align-items:center !important;gap:8px !important;
+ margin-top:8px !important;padding:5px 8px 5px 14px !important;border-radius:999px !important;
+ border:1px solid rgba(217,181,108,.55) !important;background:rgba(217,181,108,.10) !important;color:#f4d48f !important;font-size:12px !important}
+html body[class].light #page-classify .class-category-arrow{background:#fdf6e3 !important;border-color:#e8d5a8 !important;color:#8c682b !important}
+/* 7) cloud: compact buttons, gold email frame both states */
+html body[class] #page-cloud button{min-height:42px !important;height:42px !important;padding:8px 12px !important;font-size:13px !important}
+html body[class] #page-cloud .cloud-account-pill,html body[class] #cloudUser{
+ border:1.5px solid #d9b56c !important;background:rgba(217,181,108,.10) !important;color:#f4d48f !important;
+ box-shadow:0 0 0 3px rgba(217,181,108,.12) !important;min-height:42px !important}
+html body[class].light #page-cloud .cloud-account-pill,html body[class].light #cloudUser{
+ background:#fdf6e3 !important;border-color:#d9b56c !important;color:#8c682b !important}
+/* 8) service card chips + action icons roomier */
+html body[class] .service .num-chip{padding:6px 11px !important;font-size:12.5px !important}
+html body[class] .service-actions-icons{gap:8px !important}
+html body[class] .service-action-icon{width:38px !important;height:38px !important;min-width:38px !important;min-height:38px !important;border-radius:12px !important}
+html body[class] .service-action-icon svg{width:19px !important;height:19px !important}
+/* 9) reminder save/test side by side compact; time field centred ltr */
+html body[class] #reminderPanel .notice-add,html body[class] #reminderPanel .rem-test{min-height:42px !important;height:42px !important}
+html body[class] #remTime{text-align:center !important;letter-spacing:1px !important}
+/* 10) popups/toast/crop themed opaque */
+html body[class]:not(.light) .toast,html body[class]:not(.light) .modal-card,html body[class]:not(.light) .dialog-card,
+html body[class]:not(.light) .crop-card,html body[class]:not(.light) .voice-sheet{
+ background:linear-gradient(180deg,#1d2340,#131830) !important;border:1px solid rgba(217,181,108,.45) !important;color:#f2f5f9 !important}
+html body[class].light .toast,html body[class].light .modal-card,html body[class].light .dialog-card,
+html body[class].light .crop-card,html body[class].light .voice-sheet{
+ background:#fffdf4 !important;border:1px solid #e8d5a8 !important;color:#26304a !important}
+</style>
+
+<style id="v54-fix">
+html body[class] .aino-days-heading{display:flex !important;align-items:center !important;gap:9px !important;width:100% !important;text-align:right !important}
+html body[class] .aino-days-heading>div{order:1 !important;flex:0 0 auto !important}
+html body[class] .aino-days-heading h2{margin:0 !important;text-align:right !important;white-space:nowrap !important}
+html body[class] .aino-days-heading h2::before,html body[class] .aino-days-heading h2::after{content:none !important;display:none !important}
+html body[class] .aino-days-heading::before{content:'' !important;order:2 !important;flex:none !important;width:8px !important;height:8px !important;background:#e8c77f !important;transform:rotate(45deg) !important;box-shadow:0 0 8px rgba(232,199,127,.7) !important}
+html body[class] .aino-days-heading::after{content:'' !important;order:3 !important;flex:1 1 auto !important;min-width:24px !important;height:1px !important;background:linear-gradient(90deg,transparent,#d9b56c) !important;position:static !important}
+html body[class] #page-add .form-chip-row{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;width:100% !important}
+html body[class] #page-add .form-chip{min-width:0 !important;overflow:hidden !important;padding:6px 3px !important;gap:5px !important}
+html body[class] #page-add .form-chip-icon{width:22px !important;height:22px !important;min-width:22px !important;font-size:12px !important}
+html body[class] #page-add .form-chip-text{font-size:11px !important}
+html body[class] #page-notes .note-status-item{min-width:0 !important;overflow:hidden !important;padding:6px 2px !important;gap:4px !important}
+html body[class] #page-notes .note-status-icon{width:24px !important;height:24px !important;min-width:24px !important;min-height:24px !important}
+html body[class] #page-notes .note-status-text{font-size:10.5px !important}
+html body[class]:not(.light) #page-notes .note-pin-option label{background:rgba(217,181,108,.12) !important;background-image:none !important;border:1px solid rgba(217,181,108,.45) !important;color:#f4d48f !important;box-shadow:none !important}
+html body[class].light #page-notes .note-pin-option label{background:#fdf6e3 !important;background-image:none !important;border:1px solid #e8d5a8 !important;color:#8c682b !important;box-shadow:none !important}
+</style>
+
+<style id="v54-notechips">
+/* v54: restore approved soft-chip design (blocks 5-1..5-5) for note status chips */
+html body[class] #page-notes .note-checks{display:grid !important;grid-template-columns:repeat(3,minmax(0,1fr)) !important;gap:10px !important;
+ margin-top:14px !important;padding:0 !important;border:0 !important;border-radius:0 !important;background:transparent !important;box-shadow:none !important}
+html body[class] #page-notes .note-status-item.favorite{--status-color:#d5a52f !important}
+html body[class] #page-notes .note-status-item.unpaid{--status-color:#d64b55 !important}
+html body[class] #page-notes .note-status-item.paid{--status-color:#269b68 !important}
+html body[class] #page-notes .note-status-item.reminder{--status-color:#df812e !important}
+html body[class] #page-notes .note-status-item.creditor{--status-color:#ad4778 !important}
+html body[class] #page-notes .note-status-item.debtor{--status-color:#d33b45 !important}
+html body[class] #page-notes .note-status-item{display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important;
+ flex:none !important;width:100% !important;max-width:none !important;min-width:0 !important;height:auto !important;min-height:0 !important;
+ gap:5px !important;padding:7px 3px 6px !important;border:1.5px solid transparent !important;border-radius:16px !important;
+ background:color-mix(in srgb,var(--status-color) 10%,transparent) !important;box-shadow:none !important;overflow:visible !important}
+html body[class] #page-notes .note-status-item:has(>.note-status-icon[aria-pressed="true"]){
+ border-color:var(--status-color) !important;background:color-mix(in srgb,var(--status-color) 18%,transparent) !important}
+html body[class] #page-notes .note-status-item .note-status-icon{width:40px !important;height:40px !important;min-width:40px !important;min-height:40px !important;
+ border-radius:50% !important;padding:0 !important;border:1.6px solid transparent !important;
+ background:color-mix(in srgb,var(--status-color) 16%,transparent) !important;box-shadow:none !important}
+html body[class] #page-notes .note-status-item .note-status-icon>span{width:21px !important;height:21px !important}
+html body[class] #page-notes .note-status-item:has(>.note-status-icon[aria-pressed="true"]) .note-status-icon{
+ background:var(--status-color) !important;border-color:var(--status-color) !important}
+html body[class] #page-notes .note-status-item:has(>.note-status-icon[aria-pressed="true"]) .note-status-icon>span{filter:brightness(0) invert(1) !important}
+html body[class] #page-notes .note-status-text{display:block !important;width:100% !important;max-width:100% !important;
+ font-size:11px !important;font-weight:550 !important;line-height:1.35 !important;text-align:center !important;white-space:nowrap !important}
+html body[class]:not(.light) #page-notes .note-status-text{color:#e7edf5 !important}
+html body[class].light #page-notes .note-status-text{color:#34465a !important}
+html body[class] #page-notes .note-status-item:has(>.note-status-icon[aria-pressed="true"]) .note-status-text{color:var(--status-color) !important;font-weight:700 !important}
+</style>
+
+<style id="v54-fix2">
+html body[class]:not(.light) #page-notes .note-pin-option label,
+html body[class]:not(.light) #page-notes .note-pin-option label:has(input:checked){
+ background:rgba(217,181,108,.12) !important;background-image:none !important;border:1px solid rgba(217,181,108,.45) !important;color:#f4d48f !important;box-shadow:none !important}
+html body[class].light #page-notes .note-pin-option label,
+html body[class].light #page-notes .note-pin-option label:has(input:checked){
+ background:#fdf6e3 !important;background-image:none !important;border:1px solid #e8d5a8 !important;color:#8c682b !important;box-shadow:none !important}
+html body[class].light #page-notes .note-status-item{background:color-mix(in srgb,var(--status-color) 12%,#fffdf4) !important;border-color:transparent !important}
+html body[class].light #page-notes .note-status-item:has(>.note-status-icon[aria-pressed="true"]){
+ background:color-mix(in srgb,var(--status-color) 20%,#fffdf4) !important;border-color:var(--status-color) !important}
+html body[class] #page-notes .note-editor label{display:block !important}
+html body[class] #page-notes .note-editor label input,html body[class] #page-notes .note-editor label textarea,
+html body[class] #page-notes .note-editor label .fs-select-trigger{margin-top:6px !important}
+html body[class] .toolbar button{font-size:12.5px !important;padding-inline:8px !important;white-space:nowrap !important}
+html body[class] #page-notes .note-editor input::placeholder{font-size:12px !important}
+</style>
+
+<style id="v54-fix3">
+html body:not(.light) #page-notes#page-notes .note-pin-option>label,
+html body:not(.light) #page-notes#page-notes .note-pin-option>label:has(input[type="checkbox"]:checked){
+ display:flex !important;align-items:center !important;justify-content:center !important;width:100% !important;
+ background:rgba(217,181,108,.12) !important;background-image:none !important;border:1px solid rgba(217,181,108,.45) !important;color:#f4d48f !important;box-shadow:none !important}
+html body.light #page-notes#page-notes .note-pin-option>label,
+html body.light #page-notes#page-notes .note-pin-option>label:has(input[type="checkbox"]:checked){
+ display:flex !important;align-items:center !important;justify-content:center !important;width:100% !important;
+ background:#fdf6e3 !important;background-image:none !important;border:1px solid #e8d5a8 !important;color:#8c682b !important;box-shadow:none !important}
+html body #page-notes#page-notes .note-pin-option>label::before{content:none !important;display:none !important}
+html body #page-notes#page-notes .note-pin-option input[type="checkbox"]:checked{background:#c79649 !important;border-color:#c79649 !important}
+</style>
+
+<style id="v54-fix4">
+html body .page .fs-select-trigger{padding-left:42px !important;font-size:12.5px !important}
 </style>
 </body>
 </html>
