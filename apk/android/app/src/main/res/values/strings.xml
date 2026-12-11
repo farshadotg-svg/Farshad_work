@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">دفتر هوشمند فرشاد</string>
-    <string name="title_activity_main">دفتر هوشمند فرشاد</string>
+    <string name="app_name">Hi Farshad</string>
+    <string name="title_activity_main">Hi Farshad</string>
     <string name="package_name">com.farshad.notebook</string>
     <string name="custom_url_scheme">com.farshad.notebook</string>
 </resources>

@@ -3,15 +3,21 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
+    <!-- gold water drop -->
     <path
-        android:pathData="M54,14 a40,40 0 1,0 0.01,0"
-        android:strokeWidth="2.5"
+        android:pathData="M54,16 C54,16 30,44 30,62 a24,24 0 1,0 48,0 C78,44 54,16 54,16 Z"
+        android:strokeWidth="3"
         android:strokeColor="#D9B56C"
-        android:fillColor="#00000000"/>
+        android:fillColor="#141A33"/>
+    <!-- F inside the drop -->
     <path
-        android:pathData="M40,30 L72,30 L72,41 L52,41 L52,49 L67,49 L67,59 L52,59 L52,78 L40,78 Z"
+        android:pathData="M46,48 L66,48 L66,55 L54,55 L54,61 L63,61 L63,67 L54,67 L54,78 L46,78 Z"
         android:fillColor="#E8C77F"/>
+    <!-- sparkle -->
     <path
-        android:pathData="M78,24 l1.6,4.4 L84,30 l-4.4,1.6 L78,36 l-1.6,-4.4 L72,30 l4.4,-1.6 Z"
+        android:pathData="M82,20 l1.6,4.4 L88,26 l-4.4,1.6 L82,32 l-1.6,-4.4 L76,26 l4.4,-1.6 Z"
+        android:fillColor="#F4D48F"/>
+    <path
+        android:pathData="M24,30 l1.2,3.3 L28.5,34.5 l-3.3,1.2 L24,39 l-1.2,-3.3 L19.5,34.5 l3.3,-1.2 Z"
         android:fillColor="#F4D48F"/>
 </vector>
