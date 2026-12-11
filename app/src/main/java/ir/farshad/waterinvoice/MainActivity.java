@@ -67,6 +67,31 @@ public class MainActivity extends FragmentActivity {
     private boolean needsUnlockOnResume = false;
     private android.speech.SpeechRecognizer speechRecognizer;
     private String lastVoicePartial = "";
+    private int voiceSession = 0;
+    // Continuous voice: one JS startVoice() is one session made of many
+    // recognizer segments. Finalized segments accumulate in
+    // voiceAccumulated; voiceCurrentPartial is the live segment only.
+    // The session ends only on explicit stopVoice() (mic tap), an
+    // unrecoverable error, or the idle/empty-restart guards below.
+    private static final long VOICE_COMPLETE_SILENCE_MS = 8000L;
+    private static final long VOICE_POSSIBLY_COMPLETE_SILENCE_MS = 6000L;
+    private static final long VOICE_MINIMUM_LENGTH_MS = 15000L;
+    private static final long VOICE_RESTART_DELAY_MS = 250L;
+    private static final long VOICE_STOP_FLUSH_MS = 600L;
+    private static final int VOICE_MAX_EMPTY_RESTARTS = 60;
+    private static final long VOICE_MAX_IDLE_MS = 5L * 60L * 1000L;
+    private final android.os.Handler voiceHandler =
+            new android.os.Handler(android.os.Looper.getMainLooper());
+    private boolean voiceActive = false;
+    private boolean voiceStopRequested = false;
+    private boolean voiceTerminalDelivered = true;
+    private boolean voiceSegmentActive = false;
+    private String voiceAccumulated = "";
+    private String voiceCurrentPartial = "";
+    private int voiceEmptyRestarts = 0;
+    private long voiceLastTextAt = 0L;
+    private Runnable voiceRestartRunnable;
+    private Runnable voiceStopFallbackRunnable;
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -203,12 +228,10 @@ public class MainActivity extends FragmentActivity {
                             // The camera button explicitly requests the camera, independent of WebView capture hints.
                             launchInvoiceCamera();
                         } else {
-                            // Open the device's Gallery image collection directly on every Android version.
-                            // ACTION_PICK_IMAGES opens Android's generic Photo Picker, not necessarily the Gallery app.
-                            Intent gallery = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
-                            gallery.setType("image/*");
-                            gallery.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-                            startActivityForResult(gallery, REQUEST_INVOICE_GALLERY);
+                            // Go straight to the device Gallery app, never the
+                            // "Complete action using Gallery/Photos" resolver.
+                            launchInvoiceGallery(
+                                    params.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE);
                         }
                     } else {
                         Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
@@ -353,6 +376,67 @@ public class MainActivity extends FragmentActivity {
         }
     }
 
+    // Known gallery apps, most preferred first. Samsung Gallery first:
+    // Feri's phone must open Gallery directly, not Google Photos.
+    private static final String[] GALLERY_PACKAGES = {
+            "com.sec.android.gallery3d",       // Samsung Gallery
+            "com.miui.gallery",                // Xiaomi
+            "com.coloros.gallery3d",           // Oppo / Realme (ColorOS)
+            "com.oneplus.gallery",             // OnePlus
+            "com.vivo.gallery",                // Vivo
+            "com.huawei.photos",               // Huawei
+            "com.sonymobile.album",            // Sony Album
+            "com.lge.gallery",                 // LG
+            "com.asus.gallery",                // Asus
+            "com.motorola.motogallery",        // Motorola
+            "com.android.gallery3d",           // AOSP Gallery
+            "com.google.android.apps.photos"   // Google Photos (last resort)
+    };
+
+    private Intent galleryIntent(String action, String pkg, boolean allowMultiple) {
+        Intent intent = new Intent(action);
+        if (Intent.ACTION_PICK.equals(action)) {
+            // setDataAndType, not setType after the constructor: setType()
+            // would clear the data URI (and setData() would clear the type).
+            intent.setDataAndType(
+                    MediaStore.Images.Media.EXTERNAL_CONTENT_URI, "image/*");
+        } else {
+            intent.setType("image/*");
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+        }
+        if (pkg != null) intent.setPackage(pkg);
+        if (allowMultiple) intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        return intent;
+    }
+
+    private void launchInvoiceGallery(boolean allowMultiple) {
+        // 1) A known gallery app, targeted explicitly with setPackage so
+        //    Android opens it directly with no resolver/chooser sheet.
+        //    ACTION_PICK first; some galleries only handle GET_CONTENT.
+        for (String pkg : GALLERY_PACKAGES) {
+            for (String action : new String[]{
+                    Intent.ACTION_PICK, Intent.ACTION_GET_CONTENT}) {
+                Intent intent = galleryIntent(action, pkg, allowMultiple);
+                if (intent.resolveActivity(getPackageManager()) == null) continue;
+                try {
+                    startActivityForResult(intent, REQUEST_INVOICE_GALLERY);
+                    return;
+                } catch (Exception ignored) {
+                    // Package present but its pick screen refused to open;
+                    // fall through to the next candidate.
+                }
+            }
+        }
+        // 2) No known gallery installed: plain ACTION_PICK with no
+        //    Intent.createChooser wrapper. If several apps handle it and
+        //    the user has no default, Android may still show its resolver,
+        //    but that is only this last-resort path.
+        startActivityForResult(
+                galleryIntent(Intent.ACTION_PICK, null, allowMultiple),
+                REQUEST_INVOICE_GALLERY);
+    }
+
     private void launchInvoiceCamera() throws Exception {
         File folder = new File(getCacheDir(), "shared-images");
         if (!folder.exists() && !folder.mkdirs()) throw new IllegalStateException("ساخت پوشه موقت عکس ناموفق بود");
@@ -373,6 +457,143 @@ public class MainActivity extends FragmentActivity {
         }
     }
 
+    private String joinVoiceText(String first, String second) {
+        String a = first == null ? "" : first.trim();
+        String b = second == null ? "" : second.trim();
+        if (a.isEmpty()) return b;
+        if (b.isEmpty()) return a;
+        return a + " " + b;
+    }
+
+    private String combinedVoiceText() {
+        return joinVoiceText(voiceAccumulated, voiceCurrentPartial);
+    }
+
+    /** Folds one finished segment into the accumulated transcript. */
+    private boolean appendVoiceSegment(String segment) {
+        String text = segment == null ? "" : segment.trim();
+        if (text.isEmpty()) return false;
+        voiceAccumulated = joinVoiceText(voiceAccumulated, text);
+        voiceEmptyRestarts = 0;
+        voiceLastTextAt = System.currentTimeMillis();
+        return true;
+    }
+
+    private void cancelVoiceRunnables() {
+        if (voiceRestartRunnable != null) {
+            voiceHandler.removeCallbacks(voiceRestartRunnable);
+            voiceRestartRunnable = null;
+        }
+        if (voiceStopFallbackRunnable != null) {
+            voiceHandler.removeCallbacks(voiceStopFallbackRunnable);
+            voiceStopFallbackRunnable = null;
+        }
+    }
+
+    /**
+     * Terminal delivery for a session, exactly once. Sends the accumulated
+     * transcript (plus any live partial) as the final result; only when
+     * there is no text at all does it send the given error instead.
+     */
+    private void finishVoiceSession(int session, String errorIfEmpty) {
+        if (session != voiceSession || voiceTerminalDelivered) return;
+        voiceTerminalDelivered = true;
+        voiceActive = false;
+        voiceSegmentActive = false;
+        cancelVoiceRunnables();
+        String text = combinedVoiceText();
+        // Invalidate late recognizer callbacks before destroying it:
+        // cancel()/destroy() commonly raise ERROR_CLIENT afterwards.
+        voiceSession++;
+        if (speechRecognizer != null) {
+            try { speechRecognizer.cancel(); } catch (Exception ignored) {}
+            try { speechRecognizer.destroy(); } catch (Exception ignored) {}
+            speechRecognizer = null;
+        }
+        voiceAccumulated = "";
+        voiceCurrentPartial = "";
+        lastVoicePartial = "";
+        if (!text.isEmpty()) {
+            voiceCallback("onNativeVoiceResult", text);
+        } else {
+            voiceCallback("onNativeVoiceError",
+                    errorIfEmpty == null ? "error:no_match" : errorIfEmpty);
+        }
+    }
+
+    /**
+     * Restarts listening for the next segment unless the user tapped stop.
+     * Guards against restart storms: too many consecutive restarts that
+     * produced no new text, or no new text for VOICE_MAX_IDLE_MS, finish
+     * the session with whatever was accumulated. Speaking resets both, so
+     * dictation itself is effectively continuous until the mic tap.
+     */
+    private void scheduleVoiceRestart(int session, long delayMs) {
+        if (session != voiceSession || voiceTerminalDelivered
+                || !voiceActive || voiceStopRequested) return;
+        if (voiceEmptyRestarts > VOICE_MAX_EMPTY_RESTARTS
+                || System.currentTimeMillis() - voiceLastTextAt > VOICE_MAX_IDLE_MS) {
+            finishVoiceSession(session, "error:no_match");
+            return;
+        }
+        if (voiceRestartRunnable != null) {
+            voiceHandler.removeCallbacks(voiceRestartRunnable);
+        }
+        voiceRestartRunnable = () -> {
+            voiceRestartRunnable = null;
+            if (session != voiceSession || voiceTerminalDelivered
+                    || !voiceActive || voiceStopRequested) return;
+            if (System.currentTimeMillis() - voiceLastTextAt > VOICE_MAX_IDLE_MS) {
+                finishVoiceSession(session, "error:no_match");
+                return;
+            }
+            startVoiceSegment(session);
+        };
+        voiceHandler.postDelayed(voiceRestartRunnable, delayMs);
+    }
+
+    private void startVoiceSegment(int session) {
+        if (session != voiceSession || voiceTerminalDelivered
+                || !voiceActive || voiceStopRequested) return;
+        if (speechRecognizer == null) {
+            finishVoiceSession(session, "unavailable");
+            return;
+        }
+        Intent intent = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "fa-IR");
+        intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "fa-IR");
+        intent.putExtra(android.speech.RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
+        // Generous silence windows so a thinking pause does not end the
+        // segment. Many recognizers ignore these extras; the auto-restart
+        // loop in the listener is what really keeps listening continuous.
+        intent.putExtra(android.speech.RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS,
+                VOICE_COMPLETE_SILENCE_MS);
+        intent.putExtra(android.speech.RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS,
+                VOICE_POSSIBLY_COMPLETE_SILENCE_MS);
+        intent.putExtra(android.speech.RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS,
+                VOICE_MINIMUM_LENGTH_MS);
+        intent.putExtra(android.speech.RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+        intent.putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        try {
+            // Clear any half-finished previous segment. Its callbacks are
+            // ignored because voiceSegmentActive is false until the new
+            // segment starts below.
+            try { speechRecognizer.cancel(); } catch (Exception ignored) {}
+            voiceCurrentPartial = "";
+            voiceSegmentActive = true;
+            speechRecognizer.startListening(intent);
+        } catch (Exception e) {
+            voiceSegmentActive = false;
+            // A start failure right after a restart is usually
+            // RECOGNIZER_BUSY in disguise; retry through the same guarded
+            // loop instead of killing the session (and its transcript).
+            voiceEmptyRestarts++;
+            scheduleVoiceRestart(session, 700L);
+        }
+    }
+
     private void beginInAppVoice() {
         if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
                 != android.content.pm.PackageManager.PERMISSION_GRANTED) {
@@ -383,10 +604,26 @@ public class MainActivity extends FragmentActivity {
             voiceCallback("onNativeVoiceError", "unavailable");
             return;
         }
+        // Fresh session: reset every flag so a stop from the previous
+        // session can never leak into this one.
+        cancelVoiceRunnables();
         if (speechRecognizer != null) {
             try { speechRecognizer.destroy(); } catch (Exception ignored) {}
+            speechRecognizer = null;
         }
+        voiceAccumulated = "";
+        voiceCurrentPartial = "";
         lastVoicePartial = "";
+        voiceEmptyRestarts = 0;
+        voiceLastTextAt = System.currentTimeMillis();
+        voiceStopRequested = false;
+        voiceTerminalDelivered = false;
+        voiceSegmentActive = false;
+        voiceActive = true;
+        // Session guard: a late callback from a previous recognizer, or an
+        // onError arriving after onResults (common when stopListening() is
+        // tapped), must not overwrite the result already sent to the page.
+        final int session = ++voiceSession;
         speechRecognizer = android.speech.SpeechRecognizer.createSpeechRecognizer(this);
         speechRecognizer.setRecognitionListener(new android.speech.RecognitionListener() {
             @Override public void onReadyForSpeech(Bundle params) {}
@@ -395,45 +632,125 @@ public class MainActivity extends FragmentActivity {
             @Override public void onBufferReceived(byte[] buffer) {}
             @Override public void onEndOfSpeech() {}
             @Override public void onError(int error) {
-                if (lastVoicePartial != null && !lastVoicePartial.trim().isEmpty()
-                        && (error == android.speech.SpeechRecognizer.ERROR_NO_MATCH
-                         || error == android.speech.SpeechRecognizer.ERROR_SPEECH_TIMEOUT)) {
-                    voiceCallback("onNativeVoiceResult", lastVoicePartial);
-                } else {
-                    voiceCallback("onNativeVoiceError", "error:" + error);
+                if (session != voiceSession || voiceTerminalDelivered
+                        || !voiceSegmentActive) return;
+                voiceSegmentActive = false;
+                if (voiceStopRequested) {
+                    // Explicit mic tap: deliver what was heard, even if
+                    // this segment produced nothing (ERROR_CLIENT from
+                    // stopListening() lands here too).
+                    finishVoiceSession(session, "error:no_match");
+                    return;
                 }
+                if (error == android.speech.SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS) {
+                    finishVoiceSession(session, "permission");
+                    return;
+                }
+                if (error == android.speech.SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED
+                        || error == android.speech.SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE) {
+                    finishVoiceSession(session, "error:" + error);
+                    return;
+                }
+                // Recoverable: speech timeout, no-match, network/server,
+                // recognizer busy, audio/client hiccups. Keep any words
+                // already heard in this segment, then listen again.
+                if (!appendVoiceSegment(voiceCurrentPartial)) {
+                    voiceEmptyRestarts++;
+                }
+                voiceCurrentPartial = "";
+                long delayMs = VOICE_RESTART_DELAY_MS;
+                if (error == android.speech.SpeechRecognizer.ERROR_RECOGNIZER_BUSY) {
+                    delayMs = 700L;
+                } else if (error == android.speech.SpeechRecognizer.ERROR_NETWORK
+                        || error == android.speech.SpeechRecognizer.ERROR_NETWORK_TIMEOUT
+                        || error == android.speech.SpeechRecognizer.ERROR_SERVER
+                        || error == android.speech.SpeechRecognizer.ERROR_TOO_MANY_REQUESTS) {
+                    // Slower retry so a dead network cannot spin the mic.
+                    delayMs = 1200L;
+                } else if (error != android.speech.SpeechRecognizer.ERROR_SPEECH_TIMEOUT
+                        && error != android.speech.SpeechRecognizer.ERROR_NO_MATCH) {
+                    delayMs = 600L;
+                }
+                scheduleVoiceRestart(session, delayMs);
             }
             @Override public void onResults(Bundle results) {
+                if (session != voiceSession || voiceTerminalDelivered
+                        || !voiceSegmentActive) return;
+                voiceSegmentActive = false;
                 java.util.ArrayList<String> matches = results.getStringArrayList(
                         android.speech.SpeechRecognizer.RESULTS_RECOGNITION);
-                String spoken = (matches != null && !matches.isEmpty()) ? matches.get(0) : lastVoicePartial;
-                voiceCallback("onNativeVoiceResult", spoken);
+                String spoken = (matches != null && !matches.isEmpty()) ? matches.get(0) : null;
+                // A final segment replaces its own partial; if the final
+                // is empty, keep the partial words instead of losing them.
+                if (spoken == null || spoken.trim().isEmpty()) {
+                    spoken = voiceCurrentPartial;
+                }
+                if (!appendVoiceSegment(spoken)) {
+                    voiceEmptyRestarts++;
+                }
+                voiceCurrentPartial = "";
+                if (voiceStopRequested) {
+                    finishVoiceSession(session, "error:no_match");
+                } else {
+                    // Segment done, user has not tapped stop: keep going.
+                    scheduleVoiceRestart(session, VOICE_RESTART_DELAY_MS);
+                }
             }
             @Override public void onPartialResults(Bundle partialResults) {
+                if (session != voiceSession || voiceTerminalDelivered
+                        || !voiceSegmentActive) return;
                 java.util.ArrayList<String> matches = partialResults.getStringArrayList(
                         android.speech.SpeechRecognizer.RESULTS_RECOGNITION);
-                if (matches != null && !matches.isEmpty()) {
-                    lastVoicePartial = matches.get(0);
+                if (matches != null && !matches.isEmpty()
+                        && matches.get(0) != null && !matches.get(0).trim().isEmpty()) {
+                    String partial = matches.get(0).trim();
+                    if (!partial.equals(voiceCurrentPartial)) {
+                        voiceLastTextAt = System.currentTimeMillis();
+                    }
+                    voiceCurrentPartial = partial;
+                    // Live text is the whole session so far, not just
+                    // this segment.
+                    lastVoicePartial = combinedVoiceText();
                     voiceCallback("onNativeVoicePartial", lastVoicePartial);
                 }
             }
             @Override public void onEvent(int eventType, Bundle params) {}
         });
-        Intent intent = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-        intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL,
-                android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-        intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "fa-IR");
-        intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "fa-IR");
-        intent.putExtra(android.speech.RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
-        intent.putExtra(android.speech.RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 3000L);
-        intent.putExtra(android.speech.RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L);
-        intent.putExtra(android.speech.RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 5000L);
-        intent.putExtra(android.speech.RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
-        intent.putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 1);
-        try {
-            speechRecognizer.startListening(intent);
-        } catch (Exception e) {
-            voiceCallback("onNativeVoiceError", String.valueOf(e.getMessage()));
+        startVoiceSegment(session);
+    }
+
+    /** Explicit stop from JS (mic tap): flush, then deliver accumulated. */
+    private void stopInAppVoice() {
+        if (!voiceActive || voiceTerminalDelivered) return;
+        final int session = voiceSession;
+        voiceStopRequested = true;
+        if (voiceRestartRunnable != null) {
+            voiceHandler.removeCallbacks(voiceRestartRunnable);
+            voiceRestartRunnable = null;
+        }
+        if (speechRecognizer != null && voiceSegmentActive) {
+            try {
+                // Give the recognizer a brief chance to flush the last
+                // words via onResults/onError; the fallback below still
+                // delivers accumulated + partial well inside the page's
+                // own 900 ms stop timeout.
+                speechRecognizer.stopListening();
+            } catch (Exception ignored) {
+                finishVoiceSession(session, "error:no_match");
+                return;
+            }
+            if (voiceStopFallbackRunnable != null) {
+                voiceHandler.removeCallbacks(voiceStopFallbackRunnable);
+            }
+            voiceStopFallbackRunnable = () -> {
+                voiceStopFallbackRunnable = null;
+                finishVoiceSession(session, "error:no_match");
+            };
+            voiceHandler.postDelayed(voiceStopFallbackRunnable, VOICE_STOP_FLUSH_MS);
+        } else {
+            // Between segments: nothing to flush, deliver right away
+            // (accumulated text even if the last segment was empty).
+            finishVoiceSession(session, "error:no_match");
         }
     }
 
@@ -650,6 +967,18 @@ public class MainActivity extends FragmentActivity {
                         if (existing != null) { alarms.cancel(existing); existing.cancel(); }
                     }
                     org.json.JSONArray items = new org.json.JSONArray(json == null ? "[]" : json);
+                    // Persist so ReminderReceiver can re-arm the alarms
+                    // after a reboot (alarms do not survive BOOT_COMPLETED).
+                    getSharedPreferences(ReminderReceiver.PREFS, Context.MODE_PRIVATE)
+                            .edit()
+                            .putString(ReminderReceiver.PREF_ITEMS, items.toString())
+                            .apply();
+                    // Android 12+: exact alarms need the user's
+                    // "Alarms & reminders" grant; without it setExact*
+                    // throws SecurityException and NO reminder is set.
+                    // Fall back to an inexact while-idle alarm instead.
+                    boolean canExact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S
+                            || alarms.canScheduleExactAlarms();
                     for (int i = 0; i < items.length(); i++) {
                         org.json.JSONObject item = items.getJSONObject(i);
                         int id = item.optInt("id", 9100 + i);
@@ -663,11 +992,18 @@ public class MainActivity extends FragmentActivity {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= android.app.PendingIntent.FLAG_IMMUTABLE;
                         android.app.PendingIntent pending = android.app.PendingIntent.getBroadcast(
                                 MainActivity.this, id, intent, flags);
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                            alarms.setExactAndAllowWhileIdle(
+                        if (canExact) {
+                            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                                alarms.setExactAndAllowWhileIdle(
+                                        android.app.AlarmManager.RTC_WAKEUP, at, pending);
+                            } else {
+                                alarms.setExact(android.app.AlarmManager.RTC_WAKEUP, at, pending);
+                            }
+                        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                            alarms.setAndAllowWhileIdle(
                                     android.app.AlarmManager.RTC_WAKEUP, at, pending);
                         } else {
-                            alarms.setExact(android.app.AlarmManager.RTC_WAKEUP, at, pending);
+                            alarms.set(android.app.AlarmManager.RTC_WAKEUP, at, pending);
                         }
                     }
                 } catch (Exception e) {
@@ -683,11 +1019,7 @@ public class MainActivity extends FragmentActivity {
         }
 
         @JavascriptInterface public void stopVoice() {
-            runOnUiThread(() -> {
-                if (speechRecognizer != null) {
-                    try { speechRecognizer.stopListening(); } catch (Exception ignored) {}
-                }
-            });
+            runOnUiThread(MainActivity.this::stopInAppVoice);
         }
 
         @JavascriptInterface public void printHtml(String html) {
@@ -713,6 +1045,31 @@ public class MainActivity extends FragmentActivity {
                 printView.loadDataWithBaseURL(null, printable, "text/html", "UTF-8", null);
             });
         }
+    }
+
+    @Override protected void onPause() {
+        // Continuous listening must not keep the mic (or restart loop)
+        // running in the background: leaving the app ends the session
+        // and delivers whatever was heard so far.
+        if (voiceActive && !voiceTerminalDelivered) {
+            finishVoiceSession(voiceSession, "error:no_match");
+        }
+        super.onPause();
+    }
+
+    @Override protected void onDestroy() {
+        voiceSession++;
+        voiceActive = false;
+        voiceStopRequested = true;
+        voiceTerminalDelivered = true;
+        voiceSegmentActive = false;
+        cancelVoiceRunnables();
+        if (speechRecognizer != null) {
+            try { speechRecognizer.cancel(); } catch (Exception ignored) {}
+            try { speechRecognizer.destroy(); } catch (Exception ignored) {}
+            speechRecognizer = null;
+        }
+        super.onDestroy();
     }
 
     @Override public void onBackPressed() {
