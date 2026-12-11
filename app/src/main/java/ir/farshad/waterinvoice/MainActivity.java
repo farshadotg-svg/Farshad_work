@@ -377,7 +377,6 @@ public class MainActivity extends FragmentActivity {
         if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
                 != android.content.pm.PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, 4202);
-            voiceCallback("onNativeVoiceError", "permission");
             return;
         }
         if (!android.speech.SpeechRecognizer.isRecognitionAvailable(this)) {
@@ -396,7 +395,13 @@ public class MainActivity extends FragmentActivity {
             @Override public void onBufferReceived(byte[] buffer) {}
             @Override public void onEndOfSpeech() {}
             @Override public void onError(int error) {
-                voiceCallback("onNativeVoiceResult", lastVoicePartial);
+                if (lastVoicePartial != null && !lastVoicePartial.trim().isEmpty()
+                        && (error == android.speech.SpeechRecognizer.ERROR_NO_MATCH
+                         || error == android.speech.SpeechRecognizer.ERROR_SPEECH_TIMEOUT)) {
+                    voiceCallback("onNativeVoiceResult", lastVoicePartial);
+                } else {
+                    voiceCallback("onNativeVoiceError", "error:" + error);
+                }
             }
             @Override public void onResults(Bundle results) {
                 java.util.ArrayList<String> matches = results.getStringArrayList(
@@ -419,13 +424,27 @@ public class MainActivity extends FragmentActivity {
                 android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "fa-IR");
         intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "fa-IR");
-        intent.putExtra(android.speech.RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, true);
+        intent.putExtra(android.speech.RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
+        intent.putExtra(android.speech.RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 3000L);
+        intent.putExtra(android.speech.RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2000L);
+        intent.putExtra(android.speech.RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 5000L);
         intent.putExtra(android.speech.RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         intent.putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 1);
         try {
             speechRecognizer.startListening(intent);
         } catch (Exception e) {
             voiceCallback("onNativeVoiceError", String.valueOf(e.getMessage()));
+        }
+    }
+
+    @Override public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == 4202) {
+            if (grantResults.length > 0 && grantResults[0] == android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                beginInAppVoice();
+            } else {
+                voiceCallback("onNativeVoiceError", "permission");
+            }
         }
     }
 
