@@ -65,6 +65,8 @@ public class MainActivity extends FragmentActivity {
     private byte[] pendingSaveBytes;
     private boolean appInitialized = false;
     private boolean needsUnlockOnResume = false;
+    private android.speech.SpeechRecognizer speechRecognizer;
+    private String lastVoicePartial = "";
 
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
@@ -363,6 +365,70 @@ public class MainActivity extends FragmentActivity {
         startActivityForResult(camera, REQUEST_INVOICE_CAMERA);
     }
 
+
+    private void voiceCallback(String fn, String text) {
+        if (webView != null) {
+            webView.evaluateJavascript("window." + fn + " && window." + fn + "("
+                    + JSONObject.quote(text == null ? "" : text) + ");", null);
+        }
+    }
+
+    private void beginInAppVoice() {
+        if (checkSelfPermission(android.Manifest.permission.RECORD_AUDIO)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO}, 4202);
+            voiceCallback("onNativeVoiceError", "permission");
+            return;
+        }
+        if (!android.speech.SpeechRecognizer.isRecognitionAvailable(this)) {
+            voiceCallback("onNativeVoiceError", "unavailable");
+            return;
+        }
+        if (speechRecognizer != null) {
+            try { speechRecognizer.destroy(); } catch (Exception ignored) {}
+        }
+        lastVoicePartial = "";
+        speechRecognizer = android.speech.SpeechRecognizer.createSpeechRecognizer(this);
+        speechRecognizer.setRecognitionListener(new android.speech.RecognitionListener() {
+            @Override public void onReadyForSpeech(Bundle params) {}
+            @Override public void onBeginningOfSpeech() {}
+            @Override public void onRmsChanged(float rmsdB) {}
+            @Override public void onBufferReceived(byte[] buffer) {}
+            @Override public void onEndOfSpeech() {}
+            @Override public void onError(int error) {
+                voiceCallback("onNativeVoiceResult", lastVoicePartial);
+            }
+            @Override public void onResults(Bundle results) {
+                java.util.ArrayList<String> matches = results.getStringArrayList(
+                        android.speech.SpeechRecognizer.RESULTS_RECOGNITION);
+                String spoken = (matches != null && !matches.isEmpty()) ? matches.get(0) : lastVoicePartial;
+                voiceCallback("onNativeVoiceResult", spoken);
+            }
+            @Override public void onPartialResults(Bundle partialResults) {
+                java.util.ArrayList<String> matches = partialResults.getStringArrayList(
+                        android.speech.SpeechRecognizer.RESULTS_RECOGNITION);
+                if (matches != null && !matches.isEmpty()) {
+                    lastVoicePartial = matches.get(0);
+                    voiceCallback("onNativeVoicePartial", lastVoicePartial);
+                }
+            }
+            @Override public void onEvent(int eventType, Bundle params) {}
+        });
+        Intent intent = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "fa-IR");
+        intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "fa-IR");
+        intent.putExtra(android.speech.RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, true);
+        intent.putExtra(android.speech.RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+        intent.putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        try {
+            speechRecognizer.startListening(intent);
+        } catch (Exception e) {
+            voiceCallback("onNativeVoiceError", String.valueOf(e.getMessage()));
+        }
+    }
+
     private class GoogleAuthBridge {
         @JavascriptInterface public void signIn() {
             runOnUiThread(MainActivity.this::beginGoogleSignIn);
@@ -594,25 +660,13 @@ public class MainActivity extends FragmentActivity {
         }
 
         @JavascriptInterface public void startVoice() {
+            runOnUiThread(MainActivity.this::beginInAppVoice);
+        }
+
+        @JavascriptInterface public void stopVoice() {
             runOnUiThread(() -> {
-                Intent intent = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
-                intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL,
-                        android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-                intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "fa-IR");
-                intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "fa-IR");
-                intent.putExtra(android.speech.RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, true);
-                intent.putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "بگو تا پر کنم");
-                intent.putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 1);
-                try {
-                    startActivityForResult(intent, REQUEST_VOICE);
-                } catch (Exception e) {
-                    android.widget.Toast.makeText(MainActivity.this,
-                            "تشخیص صدا روی این گوشی در دسترس نیست.",
-                            android.widget.Toast.LENGTH_LONG).show();
-                    if (webView != null) {
-                        webView.evaluateJavascript(
-                                "window.onNativeVoiceResult && window.onNativeVoiceResult('');", null);
-                    }
+                if (speechRecognizer != null) {
+                    try { speechRecognizer.stopListening(); } catch (Exception ignored) {}
                 }
             });
         }

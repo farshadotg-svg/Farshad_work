@@ -3384,7 +3384,7 @@ body:not(.light) #page-notes .note-task-row:last-child{border-bottom:1px solid #
 
 </head>
 <body>
-<div class="app-welcome-screen" id="appWelcomeScreen"><div class="welcome-glow welcome-glow-one"></div><div class="welcome-glow welcome-glow-two"></div><div class="welcome-content"><div class="welcome-emblem"><svg class="welcome-crown" viewBox="0 0 26 16" fill="#e8c77f"><path d="M1 13.5 2.5 4l5.5 4L13 2l5 6 5.5-4L25 13.5H1Zm2.5-1.5h21v2h-21v-2Z"/></svg><span>F</span></div><div class="welcome-kicker">SMART OFFICE</div><h1>دفتر هوشمند فرشاد</h1><p class="welcome-lead">همه‌چیز مرتب، دقیق و همیشه در دسترس</p><div class="welcome-divider"><span></span><b>✧</b><span></span></div><div class="welcome-caption">مدیریت سرویس‌ها · گزارش‌ها · یادداشت‌ها</div><button class="welcome-enter" onclick="enterFarshadApp()" type="button"><span>ورود به برنامه</span><b>←</b></button><div class="welcome-foot">یک شروع تازه، با نظم بیشتر</div></div></div>
+<div class="app-welcome-screen" id="appWelcomeScreen"><div class="welcome-glow welcome-glow-one"></div><div class="welcome-glow welcome-glow-two"></div><div class="welcome-content"><div class="welcome-emblem"><svg class="welcome-crown" viewBox="0 0 26 16" fill="#e8c77f"><path d="M1 13.5 2.5 4l5.5 4L13 2l5 6 5.5-4L25 13.5H1Zm2.5-1.5h21v2h-21v-2Z"/></svg><span>F</span></div><div class="welcome-kicker">SMART OFFICE</div><h1>دفتر هوشمند فرشاد</h1><p class="welcome-lead">همه‌چیز مرتب، دقیق و همیشه در دسترس</p><div class="welcome-divider"><span></span><b>✧</b><span></span></div><div class="welcome-caption">مدیریت سرویس‌ها · گزارش‌ها · یادداشت‌ها</div><button class="welcome-enter" onclick="enterFarshadApp()" type="button"><span>ورود به برنامه</span><b>←</b></button></div></div>
 <div class="app">
 <header class="hero hero-banner hero-aurora">
 <div class="hero-aurora-bg" aria-hidden="true"></div>
@@ -3421,13 +3421,13 @@ body:not(.light) #page-notes .note-task-row:last-child{border-bottom:1px solid #
 <form autocomplete="off" id="serviceForm">
 <input id="editId" type="hidden"/>
 <div class="smart-fill">
-<div class="smart-fill-head"><span class="smart-fill-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span><label for="smartFillText">ثبت هوشمند — همه را یکجا بنویس یا بگو</label></div>
-<textarea id="smartFillText" rows="2" placeholder="مثلاً: مسیح‌پور یک سرویس از ملارد قیمت ۴ میلیون پرداخت نشده"></textarea>
+<div class="smart-fill-head"><span class="smart-fill-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span><label for="smartFillText">ثبت هوشمند</label><span class="v50-dia"></span><span class="v50-line"></span></div>
+<textarea id="smartFillText" rows="2" placeholder="جمله رو بنویس یا بگو..."></textarea>
 <div class="smart-fill-actions">
-<button class="smart-fill-btn primary" onclick="smartFillApply()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg> جاگذاری هوشمند</button>
+
 <button class="smart-voice-btn primary" id="smartVoiceBtn" onclick="smartVoiceStart()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg> <span id="smartVoiceLabel">بگو تا پر کنم</span></button>
 </div>
-<p class="smart-fill-status" id="smartFillStatus"></p>
+<p class="smart-fill-status" id="smartFillStatus" hidden></p>
 </div>
 <div class="fieldgrid">
 <div class="field full"><label for="customer">نام مشتری</label><div class="customer-autocomplete"><input aria-autocomplete="list" aria-controls="customerSuggestions" autocomplete="off" id="customer" placeholder="نام مشتری را وارد یا انتخاب کنید" required=""/><div class="customer-suggestions" hidden="" id="customerSuggestions" role="listbox"></div></div></div>
@@ -3435,7 +3435,7 @@ body:not(.light) #page-notes .note-task-row:last-child{border-bottom:1px solid #
 <div class="field"><label for="count">تعداد سرویس</label><select id="count"></select></div>
 <div class="field"><label for="price">قیمت هر سرویس (تومان)</label><input autocapitalize="off" autocomplete="off" class="money" data-1p-ignore="true" data-lpignore="true" id="price" inputmode="numeric" placeholder="مثلاً 3,000,000" required="" spellcheck="false" type="text"/></div>
 <div class="field"><label for="source">محل آب‌گیری</label><select id="source"><option>نیروگاه</option><option>ملارد</option><option>حامد</option><option>حسین</option></select></div>
-<input id="serviceCategory" type="hidden" value=""/><div class="field full" id="autoCategoryHint" style="padding:9px 12px;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:12px">دسته‌بندی پروژه به‌صورت خودکار ثبت می‌شود.</div>
+<input id="serviceCategory" type="hidden" value=""/><div class="field full" id="autoCategoryHint" style="padding:9px 12px;border:1px solid var(--line);border-radius:10px;color:var(--muted);font-size:12px" hidden></div>
 <div class="field"><label for="serviceDate">تاریخ سرویس</label><input aria-haspopup="dialog" autocomplete="off" id="serviceDate" inputmode="none" onclick="openServiceDatePicker()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openServiceDatePicker()}" placeholder="۱۴۰۵/۰۸/۱۱" readonly="" required="" type="text"/></div>
 <div class="field full"><label for="description">توضیحات (اختیاری)</label><textarea id="description" placeholder="توضیحات سرویس..."></textarea></div>
 <div class="field full invoice-photo-field"><label>عکس فاکتور (اختیاری)</label>
@@ -3451,12 +3451,12 @@ body:not(.light) #page-notes .note-task-row:last-child{border-bottom:1px solid #
 <div class="toolbar"><button class="primary" id="saveBtn" type="submit">ثبت سرویس</button><button onclick="resetForm()" type="button">پاک‌کردن فرم</button></div>
 </form></div>
 </section>
-<section class="page" id="page-memory"><div class="sectionhead"><h2>حافظه روزهای گذشته</h2></div><p class="muted"></p><div class="memory-range card"><h3>خروجی بازه تاریخی</h3><p class="muted">تاریخ شروع و پایان را به شمسی وارد کنید.</p><div class="fieldgrid"><div class="field"><label for="memoryStart">از تاریخ</label><input aria-label="تاریخ شروع شمسی" autocomplete="off" dir="rtl" id="memoryStart" lang="fa-IR" placeholder="۱۴۰۵/۰۸/۱۴" type="text"/></div><div class="field"><label for="memoryEnd">تا تاریخ</label><input aria-label="تاریخ پایان شمسی" autocomplete="off" dir="rtl" id="memoryEnd" lang="fa-IR" placeholder="۱۴۰۵/۰۸/۱۴" type="text"/></div></div><div class="toolbar"><button onclick="exportMemoryRange()" type="button">خروجی متن کل بازه</button><button onclick="shareMemoryRange()" type="button">اشتراک‌گذاری متن کل بازه</button><button onclick="printMemoryRange()" type="button">فاکتور / PDF کل بازه</button><button onclick="shareMemoryRangeImage()" type="button">ذخیره تصویر بازه در گالری</button></div><div class="toolbar range-summary-action"><button onclick="showMemoryRangeSummary()" type="button">جزئیات کلی</button></div></div><div id="memoryList"></div></section>
-<section class="page" id="page-reports"><div class="card"><h2>گزارش درآمد</h2><div class="stats"><div class="stat"><span>تعداد سرویس‌ها</span><strong id="allCount">۰</strong></div><div class="stat"><span>کل درآمد ثبت‌شده</span><strong id="allTotal">۰</strong></div><div class="stat stat-share"><span>سهم فرشاد</span><strong id="allShare">۰</strong></div></div><div class="class-filter-row"><div class="field"><label for="reportPeriod">بازه گزارش</label><select id="reportPeriod" onchange="renderReports(true)"><option value="day">روزانه</option><option value="week">هفتگی</option><option selected="" value="month">ماهانه</option><option value="year">سالانه</option></select></div><div class="field"><label for="reportMonth">انتخاب بازه</label><select id="reportMonth" onchange="renderReports(false)"></select></div></div><div class="preview" id="monthReport"></div><div class="toolbar"><button onclick="exportReportImage()" type="button">خروجی تصویر گزارش</button><button onclick="exportReportPDF()" type="button">خروجی PDF گزارش</button></div><div class="toolbar"><button onclick="exportAllText()" type="button">کپی گزارش متنی</button><button onclick="backupData()" type="button">پشتیبان‌گیری اطلاعات</button><button onclick="document.getElementById('restoreFile').click()" type="button">بازیابی پشتیبان</button><input accept="application/json" class="hidden" id="restoreFile" type="file"/></div></div></section>
+<section class="page" id="page-memory"><div class="memory-range card"><div class="v50-head"><h3>خروجی بازه تاریخی</h3><span class="v50-dia"></span><span class="v50-line"></span></div><div class="fieldgrid"><div class="field"><label for="memoryStart">از تاریخ</label><input aria-label="تاریخ شروع شمسی" autocomplete="off" dir="rtl" id="memoryStart" lang="fa-IR" placeholder="۱۴۰۵/۰۸/۱۴" type="text"/></div><div class="field"><label for="memoryEnd">تا تاریخ</label><input aria-label="تاریخ پایان شمسی" autocomplete="off" dir="rtl" id="memoryEnd" lang="fa-IR" placeholder="۱۴۰۵/۰۸/۱۴" type="text"/></div></div><div class="v50-btn-grid"><button onclick="exportMemoryRange()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h5M10 17h5"/></svg>خروجی متن کل بازه</button><button onclick="shareMemoryRange()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>اشتراک متن کل بازه</button><button onclick="printMemoryRange()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>فاکتور PDF کل بازه</button><button onclick="shareMemoryRangeImage()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 3 3 4-4 4 4"/></svg>ذخیره تصویر بازه</button><button class="wide" onclick="showMemoryRangeSummary()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>جزئیات کلی</button></div></div><div id="memoryList"></div></section>
+<section class="page" id="page-reports"><div class="card"><div class="v50-head"><h2>گزارش درآمد</h2><span class="v50-dia"></span><span class="v50-line"></span></div><div class="stats"><div class="stat"><span>تعداد سرویس‌ها</span><strong id="allCount">۰</strong></div><div class="stat"><span>کل درآمد</span><strong id="allTotal">۰</strong></div><div class="stat stat-share"><span>سهم فرشاد</span><strong id="allShare">۰</strong></div></div><div class="class-filter-row"><div class="field"><label for="reportPeriod">بازه گزارش</label><select id="reportPeriod" onchange="renderReports(true)"><option value="day">روزانه</option><option value="week">هفتگی</option><option selected="" value="month">ماهانه</option><option value="year">سالانه</option></select></div><div class="field"><label for="reportMonth">انتخاب بازه</label><select id="reportMonth" onchange="renderReports(false)"></select></div></div><div class="preview" id="monthReport"></div><div class="v50-btn-grid"><button onclick="exportReportImage()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 3 3 4-4 4 4"/></svg>خروجی تصویر گزارش</button><button onclick="exportReportPDF()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>خروجی PDF گزارش</button><button onclick="exportAllText()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>کپی گزارش متنی</button><button onclick="backupData()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v3h16v-3"/></svg>پشتیبان‌گیری اطلاعات</button><button class="wide" onclick="document.getElementById('restoreFile').click()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5"/></svg>بازیابی پشتیبان</button></div><div class="toolbar" hidden><input accept="application/json" class="hidden" id="restoreFile" type="file"/></div></div></section>
 <section class="page" id="page-notes">
 <div class="notes-wrap">
 <div class="notes-top"><div><h2>دفتر یادداشت‌ها</h2></div><button class="notes-add" onclick="noteNew()" type="button">＋ یادداشت جدید</button></div>
-<div class="notes-tools"><div class="class-search-wrap notes-search-wrap"><span aria-hidden="true" class="class-search-icon">⌕</span><input aria-label="جستجو در یادداشت‌ها" id="noteSearch" oninput="noteRender()" placeholder="جستجو در عنوان و متن یادداشت‌ها…" type="search"/></div><select id="noteFilter" onchange="noteRender()"><option value="all">همه یادداشت‌ها</option><option value="pinned">سنجاق‌شده‌ها</option><option value="favorite">علاقه‌مندی‌ها</option><option value="archive">بایگانی</option><option value="active">فعال</option></select><select id="noteSort" onchange="noteRender()"><option value="updated">آخرین تغییر</option><option value="created">تاریخ ایجاد</option><option value="title">عنوان</option></select></div>
+<div class="notes-tools"><div class="class-search-wrap notes-search-wrap"><span aria-hidden="true" class="class-search-icon v50-search-ic"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg></span><input aria-label="جستجو در یادداشت‌ها" id="noteSearch" oninput="noteRender()" placeholder="جستجو در عنوان و متن یادداشت‌ها…" type="search"/></div><select id="noteFilter" onchange="noteRender()"><option value="all">همه یادداشت‌ها</option><option value="pinned">سنجاق‌شده‌ها</option><option value="favorite">علاقه‌مندی‌ها</option><option value="archive">بایگانی</option><option value="active">فعال</option></select><select id="noteSort" onchange="noteRender()"><option value="updated">آخرین تغییر</option><option value="created">تاریخ ایجاد</option><option value="title">عنوان</option></select></div>
 <div class="notes-count" id="noteCount"></div><div class="notes-grid" id="noteList"></div>
 <div class="note-editor card" hidden="" id="noteEditor"><div class="note-editor-head"><h3 id="noteEditorTitle">یادداشت جدید</h3><button onclick="noteCloseEditor()" type="button">✕</button></div><form id="noteForm" onsubmit="noteSave(event)"><input id="noteId" type="hidden"/><div class="note-form-grid"><label>نوع یادداشت<select id="noteKind"><option value="general">یادداشت معمولی</option><option value="debtor">مشتری بدهکار است</option><option value="creditor">من به مشتری بدهکارم</option><option value="from_father">دریافتی از بابا</option></select></label><label>نام مشتری<input id="noteCustomer" maxlength="100" placeholder="نام مشتری"/></label><label>مبلغ (تومان)<input dir="ltr" id="noteAmount" inputmode="numeric" placeholder="مثلاً 2,500,000" style="text-align:left"/></label><label>تاریخ ثبت<input id="noteDate" inputmode="none" onclick="openMemoryDatePicker('noteDate')" placeholder="انتخاب تاریخ شمسی" readonly="" type="text"/></label><label>تاریخ دریافت وجه<input id="noteReminder" inputmode="none" onclick="openMemoryDatePicker('noteReminder')" placeholder="انتخاب تاریخ شمسی" readonly="" type="text"/></label><label>عنوان کوتاه<input id="noteTitle" maxlength="120" placeholder="مثلاً تسویه فاکتور تعمیر" required=""/></label></div><label>جزئیات و توضیحات<textarea id="noteBody" placeholder="شرح بدهی یا طلب، توافق انجام‌شده و نکاتی که باید یادت بماند…" rows="4"></textarea></label><label>کارهای پیگیری (هر مورد در یک خط)<textarea id="noteChecklist" placeholder="تماس با مشتری
 پیگیری واریز
@@ -3473,7 +3473,7 @@ body:not(.light) #page-notes .note-task-row:last-child{border-bottom:1px solid #
 </section>
 <section class="page" id="page-classify">
 <div class="card classification-card">
-<div class="classification-head"><div><h2>طبقه‌بندی سرویس‌ها</h2></div></div>
+<div class="v50-head"><h2>طبقه‌بندی سرویس‌ها</h2><span class="v50-dia"></span><span class="v50-line"></span></div>
 <div class="class-overview" id="classOverview"></div>
 <div class="class-search-wrap">
 <span aria-hidden="true" class="class-search-icon">⌕</span>
@@ -3485,7 +3485,7 @@ body:not(.light) #page-notes .note-task-row:last-child{border-bottom:1px solid #
 <div class="field"><label for="classGlobalPeriod">بازه گزارش</label><select id="classGlobalPeriod" onchange="classSetPeriod(this.value)"><option value="day">گزارش روزانه</option><option value="week">گزارش هفتگی</option><option value="month">گزارش ماهانه</option><option selected="" value="year">گزارش سالانه</option></select></div>
 <div class="field"><label for="classGlobalValue" id="classGlobalValueLabel">سال موردنظر</label><select id="classGlobalValue" onchange="classSetPeriodValue(this.value)"></select></div>
 </div>
-<div class="class-section-head"><h3>پروژه‌ها و دسته‌ها</h3><button class="primary" onclick="classShowAddForm()" type="button">＋ دسته جدید</button></div>
+<div class="v50-head" style="margin-top:20px"><h3>پروژه‌ها و دسته‌ها</h3><span class="v50-dia"></span><span class="v50-line"></span><button class="v50-new-cat" onclick="classShowAddForm()" type="button">+ دسته جدید</button></div>
 <div class="class-add-wrap" hidden="" id="classAddWrap"><div class="field"><label for="classNewName">نام دسته یا پروژه</label><input id="classNewName" maxlength="50" placeholder="مثلاً پروژه ارس" type="text"/></div><div class="toolbar"><button class="primary" onclick="classAddCategory()" type="button">ایجاد دسته</button><button onclick="classHideAddForm()" type="button">انصراف</button></div></div>
 <div class="class-category-list" id="classCategoryList"></div>
 <div class="class-smart-box" id="classSmartBox"></div>
@@ -3521,8 +3521,7 @@ body:not(.light) #page-notes .note-task-row:last-child{border-bottom:1px solid #
 <p class="set-gsub">ساعت و متن رو تنظیم کن تا سر وقت نوتیف بیاد و چند بار تکرار بشه. نوتیف وقتی برنامه بسته‌ست با نسخه APK فعال می‌شود.</p>
 <label class="rem-label" for="remText">متن یادآور</label>
 <textarea id="remText" placeholder="متن یادآور را بنویس…" rows="2"></textarea>
-<label class="rem-label" for="remTime">ساعت یادآور</label>
-<input id="remTime" type="time" value="08:00">
+<div class="v50-rem-dt"><div><label class="rem-label" for="remDate">تاریخ یادآور</label><input id="remDate" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۲۱" autocomplete="off"></div><div><label class="rem-label" for="remTime">ساعت یادآور</label><input id="remTime" type="time" value="08:00"></div></div>
 <label class="rem-label">فاصله تکرار</label>
 <div class="notice-chips" id="remIntervalChips">
 <button class="notice-chip" data-v="15" onclick="remPick(this,'interval')" type="button">۱۵ دقیقه</button>
@@ -3623,15 +3622,21 @@ body:not(.light) #page-notes .note-task-row:last-child{border-bottom:1px solid #
 <div class="set-card set-about">
 <div class="f-mark">F</div>
 <p>FARSHAD SMART NOTEBOOK</p>
-<div class="ver">نسخه ۴۹ • ساخته‌شده با ❤️ برای فرشاد</div>
+<div class="ver">نسخه ۵۰ • ساخته‌شده با ❤️ برای فرشاد</div>
 </div>
 </section>
-<section class="page" id="page-cloud"><div class="card"><h2>پشتیبان‌گیری در حساب گوگل</h2>
-<p class="muted">برای بازیابی اطلاعات روی هر گوشی، با همان حساب گوگل وارد شوید. تنظیمات اتصال از قبل در برنامه قرار دارد؛ برای ورود و همگام‌سازی اینترنت لازم است.</p>
-<div class="preview" id="cloudStatus">وضعیت: هنوز Firebase تنظیم نشده است.</div>
-<div class="toolbar"><button class="primary" onclick="googleSignIn()" type="button">ورود با حساب گوگل</button><button onclick="googleSignOut()" type="button">خروج از حساب</button></div>
-<div class="toolbar"><button class="success" onclick="syncCloud(true)" type="button">همگام‌سازی همین الان</button><button onclick="backupData()" type="button">گرفتن فایل پشتیبان</button></div>
-<div class="cloud-account-pill disconnected" id="cloudUser" aria-live="polite">حساب گوگل: وارد نشده</div><p class="muted">پس از فعال‌سازی، تغییرات اطلاعات هنگام ثبت/ویرایش و همچنین بررسی دوره‌ای هر ۲۴ ساعت همگام می‌شود. برای کارکرد پشتیبان‌گیری، اینترنت لازم است.</p>
+<section class="page" id="page-cloud"><div class="card v50-cloud">
+<div class="v50-head"><h2>پشتیبان‌گیری در حساب گوگل</h2><span class="v50-dia"></span><span class="v50-line"></span></div>
+<div class="v50-cloud-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 8.6 4.5 4.5 0 0 0 7 18z"/><path d="m9.5 14.5 2 2 3.5-4"/></svg></div>
+<div class="cloud-account-pill disconnected" id="cloudUser" aria-live="polite">حساب گوگل: وارد نشده</div>
+<div class="v50-cloud-status" id="cloudStatus">وضعیت: هنوز Firebase تنظیم نشده است.</div>
+<div class="v50-cloud-grid">
+<button class="primary" onclick="syncCloud(true)" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5"/></svg>همگام‌سازی همین الان</button>
+<button onclick="backupData()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v3h16v-3"/></svg>گرفتن فایل پشتیبان</button>
+<button onclick="googleSignIn()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/></svg>ورود با حساب گوگل</button>
+<button onclick="googleSignOut()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/></svg>خروج از حساب</button>
+</div>
+<p class="v50-cloud-note">تغییرات هنگام ثبت و ویرایش و هر ۲۴ ساعت به‌صورت خودکار همگام می‌شوند؛ اینترنت لازم است.</p>
 </div></section>
 </main>
 </div>
@@ -3838,8 +3843,14 @@ function render(){saveCustomers();renderStats();renderDays('daysList',true);rend
 function renderStats(){let today=dayRecords(localISO()),t=total(today);$('todayTotal').textContent=toman(t);$('todayShare').textContent=toman(shareOf(t));$('todayCount').textContent=enNum(countTrips(today));$('allTotal').textContent=toman(total(records));$('allShare').textContent=toman(shareOf(total(records)));$('allCount').textContent=enNum(countTrips(records));updateDailyGoalBar()}
 function renderDays(target,showTodayEmpty){let el=$(target),keys=dayKeys();
 if(showTodayEmpty&&!keys.includes(localISO()))keys.unshift(localISO());
-if(!keys.length){el.innerHTML='<div class="empty">هنوز سرویسی ثبت نشده است.<br>از بخش «ثبت سرویس» شروع کنید.</div>';return}el.innerHTML=keys.map(day=>{let list=dayRecords(day),sum=total(list),open=expanded.has(day),hasIgnored=list.some(r=>r.ignored);return `<article class="day"><button type="button" class="dayhead" onclick="toggleDay(${jsArg(day)})"><span><strong>${esc(faDate(day))}${hasIgnored?'<i class="day-ignored-dot" title="این روز سرویس نادیده‌گرفته‌شده دارد" aria-label="دارای سرویس نادیده‌گرفته‌شده"></i>':''}</strong><small>${enNum(countTrips(list))} سرویس</small></span><span class="daymoney">${enNum(sum)} تومان<small>سهم فرشاد: ${enNum(shareOf(sum))}</small></span><span>${open?'⌃':'⌄'}</span></button>${open?`<div class="daydetails">${list.length?list.map(serviceHTML).join(''):'<div class="empty">برای این روز هنوز سرویسی ثبت نشده.</div>'}<div class="daily-total"><div>کل درآمد<b>${enNum(sum)}</b></div><div class="daily-share">سهم فرشاد<b>${enNum(shareOf(sum))}</b></div><div>تعداد سرویس<b>${enNum(countTrips(list))}</b></div></div><div class="toolbar"><button type="button" onclick="exportDay(${jsArg(day)})">خروجی متن روز</button><button type="button" onclick="printDay(${jsArg(day)})">فاکتور / ذخیره PDF</button><button type="button" onclick="shareDay(${jsArg(day)})">اشتراک‌گذاری متن</button><button type="button" onclick="shareDayImage(${jsArg(day)})">ذخیره تصویر در گالری</button><button type="button" class="danger" onclick="deleteDay(${jsArg(day)})">حذف کل روز</button></div></div>`:''}</article>`}).join('');refreshInvoiceIndicators()}
-function serviceHTML(r){return `<div class="service ${r.ignored?'ignored-service':''}"><div class="service-title"><span class="service-title-name">${faNum(r.count)} سرویس ${esc(r.customer)} از ${esc(r.source)}</span><span class="service-date">${esc(toJalali(r.date))}</span>${r.ignored?'<span class="ignored-tag">نادیده گرفته شده</span>':''}</div><div class="service-info"><div class="service-mainline"><div class="service-calc"><span class="num-chip">${enNum(r.count)}</span><span class="num-chip total-amount">${enNum(r.count*r.price)}</span><span class="num-chip">${enNum(r.price)}</span><span class="num-chip source-chip">${esc(r.source||'—')}</span></div></div>${r.description?`<div class="service-description">یادداشت: ${esc(r.description)}</div>`:''}</div><div class="service-actions service-actions-icons"><button type="button" class="service-action-icon" onclick="editService(${jsArg(r.id)})" title="ویرایش سرویس" aria-label="ویرایش سرویس"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 4 4 4"/><path d="M4 20l4.2-.8L19 8.4a2.1 2.1 0 0 0-3-3L5.2 16.2 4 20Z"/></svg></button><button type="button" class="service-action-icon ${r.paid?'paid':'unpaid'}" onclick="togglePaid(${jsArg(r.id)})" title="${r.paid?'پرداخت شده؛ برای تغییر وضعیت بزنید':'پرداخت نشده؛ برای تغییر وضعیت بزنید'}" aria-label="${r.paid?'پرداخت شده؛ تغییر وضعیت':'پرداخت نشده؛ تغییر وضعیت'}">${r.paid?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5c0 5-3.4 8.2-7 10-3.6-1.8-7-5-7-10V6l7-3Z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h15a2 2 0 0 1 2 2v9H5a2 2 0 0 1-2-2v-9Z"/><path d="M3 9V6a2 2 0 0 1 2-2h12"/><path d="M16 13h4"/><circle cx="16" cy="13" r=".5"/></svg>'}</button><button type="button" class="service-action-icon" onclick="showServiceDetails(${jsArg(r.id)})" title="جزئیات سرویس" aria-label="جزئیات سرویس">ⓘ</button><button type="button" class="service-action-icon service-share-invoice" data-invoice-service="${esc(r.id)}" onclick="shareServiceInvoice(${jsArg(r.id)})" title="ارسال و اشتراک‌گذاری فاکتور" aria-label="ارسال و اشتراک‌گذاری فاکتور"><span class="invoice-presence-dot" aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></svg></button><button type="button" class="service-action-icon danger" onclick="deleteService(${jsArg(r.id)})" title="حذف سرویس" aria-label="حذف سرویس"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg></button></div></div>`}
+if(!keys.length){el.innerHTML='<div class="empty">هنوز سرویسی ثبت نشده است.<br>از بخش «ثبت سرویس» شروع کنید.</div>';return}const dayCards=keys.map(day=>{let list=dayRecords(day),sum=total(list),open=expanded.has(day),hasIgnored=list.some(r=>r.ignored);return `<article class="day"><button type="button" class="dayhead" onclick="toggleDay(${jsArg(day)})"><span><strong>${esc(faDate(day))}${hasIgnored?'<i class="day-ignored-dot" title="این روز سرویس نادیده‌گرفته‌شده دارد" aria-label="دارای سرویس نادیده‌گرفته‌شده"></i>':''}</strong><small>${enNum(countTrips(list))} سرویس</small></span><span class="daymoney">${enNum(sum)} تومان<small>سهم فرشاد: ${enNum(shareOf(sum))}</small></span><span class="v50-chev" style="${open?'transform:rotate(180deg)':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button>${open?`<div class="daydetails">${list.length?list.map(serviceHTML).join(''):'<div class="empty">برای این روز هنوز سرویسی ثبت نشده.</div>'}<div class="daily-total"><div>کل درآمد<b>${enNum(sum)}</b></div><div class="daily-share">سهم فرشاد<b>${enNum(shareOf(sum))}</b></div><div>تعداد سرویس<b>${enNum(countTrips(list))}</b></div></div><div class="toolbar"><button type="button" onclick="exportDay(${jsArg(day)})">خروجی متن روز</button><button type="button" onclick="printDay(${jsArg(day)})">فاکتور / ذخیره PDF</button><button type="button" onclick="shareDay(${jsArg(day)})">اشتراک‌گذاری متن</button><button type="button" onclick="shareDayImage(${jsArg(day)})">ذخیره تصویر در گالری</button><button type="button" class="danger" onclick="deleteDay(${jsArg(day)})">حذف کل روز</button></div></div>`:''}</article>`});
+const monthGroups=[];const monthSeen={};
+keys.forEach((day,idx)=>{const mk=toJalali(day).slice(0,7);if(!monthSeen[mk]){monthSeen[mk]={key:mk,days:[],html:[]};monthGroups.push(monthSeen[mk])}monthSeen[mk].days.push(day);monthSeen[mk].html.push(dayCards[idx])});
+el.innerHTML=monthGroups.map(g=>{const parts=g.key.split('/');const mName=(typeof jalaliMonths!=='undefined'?jalaliMonths[+parts[1]-1]:parts[1])+' '+String(parts[0]).replace(/\d/g,c=>'۰۱۲۳۴۵۶۷۸۹'[c]);const mSum=g.days.reduce((s,d)=>s+total(dayRecords(d)),0);const openMonth=window.__v50OpenMonths&&window.__v50OpenMonths.has(target+':'+g.key);
+return `<div class="v50-month${openMonth?' open':''}"><div class="v50-month-head" onclick="v50ToggleMonth(this,${jsArg(target+':'+g.key)})"><span class="v50-dia"></span><span class="t">${esc(mName)}</span><span class="sum">جمع ماه: ${enNum(mSum)} تومان<br>${faNum(g.days.filter(d=>dayRecords(d).length).length)} روز ثبت‌شده</span><span class="v50-chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div><div class="v50-month-days">${g.html.join('')}</div></div>`}).join('');
+refreshInvoiceIndicators()}
+function v50ToggleMonth(head,key){window.__v50OpenMonths=window.__v50OpenMonths||new Set();const box=head.parentElement;const open=box.classList.toggle('open');if(open)window.__v50OpenMonths.add(key);else window.__v50OpenMonths.delete(key)}
+function serviceHTML(r){return `<div class="service ${r.ignored?'ignored-service':''}"><div class="service-title"><span class="service-title-name">${faNum(r.count)} سرویس ${esc(r.customer)} از ${esc(r.source)}</span>${r.ignored?'<span class="ignored-tag">نادیده گرفته شده</span>':''}</div><div class="service-info"><div class="service-mainline"><div class="service-calc"><span class="num-chip">${enNum(r.count)}</span><span class="num-chip total-amount">${enNum(r.count*r.price)}</span><span class="num-chip">${enNum(r.price)}</span><span class="num-chip source-chip">${esc(r.source||'—')}</span></div></div>${r.description?`<div class="service-description">یادداشت: ${esc(r.description)}</div>`:''}</div><div class="service-actions service-actions-icons"><button type="button" class="service-action-icon" onclick="editService(${jsArg(r.id)})" title="ویرایش سرویس" aria-label="ویرایش سرویس"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 4 4 4"/><path d="M4 20l4.2-.8L19 8.4a2.1 2.1 0 0 0-3-3L5.2 16.2 4 20Z"/></svg></button><button type="button" class="service-action-icon ${r.paid?'paid':'unpaid'}" onclick="togglePaid(${jsArg(r.id)})" title="${r.paid?'پرداخت شده؛ برای تغییر وضعیت بزنید':'پرداخت نشده؛ برای تغییر وضعیت بزنید'}" aria-label="${r.paid?'پرداخت شده؛ تغییر وضعیت':'پرداخت نشده؛ تغییر وضعیت'}">${r.paid?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5c0 5-3.4 8.2-7 10-3.6-1.8-7-5-7-10V6l7-3Z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h15a2 2 0 0 1 2 2v9H5a2 2 0 0 1-2-2v-9Z"/><path d="M3 9V6a2 2 0 0 1 2-2h12"/><path d="M16 13h4"/><circle cx="16" cy="13" r=".5"/></svg>'}</button><button type="button" class="service-action-icon" onclick="showServiceDetails(${jsArg(r.id)})" title="جزئیات سرویس" aria-label="جزئیات سرویس">ⓘ</button><button type="button" class="service-action-icon service-share-invoice" data-invoice-service="${esc(r.id)}" onclick="shareServiceInvoice(${jsArg(r.id)})" title="ارسال و اشتراک‌گذاری فاکتور" aria-label="ارسال و اشتراک‌گذاری فاکتور"><span class="invoice-presence-dot" aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></svg></button><button type="button" class="service-action-icon danger" onclick="deleteService(${jsArg(r.id)})" title="حذف سرویس" aria-label="حذف سرویس"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg></button></div></div>`}
 function toggleDay(d){expanded.has(d)?expanded.delete(d):expanded.add(d);renderDays('daysList',true);renderDays('memoryList',false)}
 function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.page===p));if(p==='memory')renderDays('memoryList',false);if(p==='classify'&&typeof renderClassification==='function')renderClassification();if(p==='notes'&&typeof noteRender==='function')noteRender();window.scrollTo({top:0,behavior:'smooth'})}
 /* [بهینه‌سازی] تعریف قدیمی editService حذف شد؛ نسخهٔ جدید چندعکسی در اسکریپت بعدی همان نام را تعریف می‌کند و در زمان اجرا همان نسخه استفاده می‌شد. */
@@ -4191,14 +4202,14 @@ function reportMonthKey(date){return toJalali(date).slice(0,7)} function reportM
 const names=['فروردین','اردیبهشت','خرداد','تیر','مرداد','شهریور','مهر','آبان','آذر','دی','بهمن','اسفند'];
 return names[m-1]+' '+String(y)} function selectedReportRecords(){const period=$('reportPeriod')?.value||'month',key=$('reportMonth').value;
 return records.filter(r=>!r.ignored&&classPeriodKey(r.date,period)===key)} function renderReports(resetValue=false){const el=$('reportMonth'),period=$('reportPeriod')?.value||'month';
-const keys=[...new Set(records.map(r=>classPeriodKey(r.date,period)))].sort().reverse();
+const keys=[...new Set(records.filter(r=>!r.ignored).map(r=>classPeriodKey(r.date,period)).filter(Boolean))].sort().reverse();
 const now=classPeriodKey(localISO(),period);
 if(!keys.includes(now))keys.unshift(now);
 const previous=resetValue?'':el.value;
 el.innerHTML=keys.map(k=>`<option value="${k}">${classPeriodLabel(k,period)}</option>`).join('');
 el.value=keys.includes(previous)?previous:now;
 const key=el.value,list=selectedReportRecords(),sum=total(list),label=classPeriodLabel(key,period);
-$('monthReport').innerHTML=`<b>${label}</b><br>تعداد سرویس: ${enNum(countTrips(list))}<br>درآمد کل: ${toman(sum)}<br>${showShare()?`سهم فرشاد: ${toman(shareOf(sum))}<br>`:''}پرداخت‌نشده: ${toman(total(list.filter(r=>!r.paid)))}`} function reportExportData(){const key=$('reportMonth').value,period=$('reportPeriod')?.value||'month',list=selectedReportRecords(),sum=total(list);
+$('monthReport').innerHTML=`<div class="v50-report-result"><div class="rt">${esc(label)}</div><div class="rrow"><span>تعداد سرویس</span><b>${enNum(countTrips(list))}</b></div><div class="rrow"><span>درآمد کل</span><b>${toman(sum)}</b></div>${showShare()?`<div class="rrow"><span>سهم فرشاد</span><b>${toman(shareOf(sum))}</b></div>`:''}<div class="rrow"><span>پرداخت‌نشده</span><b class="bad">${toman(total(list.filter(r=>!r.paid)))}</b></div></div>`;if(window.refreshFarshadDropdowns)refreshFarshadDropdowns()} function reportExportData(){const key=$('reportMonth').value,period=$('reportPeriod')?.value||'month',list=selectedReportRecords(),sum=total(list);
 return {month:key,label:classPeriodLabel(key,period),list,sum,share:shareOf(sum),trips:countTrips(list),unpaid:total(list.filter(r=>!r.paid))}} async function saveReportImageToGallery(blob,name){
  if(window.AndroidBridge&&typeof window.AndroidBridge.saveImageToGalleryBase64==='function'){
   const bytes=new Uint8Array(await blob.arrayBuffer());let binary='';
@@ -4788,7 +4799,7 @@ function classJalaliKey(date){return toJalali(date).slice(0,7)}
 function classMonthName(key){return reportMonthLabel(key)}
 function classFormatMoney(n){return enNum(n)+' تومان'}
 function classOverviewHTML(){return ''}
-function classCategoryStats(name){const list=records.filter(r=>classCategoryOf(r)===name);const active=financialRecords(list);return {list,trips:countTrips(active),sum:total(active),entries:active.length}}
+function classCategoryStats(name,periodFiltered){const all=records.filter(r=>classCategoryOf(r)===name);const list=periodFiltered&&classPeriodValue?all.filter(r=>classPeriodKey(r.date,classPeriod)===classPeriodValue):all;const active=financialRecords(list);return {list:all,periodList:list,trips:countTrips(active),sum:total(active),entries:active.length}}
 function classRefreshFormCategories(){const sel=$('serviceCategory');if(!sel)return;const current=sel.value;sel.innerHTML='<option value="">بدون دسته‌بندی</option>'+classAllCategories().filter(c=>c!=='دسته‌بندی نشده').map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');sel.value=current}
 let classSearchTerm='';
 function classSearchNormalize(value){return String(value||'').toLocaleLowerCase('fa').replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').replace(/[‌\s]+/g,' ').trim()}
@@ -4804,20 +4815,20 @@ overview.innerHTML=classOverviewHTML();
 const cats=classAllCategories();
 if(records.some(r=>!r.classification)&&!cats.includes('دسته‌بندی نشده'))cats.push('دسته‌بندی نشده');
 if(!cats.length)listEl.innerHTML='<div class="class-empty">هنوز دسته‌ای نساخته‌ای. از «دسته جدید» شروع کن یا ابتدا سرویس ثبت کن.</div>';
-else listEl.innerHTML=cats.map(name=>{const x=classCategoryStats(name),selected=name===classSelectedCategory;const searchText=[name,...x.list.flatMap(r=>[r.customer,r.source,r.description])].join(' ');return `<div class="class-category-wrap ${selected?'selected':''}" data-class-category="${esc(name)}" data-search="${esc(searchText)}"><button type="button" class="class-category ${selected?'selected':''}"><span class="class-category-top"><span class="class-category-name">${esc(name)}</span></span><strong class="class-category-total">${classFormatMoney(x.sum)}</strong><span class="class-category-meta"><span class="class-category-count">${faNum(x.trips)} سرویس</span><span>میانگین ${classFormatMoney(x.trips?Math.round(x.sum/x.trips):0)}</span></span><span class="class-category-arrow">${selected?'بستن جزئیات ↑':'مشاهده جزئیات ←'}</span></button>${selected?'<div id="classInlineDetail" class="class-inline-detail"></div>':''}</div>`}).join('');
+else listEl.innerHTML=cats.map(name=>{const x=classCategoryStats(name,true),selected=name===classSelectedCategory;const searchText=[name,...x.list.flatMap(r=>[r.customer,r.source,r.description])].join(' ');return `<div class="class-category-wrap ${selected?'selected':''}" data-class-category="${esc(name)}" data-search="${esc(searchText)}"><button type="button" class="class-category ${selected?'selected':''}"><span class="class-category-top"><span class="class-category-name">${esc(name)}</span></span><strong class="class-category-total">${classFormatMoney(x.sum)}</strong><span class="class-category-meta"><span class="class-category-count">${faNum(x.trips)} سرویس</span><span>میانگین ${classFormatMoney(x.trips?Math.round(x.sum/x.trips):0)}</span></span><span class="class-category-arrow">${selected?'بستن جزئیات ↑':'مشاهده جزئیات ←'}</span></button>${selected?'<div id="classInlineDetail" class="class-inline-detail"></div>':''}</div>`}).join('');
 classFilterCategoryCards(classSearchTerm);
 classRenderSuggestions(smart);
 const inline=$('classInlineDetail');
 if(inline)classRenderDetail(inline);
 const detail=$('classDetail');
-if(detail)detail.innerHTML=''}
+if(detail)detail.innerHTML='';if(window.refreshFarshadDropdowns)refreshFarshadDropdowns()}
 function classShowAddForm(){$('classAddWrap').hidden=false;$('classNewName').focus()}
 function classHideAddForm(){$('classAddWrap').hidden=true;$('classNewName').value=''}
 function classAddCategory(){const name=$('classNewName').value.trim().replace(/\s+/g,' ');if(!name){alert('نام دسته را وارد کن.');return}if(classAllCategories().some(x=>x.toLocaleLowerCase('fa')===name.toLocaleLowerCase('fa'))){alert('این دسته از قبل وجود دارد.');return}classCategories.push(name);classSaveCategories();classSelectedCategory=name;classHideAddForm();renderClassification()}
-function classSelectCategory(name){classSelectedCategory=classSelectedCategory===name?'':name;classPeriod='year';classPeriodValue='';classMonth='';classExpandedDays.clear();classExpandedServices.clear();renderClassification();setTimeout(()=>{const d=$('classInlineDetail');if(d)d.scrollIntoView({behavior:'smooth',block:'start'})},40)}
+function classSelectCategory(name){classSelectedCategory=classSelectedCategory===name?'':name;classMonth='';classExpandedDays.clear();classExpandedServices.clear();renderClassification();setTimeout(()=>{const d=$('classInlineDetail');if(d)d.scrollIntoView({behavior:'smooth',block:'start'})},40)}
 function classSetPeriod(v){classPeriod=v;classPeriodValue='';renderClassification()}
 function classSetPeriodValue(v){classPeriodValue=v;renderClassification()}
-function classPeriodKey(date,period){const iso=String(date||'').slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(iso))return '';if(period==='day')return iso;if(period==='month')return toJalali(iso).slice(0,7);if(period==='year')return toJalali(iso).slice(0,4);const parts=iso.split('-').map(Number),d=new Date(Date.UTC(parts[0],parts[1]-1,parts[2],12));if(Number.isNaN(d.getTime()))return '';const weekday=(d.getUTCDay()+6)%7;d.setUTCDate(d.getUTCDate()-weekday);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')}
+function classPeriodKey(date,period){const iso=String(date||'').slice(0,10);if(!/^\d{4}-\d{2}-\d{2}$/.test(iso))return '';if(period==='day')return iso;if(period==='month')return toJalali(iso).slice(0,7);if(period==='year')return toJalali(iso).slice(0,4);const parts=iso.split('-').map(Number),d=new Date(Date.UTC(parts[0],parts[1]-1,parts[2],12));if(Number.isNaN(d.getTime()))return '';const weekday=(d.getUTCDay()+1)%7;d.setUTCDate(d.getUTCDate()-weekday);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')+'-'+String(d.getUTCDate()).padStart(2,'0')}
 function classPeriodLabel(key,period){if(period==='day')return faDate(key);if(period==='month')return reportMonthLabel(key);if(period==='year'){const digits=String(key).replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/,/g,'');return 'سال '+digits}const p=String(key).split('-').map(Number),end=new Date(Date.UTC(p[0],p[1]-1,p[2]+6,12)),endIso=end.getUTCFullYear()+'-'+String(end.getUTCMonth()+1).padStart(2,'0')+'-'+String(end.getUTCDate()).padStart(2,'0');return 'هفته '+faDate(key)+' تا '+faDate(endIso)}
 function classSetMonth(v){classMonth=v;renderClassification()}
 function classRenderDetail(el){const stats=classCategoryStats(classSelectedCategory);
@@ -4832,7 +4843,7 @@ const sources={};
 financialRecords(filtered).forEach(r=>{const k=r.source||'نامشخص';sources[k]=(sources[k]||0)+Number(r.count||0)});
 const days=[...new Set(filtered.map(r=>r.date))].sort((a,b)=>b.localeCompare(a));
 const periodOptions=allKeys.map(k=>`<option value="${k}" ${k===classPeriodValue?'selected':''}>${esc(classPeriodLabel(k,classPeriod))}</option>`).join('');
-el.innerHTML=`<div class="class-detail-head"><h3>${esc(classSelectedCategory)}</h3><p>گزارش تفکیک‌شده بر اساس بازه انتخابی</p></div><div class="class-detail-stats"><div><span>جمع درآمد</span><b>${classFormatMoney(sum)}</b></div><div><span>میانگین قیمت هر سرویس</span><b>${classFormatMoney(trips?Math.round(sum/trips):0)}</b></div><div class="class-share-stat"><span>سهم فرشاد</span><b>${classFormatMoney(shareOf(sum))}</b></div></div><h3 class="class-section-title">محل آب‌گیری</h3><div class="class-source-box">${Object.entries(sources).map(([k,v])=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0"><span>${esc(k)}</span><b>${faNum(v)} سرویس</b></div>`).join('')||'<span class="muted">اطلاعاتی موجود نیست</span>'}</div><div class="class-section-head"><h3>روزهای کاری و ریز سرویس‌ها</h3></div><div class="class-days">${days.map(day=>{const rows=filtered.filter(r=>r.date===day),daySum=total(rows),open=classExpandedDays.has(day);return `<article class="class-day"><button type="button" onclick="classToggleDay(${jsArg(day)})"><span class="class-day-title"><b>${esc(faDate(day))}</b><small>${faNum(countTrips(rows))} سرویس</small></span><span class="class-day-money">${classFormatMoney(daySum)}<small>${open?'بستن روز ⌃':'مشاهده جزئیات ⌄'}</small></span></button>${open?`<div class="class-day-body">${rows.map(r=>{const id=String(r.id),serviceOpen=classExpandedServices.has(id);return `<div class="class-service-row ${r.ignored?'ignored-service':''}"><button type="button" class="class-service-toggle" onclick="classToggleService('${id.replace(/'/g,"\'")}')"><strong>${faNum(r.count)} سرویس · ${esc(r.customer||'بدون نام')} ${r.ignored?'<span class="ignored-tag">نادیده گرفته شده</span>':''}</strong><span>${classFormatMoney(Number(r.count)*Number(r.price))} ${serviceOpen?'⌃':'⌄'}</span></button>${serviceOpen?`<div class="class-service-expanded"><div><span>مبلغ کل</span><b>${classFormatMoney(Number(r.count)*Number(r.price))}</b></div><div><span>قیمت واحد</span><b>${classFormatMoney(Number(r.price))}</b></div><div class="class-share-row"><span>سهم فرشاد</span><b>${classFormatMoney(shareOf(Number(r.count)*Number(r.price)))}</b></div><div><span>محل آب‌گیری</span><b>${esc(r.source||'—')}</b></div><div><span>وضعیت پرداخت</span><b>${r.paid?'✓ پرداخت شده':'✕ پرداخت نشده'}</b></div><div class="class-service-actions"><select aria-label="تغییر دسته سرویس" onchange="classMoveService('${id.replace(/'/g,"\'")}',this.value)"><option value="">بدون دسته‌بندی</option>${classAllCategories().filter(c=>c!=='دسته‌بندی نشده').map(c=>`<option value="${esc(c)}" ${classCategoryOf(r)===c?'selected':''}>${esc(c)}</option>`).join('')}</select><button type="button" onclick="editService('${id.replace(/'/g,"\'")}')">ویرایش سرویس</button></div></div>`:''}</div>`}).join('')}</div>`:''}</article>`}).join('')||'<div class="class-empty">در این بازه سرویسی ثبت نشده است.</div>'}</div><div class="toolbar class-category-export-actions"><button type="button" onclick="classShareCategoryText()">اشتراک گذاری متن</button><button type="button" onclick="classShareCategoryImage()">اشتراک گذاری تصویر</button><button type="button" onclick="classSaveCategoryImage()">ذخیره تصویر در گالری</button><button type="button" onclick="classPrintCategory()">ذخیره فاکتور</button></div>`}
+el.innerHTML=`<div class="class-detail-head"><h3>${esc(classSelectedCategory)}</h3><p>گزارش تفکیک‌شده بر اساس بازه انتخابی</p></div><div class="class-detail-stats"><div><span>جمع درآمد</span><b>${classFormatMoney(sum)}</b></div><div><span>میانگین سرویس</span><b>${classFormatMoney(trips?Math.round(sum/trips):0)}</b></div><div class="class-share-stat"><span>سهم فرشاد</span><b>${classFormatMoney(shareOf(sum))}</b></div></div><h3 class="class-section-title">محل آب‌گیری</h3><div class="class-source-box">${Object.entries(sources).map(([k,v])=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0"><span>${esc(k)}</span><b>${faNum(v)} سرویس</b></div>`).join('')||'<span class="muted">اطلاعاتی موجود نیست</span>'}</div><div class="class-section-head"><h3>روزهای کاری و ریز سرویس‌ها</h3></div><div class="class-days">${days.map(day=>{const rows=filtered.filter(r=>r.date===day),daySum=total(rows),open=classExpandedDays.has(day);return `<article class="class-day"><button type="button" onclick="classToggleDay(${jsArg(day)})"><span class="class-day-title"><b>${esc(faDate(day))}</b><small>${faNum(countTrips(rows))} سرویس</small></span><span class="class-day-money">${classFormatMoney(daySum)}<small>${open?'بستن روز':'مشاهده جزئیات'}</small></span></button>${open?`<div class="class-day-body">${rows.map(r=>{const id=String(r.id),serviceOpen=classExpandedServices.has(id);return `<div class="class-service-row ${r.ignored?'ignored-service':''}"><button type="button" class="class-service-toggle" onclick="classToggleService('${id.replace(/'/g,"\'")}')"><strong>${faNum(r.count)} سرویس · ${esc(r.customer||'بدون نام')} ${r.ignored?'<span class="ignored-tag">نادیده گرفته شده</span>':''}</strong><span>${classFormatMoney(Number(r.count)*Number(r.price))} ${serviceOpen?'⌃':'⌄'}</span></button>${serviceOpen?`<div class="class-service-expanded"><div><span>مبلغ کل</span><b>${classFormatMoney(Number(r.count)*Number(r.price))}</b></div><div><span>قیمت واحد</span><b>${classFormatMoney(Number(r.price))}</b></div><div class="class-share-row"><span>سهم فرشاد</span><b>${classFormatMoney(shareOf(Number(r.count)*Number(r.price)))}</b></div><div><span>محل آب‌گیری</span><b>${esc(r.source||'—')}</b></div><div><span>وضعیت پرداخت</span><b>${r.paid?'✓ پرداخت شده':'✕ پرداخت نشده'}</b></div><div class="class-service-actions"><select aria-label="تغییر دسته سرویس" onchange="classMoveService('${id.replace(/'/g,"\'")}',this.value)"><option value="">بدون دسته‌بندی</option>${classAllCategories().filter(c=>c!=='دسته‌بندی نشده').map(c=>`<option value="${esc(c)}" ${classCategoryOf(r)===c?'selected':''}>${esc(c)}</option>`).join('')}</select><button type="button" onclick="editService('${id.replace(/'/g,"\'")}')">ویرایش سرویس</button></div></div>`:''}</div>`}).join('')}</div>`:''}</article>`}).join('')||'<div class="class-empty">در این بازه سرویسی ثبت نشده است.</div>'}</div><div class="toolbar class-category-export-actions"><button type="button" onclick="classShareCategoryText()">اشتراک گذاری متن</button><button type="button" onclick="classShareCategoryImage()">اشتراک گذاری تصویر</button><button type="button" onclick="classSaveCategoryImage()">ذخیره تصویر در گالری</button><button type="button" onclick="classPrintCategory()">ذخیره فاکتور</button></div>`}
 function classCategoryRecords(){return records.filter(r=>!r.ignored&&classCategoryOf(r)===classSelectedCategory&&classPeriodKey(r.date,classPeriod)===classPeriodValue).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)))}
 function classCategoryReportText(){const rows=classCategoryRecords();if(!rows.length)return `گزارش دسته: ${classSelectedCategory}\nهنوز سرویسی در این دسته ثبت نشده است.`;const sum=total(rows);const lines=rows.map(r=>`${faDate(r.date)} | ${r.customer||'—'} | ${faNum(r.count)} سرویس | ${r.source||'—'} | ${classFormatMoney(Number(r.count)*Number(r.price))} | ${r.paid?'پرداخت شده':'پرداخت نشده'}${r.description?' | '+r.description:''}`);return [`گزارش دسته: ${classSelectedCategory}`,`بازه گزارش: ${classPeriodLabel(classPeriodValue,classPeriod)}`,`تعداد سرویس‌ها: ${faNum(countTrips(rows))}`,`درآمد کل: ${classFormatMoney(sum)}`,...(showShare()? [`سهم فرشاد: ${classFormatMoney(shareOf(sum))}`] : []),'',...lines].join('\n')}
 async function classShareCategoryText(){const txt=classCategoryReportText(),title='گزارش دسته '+classSelectedCategory;if(window.AndroidBridge&&typeof window.AndroidBridge.shareText==='function'){window.AndroidBridge.shareText(title,txt);return}if(navigator.share){try{await navigator.share({title,text:txt})}catch(e){if(e.name!=='AbortError')alert('اشتراک‌گذاری متن انجام نشد.')}}else{try{await navigator.clipboard.writeText(txt);alert('متن گزارش دسته کپی شد.')}catch(e){downloadText('gozaresh-daste.txt',txt)}}}
@@ -5068,14 +5079,14 @@ const q=(document.getElementById('noteSearch')?.value||'').trim().toLocaleLowerC
 let a=noteLoad().filter(n=>{if(f==='pinned'&&!n.pinned||f==='favorite'&&!n.favorite||f==='archive'&&!n.archived||f==='active'&&n.archived)return false;return !q||[n.title,n.body,n.customer,n.category,n.kind,n.amount,(n.tags||[]).join(' ')].join(' ').toLocaleLowerCase('fa').includes(q)});
 a.sort((x,y)=>sort==='title'?(x.title||'').localeCompare(y.title||'','fa'):sort==='created'?(y.createdAt||0)-(x.createdAt||0):(Number(!!y.pinned)-Number(!!x.pinned))||((y.updatedAt||0)-(x.updatedAt||0)));
 document.getElementById('noteCount').textContent=`${a.length.toLocaleString('fa-IR')} مورد ثبت‌شده`;
-box.innerHTML=a.length?a.map(n=>`<article class="note-card note-accordion ${n.kind==='debtor'?'is-debtor':n.kind==='creditor'?'is-creditor':''}"><button class="note-open" type="button" aria-expanded="${window.noteExpanded===n.id?'true':'false'}" onclick="noteOpen(${jsArg(n.id)})">${(n.unpaid||n.paid||n.favorite||n.reminderFlag||n.creditorFlag||n.debtorFlag)?('<div class="note-status-ribbons">'+(n.unpaid?'<span class="note-ribbon ribbon-unpaid">پرداخت نشده</span>':'')+(n.paid?'<span class="note-ribbon ribbon-paid">پرداخت شده</span>':'')+(n.favorite?'<span class="note-ribbon ribbon-important">مهم</span>':'')+(n.reminderFlag?'<span class="note-ribbon ribbon-reminder">یادآوری شود</span>':'')+(n.creditorFlag?'<span class="note-ribbon ribbon-creditor">طلبکارم</span>':'')+(n.debtorFlag?'<span class="note-ribbon ribbon-debtor">بدهکارم</span>':'')+'</div>'):''}<div class="note-card-head"><h3>${noteEsc(n.customer||n.title||'بدون عنوان')}</h3><div class="note-badges"><span class="note-kind">${n.kind==='debtor'?'بدهکار':n.kind==='creditor'?'طلبکار':n.kind==='from_father'?'دریافتی از بابا':'یادداشت'}</span>${n.pinned?'<span class="note-flag note-flag-pinned"><span aria-hidden="true">⌖</span> سنجاق‌شده</span>':''}</div></div><div class="note-summary"><strong>${noteEsc(n.title||'بدون عنوان')}</strong>${n.amount?`<b>${Number(noteMoney(n.amount)).toLocaleString('en-US')} تومان</b>`:''}</div><div class="note-meta"><span>${n.reminder?'دریافت وجه: '+noteEsc(noteDate(n.reminder)):'ثبت: '+noteDate(n.date||n.createdAt)}</span><span class="note-chevron">${window.noteExpanded===n.id?'بستن جزئیات　⌃':'مشاهده جزئیات　⌄'}</span></div></button>${window.noteExpanded===n.id?`<div class="note-accordion-body"><div class="note-detail-grid">${n.customer?`<div><small>طرف حساب</small><b>${noteEsc(n.customer)}</b></div>`:''}${n.amount?`<div><small>مبلغ</small><b>${Number(noteMoney(n.amount)).toLocaleString('en-US')} تومان</b></div>`:''}<div><small>تاریخ ثبت</small><b>${noteDate(n.date||n.createdAt)||'—'}</b></div>${n.reminder?`<div><small>تاریخ دریافت وجه</small><b>${noteEsc(noteDate(n.reminder))}</b></div>`:''}</div>${n.body?`<p class="note-detail-text">${noteEsc(n.body)}</p>`:''}${noteChecklistItems(n).length?`<div class="note-detail-tasks"><strong>کارهای پیگیری</strong>${noteChecklistItems(n).map((t,idx)=>`<label class="note-task-row"><input type="checkbox" ${t.done?'checked':''} onchange="noteToggleTask('${noteEsc(n.id)}',${idx},this.checked)"><span class="${t.done?'is-done':''}">${noteEsc(t.text)}</span></label>`).join('')}</div>`:''}<div class="note-detail-actions note-detail-icon-actions" role="group" aria-label="عملیات یادداشت">
+box.innerHTML=a.length?a.map(n=>`<article class="note-card note-accordion ${n.kind==='debtor'?'is-debtor':n.kind==='creditor'?'is-creditor':''}"><button class="note-open" type="button" aria-expanded="${window.noteExpanded===n.id?'true':'false'}" onclick="noteOpen(${jsArg(n.id)})">${(n.unpaid||n.paid||n.favorite||n.reminderFlag||n.creditorFlag||n.debtorFlag)?('<div class="note-status-ribbons">'+(n.unpaid?'<span class="note-ribbon ribbon-unpaid">پرداخت نشده</span>':'')+(n.paid?'<span class="note-ribbon ribbon-paid">پرداخت شده</span>':'')+(n.favorite?'<span class="note-ribbon ribbon-important">مهم</span>':'')+(n.reminderFlag?'<span class="note-ribbon ribbon-reminder">یادآوری شود</span>':'')+(n.creditorFlag?'<span class="note-ribbon ribbon-creditor">طلبکارم</span>':'')+(n.debtorFlag?'<span class="note-ribbon ribbon-debtor">بدهکارم</span>':'')+'</div>'):''}<div class="note-card-head"><h3>${noteEsc(n.customer||n.title||'بدون عنوان')}</h3><div class="note-badges"><span class="note-kind">${n.kind==='debtor'?'بدهکار':n.kind==='creditor'?'طلبکار':n.kind==='from_father'?'دریافتی از بابا':'یادداشت'}</span>${n.pinned?'<span class="note-flag note-flag-pinned v50-pin" title="سنجاق‌شده" aria-label="سنجاق‌شده"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v5M9 3h6l1 7 3 3H5l3-3z"/></svg></span>':''}</div></div><div class="note-summary"><strong>${noteEsc(n.title||'بدون عنوان')}</strong>${n.amount?`<b>${Number(noteMoney(n.amount)).toLocaleString('en-US')} تومان</b>`:''}</div><div class="note-meta"><span>${n.reminder?'دریافت وجه: '+noteEsc(noteDate(n.reminder)):'ثبت: '+noteDate(n.date||n.createdAt)}</span><span class="note-chevron">${window.noteExpanded===n.id?'بستن جزئیات':'مشاهده جزئیات'}<span class="v50-chev" style="${window.noteExpanded===n.id?'transform:rotate(180deg)':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></span></div></button>${window.noteExpanded===n.id?`<div class="note-accordion-body"><div class="note-detail-grid">${n.customer?`<div><small>طرف حساب</small><b>${noteEsc(n.customer)}</b></div>`:''}${n.amount?`<div><small>مبلغ</small><b>${Number(noteMoney(n.amount)).toLocaleString('en-US')} تومان</b></div>`:''}<div><small>تاریخ ثبت</small><b>${noteDate(n.date||n.createdAt)||'—'}</b></div>${n.reminder?`<div><small>تاریخ دریافت وجه</small><b>${noteEsc(noteDate(n.reminder))}</b></div>`:''}</div>${n.body?`<p class="note-detail-text">${noteEsc(n.body)}</p>`:''}${noteChecklistItems(n).length?`<div class="note-detail-tasks"><strong>کارهای پیگیری</strong>${noteChecklistItems(n).map((t,idx)=>`<label class="note-task-row"><input type="checkbox" ${t.done?'checked':''} onchange="noteToggleTask('${noteEsc(n.id)}',${idx},this.checked)"><span class="${t.done?'is-done':''}">${noteEsc(t.text)}</span></label>`).join('')}</div>`:''}<div class="note-detail-actions note-detail-icon-actions" role="group" aria-label="عملیات یادداشت">
 <button class="note-action-edit" type="button" onclick="noteEdit(${jsArg(n.id)})" title="ویرایش" aria-label="ویرایش"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m4 16.5-.8 4.3 4.3-.8L20 7.5 16.5 4 4 16.5Z"/><path d="m14.8 5.7 3.5 3.5"/></svg></button>
 <button class="note-action-share-text" type="button" onclick="noteShareText(${jsArg(n.id)})" title="اشتراک متن" aria-label="اشتراک متن"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V3m0 0L7 8m5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button>
 <button class="note-action-share-image" type="button" onclick="noteShareImage(${jsArg(n.id)})" title="اشتراک تصویر" aria-label="اشتراک تصویر"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/></svg></button>
 <button class="note-action-pin" type="button" onclick="notePatch(${jsArg(n.id)},{pinned:${!n.pinned}})" title="${n.pinned?'برداشتن سنجاق':'سنجاق کردن'}" aria-label="${n.pinned?'برداشتن سنجاق':'سنجاق کردن'}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 4 6 0 1 5 3 3v2H5v-2l3-3 1-5Z"/><path d="M12 14v7"/></svg></button>
 <button class="note-action-delete" type="button" onclick="noteDelete(${jsArg(n.id)})" title="حذف" aria-label="حذف"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m3 3v7m6-7v7"/></svg></button></div></div>`:''}</article>`).join(''):'<div class="note-empty">هنوز موردی ثبت نشده است. برای ثبت بدهی، طلب یا یادداشت جدید بزن.</div>'}
 function noteNew(){document.getElementById('noteForm').reset();document.getElementById('noteId').value='';document.getElementById('noteKind').value='general';document.getElementById('noteDate').value=toJalali(localISO());document.getElementById('noteEditorTitle').textContent='ثبت مورد جدید';noteSyncStatusButtons();document.getElementById('noteEditor').hidden=false;document.getElementById('noteView').hidden=true;document.getElementById('noteTitle').focus();document.getElementById('noteEditor').scrollIntoView({behavior:'smooth',block:'start'})}
-function noteEdit(id){const n=noteLoad().find(x=>x.id===id);if(!n)return;noteNew();document.getElementById('noteId').value=n.id;document.getElementById('noteEditorTitle').textContent='ویرایش مورد';['Kind:kind','Customer:customer','Title:title','Body:body','Reminder:reminder'].forEach(k=>{const [a,b]=k.split(':');const el=document.getElementById('note'+a);if(el)el.value=n[b]||''});document.getElementById('noteAmount').value=n.amount||'';document.getElementById('noteDate').value=n.date||noteDate(n.createdAt)||toJalali(localISO());document.getElementById('noteChecklist').value=noteChecklistItems(n).map(x=>x.text).join('\n');document.getElementById('notePinned').checked=!!n.pinned;document.getElementById('noteFavorite').checked=!!n.favorite;document.getElementById('noteUnpaid').checked=!!n.unpaid;document.getElementById('notePaid').checked=!!n.paid;document.getElementById('noteReminderFlag').checked=!!n.reminderFlag;document.getElementById('noteCreditorFlag').checked=!!n.creditorFlag;document.getElementById('noteDebtorFlag').checked=!!n.debtorFlag;noteSyncStatusButtons()}
+function noteEdit(id){const n=noteLoad().find(x=>x.id===id);if(!n)return;noteNew();document.getElementById('noteId').value=n.id;document.getElementById('noteEditorTitle').textContent='ویرایش مورد';['Kind:kind','Customer:customer','Title:title','Body:body','Reminder:reminder'].forEach(k=>{const [a,b]=k.split(':');const el=document.getElementById('note'+a);if(el)el.value=n[b]||''});document.getElementById('noteAmount').value=n.amount?Number(noteMoney(n.amount)).toLocaleString('en-US'):'';document.getElementById('noteDate').value=n.date||noteDate(n.createdAt)||toJalali(localISO());document.getElementById('noteChecklist').value=noteChecklistItems(n).map(x=>x.text).join('\n');document.getElementById('notePinned').checked=!!n.pinned;document.getElementById('noteFavorite').checked=!!n.favorite;document.getElementById('noteUnpaid').checked=!!n.unpaid;document.getElementById('notePaid').checked=!!n.paid;document.getElementById('noteReminderFlag').checked=!!n.reminderFlag;document.getElementById('noteCreditorFlag').checked=!!n.creditorFlag;document.getElementById('noteDebtorFlag').checked=!!n.debtorFlag;noteSyncStatusButtons()}
 function noteSave(e){e.preventDefault();
 const a=noteLoad(),id=document.getElementById('noteId').value||('note_'+Date.now()+'_'+Math.random().toString(36).slice(2,7)),i=a.findIndex(n=>n.id===id),old=i>=0?a[i]:{};
 const n={...old,id,kind:document.getElementById('noteKind').value,customer:document.getElementById('noteCustomer').value.trim(),amount:noteMoney(document.getElementById('noteAmount').value),date:document.getElementById('noteDate').value||toJalali(localISO()),title:document.getElementById('noteTitle').value.trim(),body:document.getElementById('noteBody').value,checklist:document.getElementById('noteChecklist').value.split('\n').map(x=>x.trim()).filter(Boolean).map(text=>({text,done:noteChecklistItems(old).find(t=>t.text===text)?.done||false})),reminder:document.getElementById('noteReminder').value,pinned:document.getElementById('notePinned').checked,favorite:document.getElementById('noteFavorite').checked,unpaid:document.getElementById('noteUnpaid').checked,paid:document.getElementById('notePaid').checked,reminderFlag:document.getElementById('noteReminderFlag').checked,creditorFlag:document.getElementById('noteCreditorFlag').checked,debtorFlag:document.getElementById('noteDebtorFlag').checked,createdAt:old.createdAt||Date.now(),updatedAt:Date.now(),archived:old.archived||false};
@@ -7540,6 +7551,17 @@ body.light .smart-fill-status{background:rgba(255,255,255,.65)}
       out.push(fa(String(t.getHours()).padStart(2,'0'))+':'+fa(String(t.getMinutes()).padStart(2,'0')));}
     return out;
   }
+  function baseAt(d,extraMin){
+    var p=(d.time||'08:00').split(':');var hh=+p[0]||0,mm=+p[1]||0;
+    var at=null;
+    if(d.date&&typeof parseServiceDate==='function'){
+      var iso=parseServiceDate(d.date);
+      if(iso)at=new Date(iso+'T00:00:00');
+    }
+    if(!at){at=new Date();at.setHours(hh,mm+extraMin,0,0);if(at<=new Date())at.setDate(at.getDate()+1);return at;}
+    at.setHours(hh,mm+extraMin,0,0);
+    return at;
+  }
   function banner(text,n,count){
     var b=document.getElementById('remBanner');
     if(!b){
@@ -7548,7 +7570,7 @@ body.light .smart-fill-status{background:rgba(255,255,255,.65)}
       document.body.appendChild(b);
     }
     b.querySelector('p').textContent=text||'یادآور';
-    b.querySelector('small').textContent='الان · نوبت '+fa(n)+' از '+fa(count);
+    b.querySelector('small').textContent='الان';
     requestAnimationFrame(function(){b.classList.add('show');});
     if(navigator.vibrate)navigator.vibrate(120);
     setTimeout(function(){b.classList.remove('show');},5200);
@@ -7570,11 +7592,8 @@ body.light .smart-fill-status{background:rgba(255,255,255,.65)}
       if(window.AndroidBridge&&typeof window.AndroidBridge.scheduleReminders==='function'){
         var items=[];
         if(d.on&&d.text){
-          var pp=(d.time||'08:00').split(':');var h0=+pp[0]||0,m0=+pp[1]||0;
           for(var k=0;k<d.count;k++){
-            var at=new Date();at.setHours(h0,m0+k*d.interval,0,0);
-            if(at<=new Date())at.setDate(at.getDate()+1);
-            items.push({id:9100+k,at:at.getTime(),text:d.text});
+            items.push({id:9100+k,at:baseAt(d,k*d.interval).getTime(),text:d.text});
           }
         }
         window.AndroidBridge.scheduleReminders(JSON.stringify(items));
@@ -7587,12 +7606,9 @@ body.light .smart-fill-status{background:rgba(255,255,255,.65)}
       var ids=[];for(var i=0;i<24;i++)ids.push({id:9100+i});
       LN.cancel({notifications:ids});
       if(!d.on||!d.text)return true;
-      var p=(d.time||'08:00').split(':');var hh=+p[0]||0,mm=+p[1]||0;
       var list=[];
       for(var k=0;k<d.count;k++){
-        var at=new Date();at.setHours(hh,mm+k*d.interval,0,0);
-        if(at<=new Date())at.setDate(at.getDate()+1);
-        list.push({id:9100+k,title:'دفتر هوشمند فرشاد · یادآور',body:d.text,schedule:{at:at,allowWhileIdle:true}});
+        list.push({id:9100+k,title:'دفتر هوشمند فرشاد · یادآور',body:d.text,schedule:{at:baseAt(d,k*d.interval),allowWhileIdle:true}});
       }
       LN.schedule({notifications:list});
       return true;
@@ -7603,11 +7619,9 @@ body.light .smart-fill-status{background:rgba(255,255,255,.65)}
     var d=load();
     remScheduleNative(d);
     if(!d.on||!d.text)return;
-    var p=(d.time||'08:00').split(':');var hh=+p[0]||0,mm=+p[1]||0;
     for(var k=0;k<d.count;k++){
       (function(k){
-        var at=new Date();at.setHours(hh,mm+k*d.interval,0,0);
-        if(at<=new Date())at.setDate(at.getDate()+1);
+        var at=baseAt(d,k*d.interval);
         var delay=at-new Date();
         if(delay<2147483647)timers.push(setTimeout(function(){fire(load(),k+1);schedule();},delay));
       })(k);
@@ -7617,13 +7631,14 @@ body.light .smart-fill-status{background:rgba(255,255,255,.65)}
     var d=load();
     var ta=document.getElementById('remText');if(ta&&document.activeElement!==ta)ta.value=d.text||'';
     var ti=document.getElementById('remTime');if(ti)ti.value=d.time||'08:00';
+    var rd=document.getElementById('remDate');if(rd&&document.activeElement!==rd)rd.value=d.date||'';
     document.querySelectorAll('#remIntervalChips .notice-chip').forEach(function(c){c.classList.toggle('on',+c.dataset.v===d.interval);});
     document.querySelectorAll('#remCountChips .notice-chip').forEach(function(c){c.classList.toggle('on',+c.dataset.v===d.count);});
     var tg=document.getElementById('remToggle');if(tg)tg.classList.toggle('on',!!d.on);
     var st=document.getElementById('remStatus');
     if(st){
       st.innerHTML=d.on
-        ? 'یادآور فعاله؛ نوتیف‌ها ساعت <b>'+times(d).join('، ')+'</b> میان ('+fa(d.count)+' بار، هر '+fa(d.interval)+' دقیقه).'+(d.text?'':'<br>متن یادآور رو بنویس و ذخیره کن.')
+        ? 'یادآور فعاله؛ نوتیف‌ها '+(d.date?('تاریخ <b>'+d.date+'</b> '):'')+'ساعت <b>'+times(d).join('، ')+'</b> میان ('+fa(d.count)+' بار، هر '+fa(d.interval)+' دقیقه).'+(d.text?'':'<br>متن یادآور رو بنویس و ذخیره کن.')
         : 'یادآور خاموشه؛ نوتیفی نمیاد.';
     }
   }
@@ -7637,6 +7652,7 @@ body.light .smart-fill-status{background:rgba(255,255,255,.65)}
     var d=load();
     var ta=document.getElementById('remText');if(ta)d.text=ta.value.trim();
     var ti=document.getElementById('remTime');if(ti&&ti.value)d.time=ti.value;
+    var rd=document.getElementById('remDate');if(rd)d.date=rd.value.trim();
     d.on=true;save(d);render();schedule();
     try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();}catch(e){}
     banner('یادآور ذخیره شد؛ ساعت '+times(d).join('، '),1,d.count);
@@ -7756,74 +7772,333 @@ try{['farshad_default_price_v1','farshad_default_source_v1','farshad_default_cou
 </script>
 
 <script>
-/* ثبت سرویس با صدا: جمله گفته‌شده در فیلد هوشمند نوشته و جاگذاری می‌شود.
-   در فایل HTML مرورگر ممکن است اجازه میکروفون ندهد؛ در نسخه APK کامل کار می‌کند. */
-window.smartVoiceStart=function(){
-  var st=document.getElementById('smartFillStatus');
-  var btn=document.getElementById('smartVoiceBtn');
-  var label=document.getElementById('smartVoiceLabel');
-  /* نسخه APK بومی: تشخیص صدای اندروید */
-  if(window.AndroidBridge&&typeof window.AndroidBridge.startVoice==='function'){
-    if(btn)btn.classList.add('listening');
-    if(label)label.textContent='دارم گوش می‌دم… بگو';
-    window.onNativeVoiceResult=function(txt){
-      if(btn)btn.classList.remove('listening');
-      if(label)label.textContent='بگو تا پر کنم';
-      if(txt){var ta=document.getElementById('smartFillText');if(ta)ta.value=txt;if(typeof smartFillApply==='function')smartFillApply();}
-      else if(st)st.textContent='صدایی شنیده نشد؛ دوباره تلاش کن یا جمله را بنویس.';
-    };
-    window.AndroidBridge.startVoice();
-    return;
+/* v50: ثبت با صدا داخل برنامه — شیت زنده، فقط علامت میکروفون، جاگذاری خودکار */
+(function(){
+  var listening=false, rec=null, sheet=null, liveEl=null, micEl=null;
+  function ensureSheet(){
+    if(sheet)return sheet;
+    sheet=document.createElement('div');
+    sheet.className='v50-voice';sheet.id='v50Voice';
+    sheet.innerHTML='<div class="v50-voice-sheet">'
+      +'<button type="button" class="v50-mic" id="v50Mic" aria-label="میکروفون"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>'
+      +'<div class="v50-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>'
+      +'<div class="v50-live" id="v50Live"><span class="ph">بگو تا پر کنم...</span></div></div>';
+    document.body.appendChild(sheet);
+    liveEl=sheet.querySelector('#v50Live');
+    micEl=sheet.querySelector('#v50Mic');
+    micEl.addEventListener('click',function(){listening?stopVoice(true):startVoice();});
+    sheet.addEventListener('click',function(e){if(e.target===sheet&&!listening)closeSheet();});
+    return sheet;
   }
-  /* نسخه APK: پلاگین تشخیص صدای Capacitor */
-  var capSR=(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.SpeechRecognition)||null;
-  if(capSR){
-    var done=false;
-    var finish=function(){if(btn)btn.classList.remove('listening');if(label)label.textContent='بگو تا پر کنم';};
-    if(btn)btn.classList.add('listening');
-    if(label)label.textContent='دارم گوش می‌دم… بگو';
-    capSR.requestPermissions().then(function(){
-      return capSR.start({language:'fa-IR',maxResults:1,partialResults:true,popup:false});
-    }).then(function(res){
-      var txt=(res&&res.matches&&res.matches[0])||'';
-      if(txt&&!done){done=true;var ta=document.getElementById('smartFillText');if(ta)ta.value=txt;if(typeof smartFillApply==='function')smartFillApply();}
-      finish();
-    }).catch(function(e){
-      finish();
-      if(st)st.textContent='میکروفون اجازه نداد یا خطا شد؛ اجازه میکروفون را در تنظیمات گوشی بده یا جمله را بنویس.';
-    });
-    try{
-      capSR.addListener('partialResults',function(data){
-        var txt=(data&&data.matches&&data.matches[0])||'';
-        if(txt){var ta=document.getElementById('smartFillText');if(ta)ta.value=txt;}
-      });
-    }catch(e){}
-    return;
-  }
-  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){if(st)st.textContent='این مرورگر تشخیص صدا ندارد؛ در نسخه APK فعال می‌شود. فعلاً جمله را بنویس.';return;}
-  var rec=new SR();
-  rec.lang='fa-IR';rec.interimResults=true;
-  if(btn)btn.classList.add('listening');
-  if(label)label.textContent='دارم گوش می‌دم… بگو';
-  rec.onresult=function(e){
-    var txt='';
-    for(var i=0;i<e.results.length;i++)txt+=e.results[i][0].transcript;
+  function setLive(txt){
+    if(!liveEl)return;
+    liveEl.textContent=txt||'';
+    if(!txt)liveEl.innerHTML='<span class="ph">بگو تا پر کنم...</span>';
     var ta=document.getElementById('smartFillText');
-    if(ta)ta.value=txt;
-    if(e.results[e.results.length-1].isFinal&&typeof smartFillApply==='function')smartFillApply();
-  };
-  rec.onerror=function(e){
-    if(st)st.textContent=(e.error==='not-allowed'||e.error==='service-not-allowed')
-      ?'میکروفون اجازه نداد؛ چون برنامه فایل HTML است. در نسخه APK ثبت با صدا کامل کار می‌کند. فعلاً جمله را بنویس.'
-      :'خطای میکروفون ('+e.error+')؛ دوباره تلاش کن یا جمله را بنویس.';
-  };
-  rec.onend=function(){
-    if(btn)btn.classList.remove('listening');
-    if(label)label.textContent='بگو تا پر کنم';
-  };
-  try{rec.start();}catch(e){}
-};
+    if(ta&&txt)ta.value=txt;
+  }
+  function setListening(on){
+    listening=on;
+    if(sheet)sheet.classList.toggle('listening',on);
+    if(micEl)micEl.classList.toggle('listening',on);
+    var btn=document.getElementById('smartVoiceBtn');
+    var label=document.getElementById('smartVoiceLabel');
+    if(btn)btn.classList.toggle('listening',on);
+    if(label)label.textContent=on?'دارم گوش می‌دم… بگو':'بگو تا پر کنم';
+  }
+  function finish(txt){
+    setListening(false);
+    if(txt)setLive(txt);
+    var ta=document.getElementById('smartFillText');
+    var finalTxt=txt||(ta?ta.value:'');
+    if(finalTxt&&typeof smartFillApply==='function')smartFillApply();
+    setTimeout(closeSheet,650);
+  }
+  function closeSheet(){if(sheet)sheet.classList.remove('open');}
+  function startVoice(){
+    ensureSheet();
+    sheet.classList.add('open');
+    setLive('');
+    /* APK بومی: SpeechRecognizer داخلی اندروید با نتیجه جزئی زنده */
+    if(window.AndroidBridge&&typeof window.AndroidBridge.startVoice==='function'){
+      setListening(true);
+      window.onNativeVoicePartial=function(txt){setLive(txt);};
+      window.onNativeVoiceResult=function(txt){finish(txt);};
+      window.onNativeVoiceError=function(){setListening(false);};
+      try{window.AndroidBridge.startVoice();}catch(e){setListening(false);}
+      return;
+    }
+    var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!SR){setLive('این مرورگر تشخیص صدا ندارد؛ در نسخه APK فعال می‌شود.');return;}
+    rec=new SR();rec.lang='fa-IR';rec.interimResults=true;rec.continuous=false;
+    setListening(true);
+    rec.onresult=function(e){
+      var txt='',fin=false;
+      for(var i=0;i<e.results.length;i++){txt+=e.results[i][0].transcript;if(e.results[i].isFinal)fin=true;}
+      setLive(txt);
+      if(fin)finish(txt);
+    };
+    rec.onerror=function(){setListening(false);};
+    rec.onend=function(){if(listening)finish();};
+    try{rec.start();}catch(e){setListening(false);}
+  }
+  function stopVoice(apply){
+    if(window.AndroidBridge&&typeof window.AndroidBridge.stopVoice==='function'){
+      try{window.AndroidBridge.stopVoice();}catch(e){}
+      /* نتیجه نهایی از پل می‌رسد؛ اگر نیامد، با متن فعلی جاگذاری کن */
+      setTimeout(function(){if(listening)finish();},900);
+      return;
+    }
+    if(rec){try{rec.stop();}catch(e){}}
+    if(apply)finish();
+  }
+  window.smartVoiceStart=function(){ensureSheet();sheet.classList.add('open');if(!listening)startVoice();};
+  /* جاگذاری خودکار موقع تایپ */
+  var timer=null;
+  document.addEventListener('input',function(e){
+    if(!e.target||e.target.id!=='smartFillText')return;
+    clearTimeout(timer);
+    timer=setTimeout(function(){
+      if(e.target.value.trim()&&typeof smartFillApply==='function')smartFillApply();
+    },450);
+  });
+})();
 </script>
+<style id="v50-style">
+/* ===== ۵-۴۹ v50: صفای صفحات، فلش طلایی، فیلد هماهنگ، تک‌خط ===== */
+.v50-head{display:flex;align-items:center;gap:10px}
+.v50-head h2,.v50-head h3{margin:0;white-space:nowrap}
+.v50-dia{width:9px;height:9px;background:#e8c77f;transform:rotate(45deg);box-shadow:0 0 10px #e8c77f;flex:none}
+.v50-line{flex:1;height:1px;background:linear-gradient(90deg,#d9b56c,transparent)}
+/* فیلدهای هماهنگ با تم در کل برنامه — بدون سیاه */
+html body input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),
+html body textarea,html body select{
+ background:rgba(255,255,255,.06) !important;border:1px solid #ffffff2a !important;color:#f2f5f9 !important;
+ border-radius:16px !important;padding:10px 14px !important;font-size:15px !important;min-height:0 !important}
+html body.light input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=hidden]),
+html body.light textarea,html body.light select{
+ background:#f4f0fb !important;border-color:#e0d6f2 !important;color:#26304a !important}
+html body input:focus,html body textarea:focus,html body select:focus{
+ border-color:#d9b56c !important;box-shadow:0 0 0 3px rgba(217,181,108,.18) !important;outline:none !important}
+/* برچسب‌ها: الماس + نوشته طلایی روشن + خط */
+html body .field>label,html body .note-form-grid label,html body .set-row label{
+ color:#f4d48f !important;white-space:nowrap}
+html body.light .field>label,html body.light .note-form-grid label{color:#8c682b !important}
+/* فلش کشویی سفارشی: دایره طلایی */
+html body .fs-select-trigger,html body .fs-select-trigger{position:relative}
+html body .fs-select-trigger::after,html body .fs-select-trigger::after{
+ content:'';position:absolute;left:12px;top:50%;transform:translateY(-50%);width:26px;height:26px;border-radius:50%;
+ background:linear-gradient(110deg,#f4d48f,#c79649);box-shadow:0 4px 12px rgba(217,181,108,.35);pointer-events:none}
+html body .fs-select-trigger::before,html body .fs-select-trigger::before{
+ content:'';position:absolute;left:20px;top:50%;z-index:2;width:8px;height:8px;pointer-events:none;
+ border-left:2.6px solid #172333;border-bottom:2.6px solid #172333;transform:translateY(-70%) rotate(-45deg)}
+html body .fs-select-trigger-arrow{display:none !important}
+/* منوی کشویی سفارشی */
+html body .fs-select-menu,html body .fs-select-menu{
+ background:linear-gradient(180deg,#1a2044,#11162e) !important;border:1px solid rgba(217,181,108,.55) !important;
+ border-radius:18px !important;box-shadow:0 18px 40px rgba(0,0,0,.5) !important;padding:8px !important}
+html body.light .fs-select-menu,html body.light .fs-select-menu{background:#fff !important;border-color:#d9b56c !important}
+html body .fs-select-option,html body .fs-select-option{border-radius:12px !important;white-space:nowrap}
+html body .fs-select-option.selected,html body .fs-select-option.sel{color:#f4d48f !important;font-weight:700}
+html body.light .fs-select-option.selected,html body.light .fs-select-option.sel{color:#8c682b !important}
+/* دکمه‌های ظریف آیکن‌دار */
+.v50-btn-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:16px}
+.v50-btn-grid button{display:flex !important;align-items:center;justify-content:center;gap:8px;
+ border:1px solid rgba(217,181,108,.55) !important;background:rgba(217,181,108,.08) !important;color:#f2f5f9 !important;
+ border-radius:14px !important;padding:10px 8px !important;font-size:12.5px !important;white-space:nowrap;min-height:0 !important}
+.v50-btn-grid button svg{width:17px;height:17px;fill:none;stroke:#e8c77f;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.v50-btn-grid button.wide{grid-column:1/-1}
+body.light .v50-btn-grid button{background:rgba(255,255,255,.85) !important;color:#26304a !important;border-color:#d9b56c !important}
+body.light .v50-btn-grid button svg{stroke:#8c682b}
+/* ابر گوگل */
+.v50-cloud{text-align:center}
+.v50-cloud .v50-head{text-align:right}
+.v50-cloud-ic{width:92px;height:92px;margin:24px auto 14px;border-radius:50%;border:1.5px solid rgba(217,181,108,.65);
+ background:radial-gradient(circle at 50% 35%,rgba(244,212,143,.28),rgba(217,181,108,.06));
+ display:flex;align-items:center;justify-content:center;color:#f4d48f;box-shadow:0 0 34px rgba(217,181,108,.3)}
+.v50-cloud-ic svg{width:46px;height:46px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+html body #cloudUser.cloud-account-pill{display:inline-block;border:1.5px solid #d9b56c !important;border-radius:999px !important;
+ padding:8px 20px !important;background:rgba(217,181,108,.08) !important;color:#f4d48f !important;
+ box-shadow:0 0 16px rgba(217,181,108,.22);font-weight:700;white-space:nowrap}
+html body.light #cloudUser.cloud-account-pill{color:#8c682b !important;border-color:#b9873f !important;background:rgba(217,181,108,.14) !important}
+.v50-cloud-status{font-size:12.5px;opacity:.85;margin-top:12px;line-height:2}
+.v50-cloud-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:20px}
+.v50-cloud-grid button{display:flex !important;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+ border:1px solid rgba(217,181,108,.55) !important;background:rgba(217,181,108,.08) !important;color:#f2f5f9 !important;
+ border-radius:18px !important;padding:16px 8px !important;font-size:14px !important;white-space:nowrap}
+.v50-cloud-grid button svg{width:24px;height:24px;fill:none;stroke:#e8c77f;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.v50-cloud-grid button.primary{background:linear-gradient(110deg,#f4d48f,#c79649) !important;color:#172333 !important;font-weight:700;border:0 !important}
+.v50-cloud-grid button.primary svg{stroke:#172333}
+body.light .v50-cloud-grid button{background:rgba(255,255,255,.85) !important;color:#26304a !important;border-color:#d9b56c !important}
+body.light .v50-cloud-grid button svg{stroke:#8c682b}
+body.light .v50-cloud-grid button.primary{color:#172333 !important}
+.v50-cloud-note{font-size:12px;opacity:.75;line-height:2;margin-top:18px}
+/* ماه کشویی روزهای ثبت‌شده */
+.v50-month{background:linear-gradient(180deg,rgba(17,21,42,.85),rgba(11,14,26,.85));border:1px solid rgba(217,181,108,.55);
+ border-radius:22px;margin:14px 0;overflow:hidden}
+body.light .v50-month{background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(253,250,255,.92));border-color:#d9b56c}
+.v50-month-head{display:flex;align-items:center;gap:10px;padding:16px;cursor:pointer;user-select:none}
+.v50-month-head .t{font-weight:700;font-size:17px;color:#f4d48f;white-space:nowrap}
+body.light .v50-month-head .t{color:#8c682b}
+.v50-month-head .sum{font-size:12px;opacity:.9;margin-inline-start:auto;text-align:left;line-height:1.9;white-space:nowrap}
+.v50-chev{flex:none;width:26px;height:26px;border-radius:50%;background:linear-gradient(110deg,#f4d48f,#c79649);color:#172333;
+ display:flex;align-items:center;justify-content:center;transition:transform .3s;box-shadow:0 4px 12px rgba(217,181,108,.35)}
+.v50-chev svg{width:13px;height:13px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.v50-month.open .v50-chev{transform:rotate(180deg)}
+.v50-month-days{display:none;padding:2px 12px 12px}
+.v50-month.open .v50-month-days{display:block}
+/* تک‌خط سراسری برای چیپ و دکمه و ردیف */
+html body .chip,html body .pill,html body .num-chip,html body .toolbar button{white-space:nowrap}
+html body .num-chip{display:inline-flex !important;align-items:center;justify-content:center;line-height:1 !important}
+/* کارت ثبت هوشمند هماهنگ با بقیه */
+html body .smart-fill{background:linear-gradient(180deg,rgba(17,21,42,.85),rgba(11,14,26,.85)) !important;
+ border:1px solid rgba(217,181,108,.55) !important}
+html body.light .smart-fill{background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(253,250,255,.92)) !important;border-color:#d9b56c !important}
+html body .smart-fill-head{display:flex;align-items:center;gap:10px}
+html body .smart-fill-head label{color:#f4d48f !important;font-weight:700;white-space:nowrap}
+html body.light .smart-fill-head label{color:#8c682b !important}
+html body .smart-voice-btn{width:100%}
+/* شیت صدای زنده */
+.v50-voice{position:fixed;inset:0;z-index:9999;display:none;align-items:flex-end;justify-content:center;background:rgba(4,6,14,.62)}
+.v50-voice.open{display:flex}
+.v50-voice-sheet{width:min(430px,94vw);margin-bottom:18px;background:linear-gradient(180deg,rgba(17,21,42,.96),rgba(11,14,26,.96));
+ border:1px solid rgba(217,181,108,.55);border-radius:28px;padding:24px 18px;text-align:center;position:relative}
+body.light .v50-voice-sheet{background:linear-gradient(180deg,rgba(255,255,255,.97),rgba(253,250,255,.97));border-color:#d9b56c;color:#26304a}
+.v50-voice-sheet::before{content:'';position:absolute;top:0;right:12%;left:12%;height:2px;background:linear-gradient(90deg,transparent,#e8c77f,transparent)}
+.v50-mic{width:96px;height:96px;margin:8px auto;border-radius:50%;background:linear-gradient(110deg,#f4d48f,#c79649);color:#172333;
+ display:flex;align-items:center;justify-content:center;cursor:pointer;border:0}
+.v50-mic.listening{animation:v50pulse 1.6s infinite}
+@keyframes v50pulse{0%{box-shadow:0 0 0 0 rgba(217,181,108,.45)}70%{box-shadow:0 0 0 26px rgba(217,181,108,0)}100%{box-shadow:0 0 0 0 rgba(217,181,108,0)}}
+.v50-mic svg{width:44px;height:44px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.v50-wave{display:flex;align-items:center;justify-content:center;gap:5px;height:38px;margin-top:16px}
+.v50-wave i{width:5px;border-radius:99px;background:linear-gradient(180deg,#f4d48f,#c79649)}
+.v50-voice.listening .v50-wave i{animation:v50w 1s ease-in-out infinite}
+.v50-wave i:nth-child(1){height:14px}.v50-wave i:nth-child(2){height:26px;animation-delay:.1s}
+.v50-wave i:nth-child(3){height:36px;animation-delay:.2s}.v50-wave i:nth-child(4){height:22px;animation-delay:.3s}
+.v50-wave i:nth-child(5){height:32px;animation-delay:.4s}.v50-wave i:nth-child(6){height:18px;animation-delay:.5s}
+.v50-wave i:nth-child(7){height:28px;animation-delay:.6s}
+@keyframes v50w{0%,100%{transform:scaleY(.55)}50%{transform:scaleY(1)}}
+.v50-live{min-height:74px;margin-top:14px;background:rgba(255,255,255,.05);border:1px solid #ffffff22;border-radius:18px;
+ padding:14px;font-size:16px;line-height:2;text-align:right}
+body.light .v50-live{background:#fff;border-color:#e6def5}
+.v50-live .ph{opacity:.55;font-size:14px}
+.v50-rem-dt{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+html body #reminderPanel textarea,html body #reminderPanel input[type=time],html body #reminderPanel input[type=text],
+html body #reminderPanel .notice-chip{background:rgba(255,255,255,.06) !important;border:1px solid #ffffff2a !important;color:#f2f5f9 !important}
+html body.light #reminderPanel textarea,html body.light #reminderPanel input[type=time],html body.light #reminderPanel input[type=text],
+html body.light #reminderPanel .notice-chip{background:#f4f0fb !important;border-color:#e0d6f2 !important;color:#26304a !important}
+html body #reminderPanel .notice-chip.on{background:linear-gradient(110deg,#f4d48f,#c79649) !important;color:#172333 !important}
+html body #reminderPanel .rem-label{color:#f4d48f !important;display:flex;align-items:center;gap:8px;white-space:nowrap}
+html body #reminderPanel .rem-label::before{content:'';width:7px;height:7px;background:#e8c77f;transform:rotate(45deg);flex:none}
+html body #reminderPanel .rem-label::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#d9b56c,transparent)}
+html body.light #reminderPanel .rem-label{color:#8c682b !important}
+.v50-search-ic{flex:none;width:42px;height:42px;border-radius:14px;background:linear-gradient(110deg,#f4d48f,#c79649);color:#172333;display:flex;align-items:center;justify-content:center}
+.v50-search-ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round}
+html body .class-search-wrap{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.05) !important;border:1px solid rgba(217,181,108,.5) !important;border-radius:18px !important;padding:4px !important}
+html body.light .class-search-wrap{background:#fff !important;border-color:#d9b56c !important}
+html body .class-search-wrap input{flex:1;background:transparent !important;border:0 !important;box-shadow:none !important}
+.v50-new-cat{flex:none;border:0 !important;border-radius:999px !important;padding:9px 16px !important;font-size:13.5px !important;font-weight:700;background:linear-gradient(110deg,#f4d48f,#c79649) !important;color:#172333 !important;white-space:nowrap;cursor:pointer}
+html body .class-category{background:linear-gradient(180deg,rgba(30,36,68,.75),rgba(17,21,42,.75)) !important;border:1px solid rgba(217,181,108,.4) !important;border-radius:22px !important}
+html body.light .class-category{background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(253,250,255,.94)) !important;border-color:#e6def5 !important}
+html body .class-category-total{color:#f4d48f !important;font-size:24px !important;white-space:nowrap}
+html body.light .class-category-total{color:#8c682b !important}
+html body .class-category-name,html body .class-category-meta{white-space:nowrap}
+html body .class-inline-detail,html body .class-detail{background:transparent !important}
+.v50-report-result .rt{font-weight:700;font-size:17px;color:#f4d48f;margin-bottom:6px}
+body.light .v50-report-result .rt{color:#8c682b}
+.v50-report-result .rrow{display:flex;justify-content:space-between;align-items:center;padding:11px 2px;border-bottom:1px solid #ffffff12;font-size:14px;white-space:nowrap}
+.v50-report-result .rrow:last-child{border-bottom:0}
+.v50-report-result .rrow b{color:#f4d48f}
+body.light .v50-report-result .rrow b{color:#8c682b}
+.v50-report-result .rrow .bad{color:#f87171 !important}
+/* یادداشت‌ها طبق پیش‌نمایش */
+html body .note-card{background:linear-gradient(180deg,rgba(17,21,42,.88),rgba(11,14,26,.88)) !important;border:1px solid #ffffff1e !important;border-radius:22px !important;position:relative}
+html body.light .note-card{background:linear-gradient(180deg,rgba(255,255,255,.92),rgba(253,250,255,.92)) !important;border-color:#e6def5 !important}
+html body .note-open{display:flex !important;flex-direction:column;width:100%;text-align:right;background:none !important;border:0 !important;color:inherit !important}
+html body .note-card-head{display:flex;align-items:center;gap:10px;order:1}
+html body .note-card-head h3{margin:0;white-space:nowrap;font-size:18px}
+html body .note-card-head::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#d9b56c,transparent);order:2}
+html body .note-badges{display:flex;align-items:center;gap:8px;order:3}
+html body .note-status-ribbons{display:flex;gap:8px;flex-wrap:wrap;order:2;margin-top:12px}
+html body .note-ribbon{border:1px solid #ffffff2a;border-radius:999px;padding:5px 13px;font-size:12.5px;white-space:nowrap;background:transparent !important}
+html body .ribbon-important{color:#fbbf24 !important;border-color:rgba(251,191,36,.55) !important}
+html body .ribbon-unpaid{color:#f87171 !important;border-color:rgba(248,113,113,.55) !important}
+html body .ribbon-paid{color:#4ade80 !important;border-color:rgba(74,222,128,.55) !important}
+html body .ribbon-reminder,html body .note-kind{color:#7dd3fc !important;border-color:rgba(125,211,252,.55) !important}
+html body .note-kind{border:1px solid;border-radius:999px;padding:5px 13px;font-size:12.5px;white-space:nowrap}
+html body .ribbon-creditor{color:#fbbf24 !important;border-color:rgba(251,191,36,.55) !important}
+html body .ribbon-debtor{color:#f87171 !important;border-color:rgba(248,113,113,.55) !important}
+html body .v50-pin{width:28px;height:28px;border:1px solid rgba(217,181,108,.65);border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#e8c77f;background:transparent !important;padding:0 !important}
+html body .v50-pin svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html body .note-summary{display:flex;justify-content:space-between;align-items:center;order:3;margin-top:12px;font-size:14.5px}
+html body .note-summary b{color:#f4d48f;white-space:nowrap}
+html body.light .note-summary b{color:#8c682b}
+html body .note-meta{display:flex;justify-content:space-between;align-items:center;order:4;margin-top:12px;padding-top:12px;border-top:1px solid #ffffff14;font-size:12.5px}
+html body.light .note-meta{border-top-color:#e6def5}
+html body .note-chevron{display:inline-flex;align-items:center;gap:7px;color:#e8c77f;white-space:nowrap}
+html body.light .note-chevron{color:#8c682b}
+html body .note-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+html body .note-detail-grid>div{background:rgba(255,255,255,.045) !important;border:1px solid rgba(217,181,108,.35) !important;border-radius:16px !important;padding:12px 14px}
+html body.light .note-detail-grid>div{background:rgba(255,255,255,.85) !important;border-color:#e3d3ae !important}
+html body .note-detail-grid small{color:#e8c77f !important;display:flex;align-items:center;gap:6px;font-size:11.5px}
+html body.light .note-detail-grid small{color:#8c682b !important}
+html body .note-detail-grid small::before{content:'';width:6px;height:6px;background:#e8c77f;transform:rotate(45deg)}
+html body .note-detail-text{background:rgba(255,255,255,.045) !important;border:1px solid #ffffff1e !important;border-radius:16px !important;padding:14px;line-height:2.1}
+html body.light .note-detail-text{background:rgba(255,255,255,.85) !important;border-color:#e6def5 !important}
+html body .note-detail-actions{display:flex;gap:10px}
+html body .note-detail-actions button{flex:1;height:52px;border:1px solid rgba(217,181,108,.5) !important;border-radius:16px !important;background:rgba(217,181,108,.08) !important;color:#e8c77f !important;display:flex;align-items:center;justify-content:center}
+html body .note-detail-actions button svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+html body .note-detail-actions .note-action-delete{color:#f87171 !important;border-color:rgba(248,113,113,.5) !important;background:rgba(248,113,113,.07) !important}
+body.light .note-detail-actions button{color:#8c682b !important}
+/* ویرایش یادداشت */
+html body .note-editor{background:linear-gradient(180deg,rgba(17,21,42,.92),rgba(11,14,26,.92)) !important;border:1px solid rgba(217,181,108,.45) !important;border-radius:26px !important}
+html body.light .note-editor{background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(253,250,255,.94)) !important;border-color:#d9b56c !important}
+html body .note-editor-head{display:flex;align-items:center;gap:10px}
+html body .note-editor-head h3{margin:0;color:#f4d48f;white-space:nowrap}
+html body.light .note-editor-head h3{color:#8c682b}
+html body .note-editor-head::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#d9b56c,transparent)}
+html body .note-form-grid label{color:#f4d48f !important;font-size:12.5px;white-space:nowrap}
+html body.light .note-form-grid label{color:#8c682b !important}
+html body .note-editor-actions button[type=submit]{background:linear-gradient(110deg,#f4d48f,#c79649) !important;color:#172333 !important;font-weight:700;border:0 !important;border-radius:16px !important;padding:13px !important}
+html body .class-detail-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:9px}
+html body .class-detail-stats>div{background:rgba(255,255,255,.05) !important;border:1px solid rgba(217,181,108,.35) !important;border-radius:16px !important;padding:11px 8px;text-align:center}
+html body.light .class-detail-stats>div{background:rgba(255,255,255,.85) !important;border-color:#e6def5 !important}
+html body .class-detail-stats small{color:#e8c77f !important;font-size:10.5px;white-space:nowrap;display:block}
+html body.light .class-detail-stats small{color:#8c682b !important}
+html body .class-detail-stats b{color:#f4d48f !important;white-space:nowrap}
+html body.light .class-detail-stats b{color:#8c682b !important}
+html body .class-source-box{background:transparent !important;border:0 !important;display:flex;gap:9px;flex-wrap:wrap}
+html body .class-source-box>*{flex:1;background:rgba(255,255,255,.05) !important;border:1px solid #ffffff1e !important;border-radius:16px !important;padding:11px;text-align:center;white-space:nowrap}
+html body.light .class-source-box>*{background:rgba(255,255,255,.85) !important;border-color:#e6def5 !important}
+html body .class-day{background:rgba(255,255,255,.04) !important;border:1px solid #ffffff1a !important;border-radius:16px !important;margin:8px 0}
+html body.light .class-day{background:rgba(255,255,255,.85) !important;border-color:#e6def5 !important}
+html body .class-day button{white-space:nowrap}
+html body .class-day-money{color:#f4d48f !important;white-space:nowrap}
+html body.light .class-day-money{color:#8c682b !important}
+html body .class-detail-head h3,html body .class-section-title{text-align:right !important;white-space:nowrap}
+html body .class-inline-detail{background:transparent !important;border:0 !important}
+html body #page-notes .note-open{display:flex !important;flex-direction:column !important}
+html body #page-notes .note-card-head{order:1 !important;flex-wrap:nowrap !important;width:100%}
+html body #page-notes .note-status-ribbons{order:2 !important}
+html body #page-notes .note-summary{order:3 !important}
+html body #page-notes .note-meta{order:4 !important}
+html body #page-notes .note-badges{flex:none}
+html body #page-notes .v50-pin{border-radius:50% !important;width:28px !important;height:28px !important}
+html body .v50-head h2,html body .v50-head h3{text-align:right !important;justify-content:flex-start !important}
+html body .v50-head h2::before,html body .v50-head h2::after,
+html body .v50-head h3::before,html body .v50-head h3::after{display:none !important;content:none !important}
+html body .class-search-wrap .v50-search-ic{background:linear-gradient(110deg,#f4d48f,#c79649) !important;color:#172333 !important;border:0 !important}
+html body #cloudUser.cloud-account-pill{text-align:center}
+html body .memory-range .fieldgrid{display:grid !important;grid-template-columns:1fr 1fr !important;gap:11px !important}
+html body .memory-range .field label{display:flex;align-items:center;gap:8px;white-space:nowrap}
+html body .memory-range .field label::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,#d9b56c,transparent)}
+html body .class-detail-stats>div{display:flex !important;flex-direction:column;align-items:center;gap:5px}
+html body .class-detail-stats span{color:#e8c77f !important;font-size:10.5px;white-space:nowrap}
+html body.light .class-detail-stats span{color:#8c682b !important}
+html body .class-source-box>div{justify-content:center !important;gap:8px !important;padding:11px !important}
+html body .class-detail-head h3,html body .class-section-title,html body .class-section-head h3{text-align:right !important}
+html body .class-detail-head h3::before,html body .class-detail-head h3::after,
+html body .class-section-title::before,html body .class-section-title::after{display:none !important;content:none !important}
+</style>
 </body>
 </html>
