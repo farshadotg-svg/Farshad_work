@@ -7566,6 +7566,20 @@ body.light .smart-fill-status{background:rgba(255,255,255,.65)}
      گوشی تبدیل می‌شود و حتی با برنامه بسته هم سر ساعت می‌آید. */
   function remScheduleNative(d){
     try{
+      /* نسخه APK بومی: آلارم اندروید حتی با برنامه بسته */
+      if(window.AndroidBridge&&typeof window.AndroidBridge.scheduleReminders==='function'){
+        var items=[];
+        if(d.on&&d.text){
+          var pp=(d.time||'08:00').split(':');var h0=+pp[0]||0,m0=+pp[1]||0;
+          for(var k=0;k<d.count;k++){
+            var at=new Date();at.setHours(h0,m0+k*d.interval,0,0);
+            if(at<=new Date())at.setDate(at.getDate()+1);
+            items.push({id:9100+k,at:at.getTime(),text:d.text});
+          }
+        }
+        window.AndroidBridge.scheduleReminders(JSON.stringify(items));
+        return true;
+      }
       var cap=window.Capacitor;
       if(!cap||!cap.Plugins||!cap.Plugins.LocalNotifications)return false;
       var LN=cap.Plugins.LocalNotifications;
@@ -7748,6 +7762,19 @@ window.smartVoiceStart=function(){
   var st=document.getElementById('smartFillStatus');
   var btn=document.getElementById('smartVoiceBtn');
   var label=document.getElementById('smartVoiceLabel');
+  /* نسخه APK بومی: تشخیص صدای اندروید */
+  if(window.AndroidBridge&&typeof window.AndroidBridge.startVoice==='function'){
+    if(btn)btn.classList.add('listening');
+    if(label)label.textContent='دارم گوش می‌دم… بگو';
+    window.onNativeVoiceResult=function(txt){
+      if(btn)btn.classList.remove('listening');
+      if(label)label.textContent='بگو تا پر کنم';
+      if(txt){var ta=document.getElementById('smartFillText');if(ta)ta.value=txt;if(typeof smartFillApply==='function')smartFillApply();}
+      else if(st)st.textContent='صدایی شنیده نشد؛ دوباره تلاش کن یا جمله را بنویس.';
+    };
+    window.AndroidBridge.startVoice();
+    return;
+  }
   /* نسخه APK: پلاگین تشخیص صدای Capacitor */
   var capSR=(window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.SpeechRecognition)||null;
   if(capSR){

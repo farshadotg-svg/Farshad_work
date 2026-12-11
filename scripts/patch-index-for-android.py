@@ -71,13 +71,17 @@ else:
 
 old_contact = "async function pickCustomerContact(){if(!('contacts' in navigator)||typeof navigator.contacts.select!=='function'){alert('انتخاب مستقیم مخاطب در این مرورگر پشتیبانی نمی‌شود. نام و شماره را دستی وارد کن؛ برنامه برای دفعات بعد شماره را به خاطر می‌سپارد.');return}try{const contacts=await navigator.contacts.select(['name','tel'],{multiple:false});if(!contacts||!contacts.length)return;const c=contacts[0],name=(c.name&&c.name[0]||'').trim(),phone=(c.tel&&c.tel[0]||'').trim();if(name)$('customer').value=name;if(phone)$('customerPhone').value=phone;$('customerPhone').dataset.edited='1';if(name&&phone)rememberCustomerPhone(name,phone);updatePreview()}catch(e){if(e&&e.name!=='AbortError')alert('مخاطب انتخاب نشد. می‌توانی نام و شماره را دستی وارد کنی.')}}"
 new_contact = "async function pickCustomerContact(){if(window.AndroidBridge&&typeof window.AndroidBridge.pickContact==='function'){window.onNativeContactPicked=(name,phone)=>{if(name)$('customer').value=name;if(phone)$('customerPhone').value=phone;$('customerPhone').dataset.edited='1';if(name&&phone)rememberCustomerPhone(name,phone);updatePreview()};window.AndroidBridge.pickContact();return}if(!('contacts' in navigator)||typeof navigator.contacts.select!=='function'){alert('انتخاب مخاطب در این مرورگر پشتیبانی نمی‌شود.');return}try{const contacts=await navigator.contacts.select(['name','tel'],{multiple:false});if(!contacts||!contacts.length)return;const c=contacts[0],name=(c.name&&c.name[0]||'').trim(),phone=(c.tel&&c.tel[0]||'').trim();if(name)$('customer').value=name;if(phone)$('customerPhone').value=phone;$('customerPhone').dataset.edited='1';if(name&&phone)rememberCustomerPhone(name,phone);updatePreview()}catch(e){if(e&&e.name!=='AbortError')alert('مخاطب انتخاب نشد.')}}"
-replace_once(old_contact,new_contact,"native contact picker")
+if old_contact in html:
+    replace_once(old_contact,new_contact,"native contact picker")
+elif "window.AndroidBridge.pickContact" not in html:
+    raise SystemExit("Native contact picker anchor missing.")
 
 old_gallery_picker = "function invoicePhotoOpenGallery(){$('invoicePhotoGallery').click()}"
 new_gallery_picker = "function invoicePhotoOpenGallery(){if(window.AndroidBridge&&typeof window.AndroidBridge.setInvoicePickerMode==='function')window.AndroidBridge.setInvoicePickerMode('gallery');$('invoicePhotoGallery').click()}"
-if html.count(old_gallery_picker) != 2:
-    raise SystemExit(f"Expected two direct gallery picker anchors, found {html.count(old_gallery_picker)}.")
-html = html.replace(old_gallery_picker, new_gallery_picker)
+if old_gallery_picker in html:
+    html = html.replace(old_gallery_picker, new_gallery_picker)
+elif "setInvoicePickerMode('gallery')" not in html:
+    raise SystemExit("Gallery picker anchor missing.")
 
 
 # Keep date and ignored badge in a predictable order even when the service is ignored.
@@ -86,7 +90,8 @@ html += '\n<style id="ignored-service-date-order-v16">.service-title .service-ti
 # The classification image action must share the image, not write it to Gallery.
 old_class_share = "if(saveOnly){await saveImageToGallery(blob,'gozaresh-daste.png');return}const file=new File([blob],'gozaresh-daste.png',{type:'image/png'});"
 new_class_share = "if(saveOnly){await saveImageToGallery(blob,'gozaresh-daste.png');return}if(window.AndroidBridge&&typeof window.AndroidBridge.shareImageBase64==='function'){const bytes=new Uint8Array(await blob.arrayBuffer());let binary='';for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));window.AndroidBridge.shareImageBase64(btoa(binary),'gozaresh-daste.png');return}const file=new File([blob],'gozaresh-daste.png',{type:'image/png'});"
-replace_once(old_class_share,new_class_share,"classification image sharing")
+if old_class_share in html:
+    replace_once(old_class_share,new_class_share,"classification image sharing")
 
 
 required = [

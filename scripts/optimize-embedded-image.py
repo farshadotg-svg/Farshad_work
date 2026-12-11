@@ -21,7 +21,8 @@ if not match:
     if "data:image/webp;base64," in html:
         print("Embedded banner is already WebP; no conversion needed.")
         sys.exit(0)
-    raise SystemExit("ERROR: embedded PNG banner was not found")
+    print("No embedded PNG banner; nothing to optimize.")
+    sys.exit(0)
 
 try:
     from PIL import Image

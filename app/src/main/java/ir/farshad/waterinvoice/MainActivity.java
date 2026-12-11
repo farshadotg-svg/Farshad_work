@@ -59,6 +59,7 @@ public class MainActivity extends FragmentActivity {
     private static final int REQUEST_INVOICE_CAMERA = 4103;
     private static final int REQUEST_INVOICE_GALLERY = 4104;
     private static final int REQUEST_PICK_CONTACT = 4105;
+    private static final int REQUEST_VOICE = 4106;
     private Uri pendingCameraUri;
     private volatile String nextInvoicePickerMode = "";
     private byte[] pendingSaveBytes;
@@ -68,6 +69,11 @@ public class MainActivity extends FragmentActivity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         credentialManager = CredentialManager.create(this);
+        ReminderReceiver.ensureChannel(this);
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
+                != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{android.Manifest.permission.POST_NOTIFICATIONS}, 4201);
+        }
         initializeApp();
     }
 
@@ -318,6 +324,19 @@ public class MainActivity extends FragmentActivity {
             }
             return;
         }
+        if (requestCode == REQUEST_VOICE) {
+            String spoken = "";
+            if (resultCode == RESULT_OK && data != null) {
+                java.util.ArrayList<String> results =
+                        data.getStringArrayListExtra(android.speech.RecognizerIntent.EXTRA_RESULTS);
+                if (results != null && !results.isEmpty()) spoken = results.get(0);
+            }
+            if (webView != null) {
+                webView.evaluateJavascript("window.onNativeVoiceResult && window.onNativeVoiceResult("
+                        + JSONObject.quote(spoken) + ");", null);
+            }
+            return;
+        }
         if (requestCode == REQUEST_SAVE_FILE) {
             if (resultCode == RESULT_OK && data != null && data.getData() != null && pendingSaveBytes != null) {
                 try (OutputStream out = getContentResolver().openOutputStream(data.getData())) {
@@ -528,6 +547,74 @@ public class MainActivity extends FragmentActivity {
                         android.widget.Toast.LENGTH_LONG).show());
                 return false;
             }
+        }
+
+        @JavascriptInterface public void scheduleReminders(String json) {
+            runOnUiThread(() -> {
+                try {
+                    android.app.AlarmManager alarms =
+                            (android.app.AlarmManager) getSystemService(Context.ALARM_SERVICE);
+                    if (alarms == null) return;
+                    // Cancel previous reminder alarms (ids 9100..9123).
+                    for (int i = 0; i < 24; i++) {
+                        Intent cancelIntent = new Intent(MainActivity.this, ReminderReceiver.class);
+                        int flags = PendingIntent.FLAG_NO_CREATE;
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
+                        android.app.PendingIntent existing = android.app.PendingIntent.getBroadcast(
+                                MainActivity.this, 9100 + i, cancelIntent, flags);
+                        if (existing != null) { alarms.cancel(existing); existing.cancel(); }
+                    }
+                    org.json.JSONArray items = new org.json.JSONArray(json == null ? "[]" : json);
+                    for (int i = 0; i < items.length(); i++) {
+                        org.json.JSONObject item = items.getJSONObject(i);
+                        int id = item.optInt("id", 9100 + i);
+                        long at = item.optLong("at", 0);
+                        String text = item.optString("text", "یادآور");
+                        if (at <= System.currentTimeMillis()) continue;
+                        Intent intent = new Intent(MainActivity.this, ReminderReceiver.class);
+                        intent.putExtra("id", id);
+                        intent.putExtra("text", text);
+                        int flags = android.app.PendingIntent.FLAG_UPDATE_CURRENT;
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= android.app.PendingIntent.FLAG_IMMUTABLE;
+                        android.app.PendingIntent pending = android.app.PendingIntent.getBroadcast(
+                                MainActivity.this, id, intent, flags);
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                            alarms.setExactAndAllowWhileIdle(
+                                    android.app.AlarmManager.RTC_WAKEUP, at, pending);
+                        } else {
+                            alarms.setExact(android.app.AlarmManager.RTC_WAKEUP, at, pending);
+                        }
+                    }
+                } catch (Exception e) {
+                    android.widget.Toast.makeText(MainActivity.this,
+                            "زمان‌بندی یادآور ناموفق بود: " + e.getMessage(),
+                            android.widget.Toast.LENGTH_LONG).show();
+                }
+            });
+        }
+
+        @JavascriptInterface public void startVoice() {
+            runOnUiThread(() -> {
+                Intent intent = new Intent(android.speech.RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+                intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_MODEL,
+                        android.speech.RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+                intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE, "fa-IR");
+                intent.putExtra(android.speech.RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "fa-IR");
+                intent.putExtra(android.speech.RecognizerIntent.EXTRA_ONLY_RETURN_LANGUAGE_PREFERENCE, true);
+                intent.putExtra(android.speech.RecognizerIntent.EXTRA_PROMPT, "بگو تا پر کنم");
+                intent.putExtra(android.speech.RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+                try {
+                    startActivityForResult(intent, REQUEST_VOICE);
+                } catch (Exception e) {
+                    android.widget.Toast.makeText(MainActivity.this,
+                            "تشخیص صدا روی این گوشی در دسترس نیست.",
+                            android.widget.Toast.LENGTH_LONG).show();
+                    if (webView != null) {
+                        webView.evaluateJavascript(
+                                "window.onNativeVoiceResult && window.onNativeVoiceResult('');", null);
+                    }
+                }
+            });
         }
 
         @JavascriptInterface public void printHtml(String html) {
