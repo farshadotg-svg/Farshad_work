@@ -3384,7 +3384,7 @@ body:not(.light) #page-notes .note-task-row:last-child{border-bottom:1px solid #
 
 </head>
 <body>
-<div class="app-welcome-screen" id="appWelcomeScreen"><div class="welcome-glow welcome-glow-one"></div><div class="welcome-glow welcome-glow-two"></div><div class="welcome-content"><div class="welcome-emblem"><svg class="welcome-crown" viewBox="0 0 26 16" fill="#e8c77f"><path d="M1 13.5 2.5 4l5.5 4L13 2l5 6 5.5-4L25 13.5H1Zm2.5-1.5h21v2h-21v-2Z"/></svg><span>F</span></div><div class="welcome-kicker">SMART OFFICE</div><h1>دفتر هوشمند فرشاد</h1><p class="welcome-lead">همه‌چیز مرتب، دقیق و همیشه در دسترس</p><div class="welcome-divider"><span></span><b>✧</b><span></span></div><div class="welcome-caption">مدیریت سرویس‌ها · گزارش‌ها · یادداشت‌ها</div><button class="welcome-enter" onclick="enterFarshadApp()" type="button"><span>ورود به برنامه</span><b>←</b></button></div></div>
+<div class="app-welcome-screen" id="appWelcomeScreen"><div class="welcome-glow welcome-glow-one"></div><div class="welcome-glow welcome-glow-two"></div><div class="welcome-content"><div class="welcome-emblem"><svg class="welcome-crown" viewBox="0 0 26 16" fill="#e8c77f"><path d="M1 13.5 2.5 4l5.5 4L13 2l5 6 5.5-4L25 13.5H1Zm2.5-1.5h21v2h-21v-2Z"/></svg><span>F</span></div><div class="welcome-kicker">SMART OFFICE</div><h1>دفتر هوشمند فرشاد</h1><div class="welcome-divider"><span></span><b>✧</b><span></span></div><button class="welcome-enter" onclick="enterFarshadApp()" type="button"><span>ورود به برنامه</span><b>←</b></button></div></div>
 <div class="app">
 <header class="hero hero-banner hero-aurora">
 <div class="hero-aurora-bg" aria-hidden="true"></div>
@@ -3451,7 +3451,7 @@ body:not(.light) #page-notes .note-task-row:last-child{border-bottom:1px solid #
 <div class="toolbar"><button class="primary" id="saveBtn" type="submit">ثبت سرویس</button><button onclick="resetForm()" type="button">پاک‌کردن فرم</button></div>
 </form></div>
 </section>
-<section class="page" id="page-memory"><div class="memory-range card"><div class="v50-head"><h3>خروجی بازه تاریخی</h3><span class="v50-dia"></span><span class="v50-line"></span></div><div class="fieldgrid"><div class="field"><label for="memoryStart">از تاریخ</label><input aria-label="تاریخ شروع شمسی" autocomplete="off" dir="rtl" id="memoryStart" lang="fa-IR" placeholder="۱۴۰۵/۰۸/۱۴" type="text"/></div><div class="field"><label for="memoryEnd">تا تاریخ</label><input aria-label="تاریخ پایان شمسی" autocomplete="off" dir="rtl" id="memoryEnd" lang="fa-IR" placeholder="۱۴۰۵/۰۸/۱۴" type="text"/></div></div><div class="v50-btn-grid"><button onclick="exportMemoryRange()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h5M10 17h5"/></svg>خروجی متن کل بازه</button><button onclick="shareMemoryRange()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>اشتراک متن کل بازه</button><button onclick="printMemoryRange()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>فاکتور PDF کل بازه</button><button onclick="shareMemoryRangeImage()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 3 3 4-4 4 4"/></svg>ذخیره تصویر بازه</button><button class="wide" onclick="showMemoryRangeSummary()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>جزئیات کلی</button></div></div><div id="memoryList"></div></section>
+<section class="page" id="page-memory"><div class="memory-range card"><div class="v50-head"><h3>خروجی بازه تاریخی</h3><span class="v50-dia"></span><span class="v50-line"></span></div><div class="fieldgrid"><div class="field"><label for="memoryStart">از تاریخ</label><input aria-label="تاریخ شروع شمسی" autocomplete="off" dir="rtl" id="memoryStart" lang="fa-IR" placeholder="از تاریخ شمسی" type="text"/></div><div class="field"><label for="memoryEnd">تا تاریخ</label><input aria-label="تاریخ پایان شمسی" autocomplete="off" dir="rtl" id="memoryEnd" lang="fa-IR" placeholder="تا تاریخ شمسی" type="text"/></div></div><div class="v50-btn-grid"><button onclick="exportMemoryRange()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h5M10 17h5"/></svg>خروجی متن کل بازه</button><button onclick="shareMemoryRange()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>اشتراک متن کل بازه</button><button onclick="printMemoryRange()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>فاکتور PDF کل بازه</button><button onclick="shareMemoryRangeImage()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 3 3 4-4 4 4"/></svg>ذخیره تصویر بازه</button><button class="wide" onclick="showMemoryRangeSummary()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>جزئیات کلی</button></div></div><div id="memoryList"></div></section>
 <section class="page" id="page-reports"><div class="card"><div class="v50-head"><h2>گزارش درآمد</h2><span class="v50-dia"></span><span class="v50-line"></span></div><div class="stats"><div class="stat"><span>تعداد سرویس‌ها</span><strong id="allCount">۰</strong></div><div class="stat"><span>کل درآمد</span><strong id="allTotal">۰</strong></div><div class="stat stat-share"><span>سهم فرشاد</span><strong id="allShare">۰</strong></div></div><div class="class-filter-row"><div class="field"><label for="reportPeriod">بازه گزارش</label><select id="reportPeriod" onchange="renderReports(true)"><option value="day">روزانه</option><option value="week">هفتگی</option><option selected="" value="month">ماهانه</option><option value="year">سالانه</option></select></div><div class="field"><label for="reportMonth">انتخاب بازه</label><select id="reportMonth" onchange="renderReports(false)"></select></div></div><div class="preview" id="monthReport"></div><div class="v50-btn-grid"><button onclick="exportReportImage()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 3 3 4-4 4 4"/></svg>خروجی تصویر گزارش</button><button onclick="exportReportPDF()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>خروجی PDF گزارش</button><button onclick="exportAllText()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>کپی گزارش متنی</button><button onclick="backupData()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0 4-4m-4 4-4-4"/><path d="M4 17v3h16v-3"/></svg>پشتیبان‌گیری اطلاعات</button><button class="wide" onclick="document.getElementById('restoreFile').click()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 3v5h-5"/></svg>بازیابی پشتیبان</button></div><div class="toolbar" hidden><input accept="application/json" class="hidden" id="restoreFile" type="file"/></div></div></section>
 <section class="page" id="page-notes">
 <div class="notes-wrap">
@@ -3480,7 +3480,7 @@ body:not(.light) #page-notes .note-task-row:last-child{border-bottom:1px solid #
 <input aria-label="جستجوی زنده پروژه‌ها و مشتری‌ها" autocomplete="off" id="classSearchInput" inputmode="search" placeholder="نام پروژه یا مشتری را بنویس..." type="text"/>
 </div>
 <div class="class-search-actions"><button aria-label="پاک کردن جستجو" class="class-search-clear" id="classSearchClear" onclick="classClearSearch()" style="display:none" title="پاک کردن" type="button">پاک‌کردن جستجو</button></div>
-<div class="class-search-count" id="classSearchCount">جستجو بین همه پروژه‌ها و اطلاعات سرویس‌ها</div>
+<div class="class-search-count" id="classSearchCount"></div>
 <div class="class-filter-row" id="classGlobalFilters" style="margin:12px 0 4px">
 <div class="field"><label for="classGlobalPeriod">بازه گزارش</label><select id="classGlobalPeriod" onchange="classSetPeriod(this.value)"><option value="day">گزارش روزانه</option><option value="week">گزارش هفتگی</option><option value="month">گزارش ماهانه</option><option selected="" value="year">گزارش سالانه</option></select></div>
 <div class="field"><label for="classGlobalValue" id="classGlobalValueLabel">سال موردنظر</label><select id="classGlobalValue" onchange="classSetPeriodValue(this.value)"></select></div>
@@ -3608,7 +3608,7 @@ body:not(.light) #page-notes .note-task-row:last-child{border-bottom:1px solid #
 <div class="set-ghead"><span class="set-gico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.4-9A6 6 0 0 1 18.3 11 3.8 3.8 0 0 1 17.5 18z"/></svg></span><h3>داده‌ها و پشتیبان</h3></div>
 <p class="set-gsub">پشتیبان بگیر، بازیابی کن یا به اتصال گوگل برو.</p>
 <div class="set-row"><span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 0 1-13.6 5.7M4 12a8 8 0 0 1 13.6-5.7"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></span><div class="set-txt"><b>همگام‌سازی خودکار گوگل</b><small>هر ۲۴ ساعت با حساب گوگل همگام شود (فقط وقتی وارد شده‌ای)</small></div><button aria-label="همگام‌سازی خودکار گوگل" class="set-sw" id="setAutoSync" onclick="toggleSetting('autoSync')" type="button"></button></div>
-<div class="set-btn-row"><button class="set-btn" onclick="backupData()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5"/><path d="M4 20h16"/></svg> گرفتن فایل پشتیبان</button><button class="set-btn" onclick="document.getElementById('restoreFile').click()" type="button">📤 بازیابی پشتیبان</button></div>
+<div class="set-btn-row"><button class="set-btn" onclick="backupData()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5"/><path d="M4 20h16"/></svg> گرفتن فایل پشتیبان</button><button class="set-btn" onclick="document.getElementById('restoreFile').click()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4M7 8l5-5 5 5"/><path d="M4 20h16"/></svg> بازیابی پشتیبان</button></div>
 <div class="set-btn-row"><button class="set-btn primary" onclick="showPage('cloud')" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18a4.5 4.5 0 0 1-.4-9A6 6 0 0 1 18.3 11 3.8 3.8 0 0 1 17.5 18z"/></svg> پشتیبان گوگل (اتصال گوگل)</button></div>
 </div>
 
@@ -3622,7 +3622,7 @@ body:not(.light) #page-notes .note-task-row:last-child{border-bottom:1px solid #
 <div class="set-card set-about">
 <div class="f-mark">F</div>
 <p>FARSHAD SMART NOTEBOOK</p>
-<div class="ver">نسخه ۵۴ • ساخته‌شده با ❤️ برای فرشاد</div>
+<div class="ver">نسخه ۵۵ • ساخته‌شده با ❤️ برای فرشاد</div>
 </div>
 </section>
 <section class="page" id="page-cloud"><div class="card v50-cloud">
@@ -3696,14 +3696,15 @@ function openJalaliDateWheel(targetId){
  const max=serviceDateDays(serviceDateWheelValue.y,serviceDateWheelValue.m);
  if(serviceDateWheelValue.d<1||serviceDateWheelValue.d>max)serviceDateWheelValue.d=Math.min(now[2],max);
  serviceDateWheelValue.y=Math.max(1400,Math.min(1500,serviceDateWheelValue.y));
+ const overlay=$('serviceDateWheel');overlay.classList.add('show');document.body.style.overflow='hidden';
+ window._wheelInit=true;
  wheelBuild('dateWheelYear',1400,1500,serviceDateWheelValue.y);
  wheelBuild('dateWheelMonth',1,12,serviceDateWheelValue.m);
  wheelRefreshDay();
- const overlay=$('serviceDateWheel');overlay.classList.add('show');document.body.style.overflow='hidden';
  ['dateWheelDay','dateWheelMonth','dateWheelYear'].forEach(id=>{
   const el=$(id);
   el.onscroll=()=>{
-   if(el._wheelFrame)return;
+   if(window._wheelInit||el._wheelFrame)return;
    el._wheelFrame=requestAnimationFrame(()=>{
     el._wheelFrame=0;
     const v=wheelCurrent(el);
@@ -3722,7 +3723,7 @@ function openJalaliDateWheel(targetId){
    });
   };
  });
- requestAnimationFrame(()=>['dateWheelDay','dateWheelMonth','dateWheelYear'].forEach(id=>wheelCenterValue($(id),id==='dateWheelDay'?serviceDateWheelValue.d:id==='dateWheelMonth'?serviceDateWheelValue.m:serviceDateWheelValue.y,'auto')));
+ requestAnimationFrame(()=>requestAnimationFrame(()=>{['dateWheelDay','dateWheelMonth','dateWheelYear'].forEach(id=>wheelCenterValue($(id),id==='dateWheelDay'?serviceDateWheelValue.d:id==='dateWheelMonth'?serviceDateWheelValue.m:serviceDateWheelValue.y,'auto'));setTimeout(()=>{['dateWheelDay','dateWheelMonth','dateWheelYear'].forEach(id=>wheelCenterValue($(id),id==='dateWheelDay'?serviceDateWheelValue.d:id==='dateWheelMonth'?serviceDateWheelValue.m:serviceDateWheelValue.y,'auto'));setTimeout(()=>{window._wheelInit=false;wheelUpdatePreview()},450)},450)}));
 }
 function openServiceDatePicker(){openJalaliDateWheel('serviceDate')}
 function openMemoryDatePicker(id){openJalaliDateWheel(id)}
@@ -4803,7 +4804,7 @@ function classCategoryStats(name,periodFiltered){const all=records.filter(r=>cla
 function classRefreshFormCategories(){const sel=$('serviceCategory');if(!sel)return;const current=sel.value;sel.innerHTML='<option value="">بدون دسته‌بندی</option>'+classAllCategories().filter(c=>c!=='دسته‌بندی نشده').map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('');sel.value=current}
 let classSearchTerm='';
 function classSearchNormalize(value){return String(value||'').toLocaleLowerCase('fa').replace(/[ي]/g,'ی').replace(/[ك]/g,'ک').replace(/[‌\s]+/g,' ').trim()}
-function classFilterCategoryCards(value){classSearchTerm=String(value||'');const q=classSearchNormalize(classSearchTerm);const list=$('classCategoryList');if(!list)return;const cards=[...list.querySelectorAll('[data-class-category]')];let shown=0;cards.forEach(card=>{const hay=classSearchNormalize(card.getAttribute('data-search')||card.getAttribute('data-class-category'));const match=!q||hay.includes(q);card.style.display=match?'block':'none';if(match)shown++});let empty=$('classSearchNoResults');if(q&&cards.length&&shown===0){if(!empty){empty=document.createElement('div');empty.id='classSearchNoResults';empty.className='class-empty';list.appendChild(empty)}empty.textContent='موردی با این نام پیدا نشد؛ نام را کوتاه‌تر یا بخشی از آن را وارد کن.'}else if(empty)empty.remove();const count=$('classSearchCount');if(count)count.textContent=q?`${faNum(shown)} نتیجه از ${faNum(cards.length)} پروژه پیدا شد`:'نتیجه‌ها همین‌جا نمایش داده می‌شوند';const clear=$('classSearchClear');if(clear){clear.style.display=q?'inline-flex':'none';clear.style.visibility='visible'}}
+function classFilterCategoryCards(value){classSearchTerm=String(value||'');const q=classSearchNormalize(classSearchTerm);const list=$('classCategoryList');if(!list)return;const cards=[...list.querySelectorAll('[data-class-category]')];let shown=0;cards.forEach(card=>{const hay=classSearchNormalize(card.getAttribute('data-search')||card.getAttribute('data-class-category'));const match=!q||hay.includes(q);card.style.display=match?'block':'none';if(match)shown++});let empty=$('classSearchNoResults');if(q&&cards.length&&shown===0){if(!empty){empty=document.createElement('div');empty.id='classSearchNoResults';empty.className='class-empty';list.appendChild(empty)}empty.textContent='موردی با این نام پیدا نشد؛ نام را کوتاه‌تر یا بخشی از آن را وارد کن.'}else if(empty)empty.remove();const count=$('classSearchCount');if(count)count.textContent=q?`${faNum(shown)} نتیجه از ${faNum(cards.length)} پروژه پیدا شد` :'';const clear=$('classSearchClear');if(clear){clear.style.display=q?'inline-flex':'none';clear.style.visibility='visible'}}
 function classClearSearch(){const input=$('classSearchInput');if(input)input.value='';classFilterCategoryCards('');if(input)input.focus()}
 function renderClassification(){classRefreshFormCategories();
 const overview=$('classOverview'),listEl=$('classCategoryList'),smart=$('classSmartBox');
@@ -4893,7 +4894,7 @@ function classNormalizeCustomer(s){return String(s||'').toLocaleLowerCase('fa').
    حالا پیشنهاد وقتی می‌آید که یک مشتری چند املا داشته باشد و رکوردهایش
    در بیش از یک دسته (از جمله «دسته‌بندی نشده») پخش شده باشند؛ یعنی
    دقیقاً وقتی که نیاز به ادغام و تأیید است. */
-function classRenderSuggestions(el){if(!smartOn()){el.style.display='none';return}el.style.display='';const groups={};records.forEach(r=>{const key=classNormalizeCustomer(r.customer).replace(/ /g,'');if(!key)return;(groups[key]??={names:new Set(),records:[]}).names.add(r.customer);groups[key].records.push(r)});const suggestions=Object.values(groups).filter(g=>g.names.size>1&&new Set(g.records.map(classCategoryOf)).size>1);if(!suggestions.length){el.innerHTML='<h3>✨ پیشنهادهای هوشمند</h3><p>دسته‌بندی سرویس‌های جدید به‌صورت خودکار انجام می‌شود. این بخش فقط موارد مشابه و نیازمند بررسی را نشان می‌دهد.</p><div class="class-empty">فعلاً مورد مشابهِ تأییدنشده‌ای پیدا نشد.</div>';return}el.innerHTML=`<h3>✨ پیشنهادهای هوشمند</h3><p>این نام‌ها به هم شبیه‌اند؛ برای جلوگیری از اشتباه، مقصد ادغام را یک‌بار تأیید کن.</p>${suggestions.map((g,i)=>{const names=[...g.names];return `<div class="class-suggestion"><b>${esc(names[0])}</b><small>${names.map(esc).join(' · ')}<br>${faNum(countTrips(g.records))} سرویس در ${faNum(g.records.length)} نوبت</small><div class="class-suggestion-actions"><select id="classSuggest${i}"><option value="">انتخاب دسته مقصد</option>${classAllCategories().filter(c=>c!=='دسته‌بندی نشده').map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select><button type="button" onclick="classConfirmSuggestion(${i})">تأیید</button></div></div>`}).join('')}`;el.dataset.suggestions=JSON.stringify(suggestions.map(g=>[...g.names]))}
+function classRenderSuggestions(el){if(!smartOn()){el.style.display='none';return}el.style.display='';const groups={};records.forEach(r=>{const key=classNormalizeCustomer(r.customer).replace(/ /g,'');if(!key)return;(groups[key]??={names:new Set(),records:[]}).names.add(r.customer);groups[key].records.push(r)});const suggestions=Object.values(groups).filter(g=>g.names.size>1&&new Set(g.records.map(classCategoryOf)).size>1);if(!suggestions.length){el.innerHTML='<h3>پیشنهادهای هوشمند</h3><div class="class-empty">فعلاً مورد مشابهِ تأییدنشده‌ای پیدا نشد.</div>';return}el.innerHTML=`<h3>پیشنهادهای هوشمند</h3><p>این نام‌ها به هم شبیه‌اند؛ برای جلوگیری از اشتباه، مقصد ادغام را یک‌بار تأیید کن.</p>${suggestions.map((g,i)=>{const names=[...g.names];return `<div class="class-suggestion"><b>${esc(names[0])}</b><small>${names.map(esc).join(' · ')}<br>${faNum(countTrips(g.records))} سرویس در ${faNum(g.records.length)} نوبت</small><div class="class-suggestion-actions"><select id="classSuggest${i}"><option value="">انتخاب دسته مقصد</option>${classAllCategories().filter(c=>c!=='دسته‌بندی نشده').map(c=>`<option value="${esc(c)}">${esc(c)}</option>`).join('')}</select><button type="button" onclick="classConfirmSuggestion(${i})">تأیید</button></div></div>`}).join('')}`;el.dataset.suggestions=JSON.stringify(suggestions.map(g=>[...g.names]))}
 function classConfirmSuggestion(i){const el=$('classSmartBox'),groups=JSON.parse(el.dataset.suggestions||'[]'),names=groups[i],dest=$('classSuggest'+i)?.value;if(!dest){alert('ابتدا دسته مقصد را انتخاب کن.');return}const set=new Set(names);records=records.map(r=>{if(!set.has(r.customer))return r;classRememberAlias(r.customer,dest);return {...r,classification:dest}});classSaveAliases();localStorage.setItem(STORE,JSON.stringify(records));if(window.cloudReady)scheduleCloudSync();classSelectedCategory=dest;classSaveCategories();render();renderClassification()}
 const classSearchInputNode=$('classSearchInput');
 if(classSearchInputNode&&!classSearchInputNode.dataset.liveSearchBound){classSearchInputNode.dataset.liveSearchBound='1';classSearchInputNode.addEventListener('input',event=>classFilterCategoryCards(event.target.value));}
@@ -7638,7 +7639,7 @@ body.light .smart-fill-status{background:rgba(255,255,255,.65)}
     var st=document.getElementById('remStatus');
     if(st){
       st.innerHTML=d.on
-        ? 'یادآور فعاله؛ نوتیف‌ها '+(d.date?('تاریخ <b>'+d.date+'</b> '):'')+'ساعت <b>'+times(d).join('، ')+'</b> میان ('+fa(d.count)+' بار، هر '+fa(d.interval)+' دقیقه).'+(d.text?'':'<br>متن یادآور رو بنویس و ذخیره کن.')
+        ? 'یادآور فعاله؛ نوتیف‌ها '+(d.date?('تاریخ <b>'+d.date+'</b> '):'')+'ساعت <b dir="ltr">'+times(d).join(' ، ')+'</b> میان ('+fa(d.count)+' بار، هر '+fa(d.interval)+' دقیقه).'+(d.text?'':'<br>متن یادآور رو بنویس و ذخیره کن.')
         : 'یادآور خاموشه؛ نوتیفی نمیاد.';
     }
   }
@@ -7807,7 +7808,7 @@ try{['farshad_default_price_v1','farshad_default_source_v1','farshad_default_cou
     if(paid!==null){var pc=document.getElementById('paid');if(pc){pc.checked=paid;pc.dispatchEvent(new Event('change',{bubbles:true}));done.push(paid?'پرداخت شده':'پرداخت نشده');}}
     if(desc){var de=document.getElementById('description');if(de){de.value=desc;de.dispatchEvent(new Event('input',{bubbles:true}));de.dispatchEvent(new Event('change',{bubbles:true}));done.push('توضیحات: '+desc);}}
     if(typeof updatePreview==='function'){try{updatePreview();}catch(e){}}
-    if(st)st.textContent=done.length?('جاگذاری شد ✓ '+done.join(' · ')+' — یک نگاه بکن و ثبت کن.'):'چیزی از جمله نفهمیدم؛ مثل مثال بنویس: نام مشتری، تعداد سرویس، محل آب‌گیری، قیمت، وضعیت پرداخت.';
+    if(st){st.textContent='';st.hidden=true;}
   };
 })();
 </script>
@@ -8755,6 +8756,82 @@ html body #page-notes#page-notes .note-pin-option input[type="checkbox"]:checked
 
 <style id="v54-fix4">
 html body .page .fs-select-trigger{padding-left:42px !important;font-size:12.5px !important}
+</style>
+
+<style id="v55-style">
+/* v55 exhaustive self-audit fixes: popups harmonised, black/grey fields, compact cards */
+/* smart status never visible */
+html body #smartFillStatus{display:none !important}
+/* confirm/alert dialog: themed glass + gold, both themes (was navy / white-grey) */
+html body:not(.light) #faDialogBox{background:linear-gradient(180deg,#171d33,#101527) !important;background-image:linear-gradient(180deg,#171d33,#101527) !important;border:1px solid rgba(217,181,108,.55) !important;color:#f5f3ed !important;box-shadow:0 18px 50px rgba(0,0,0,.55) !important}
+html body:not(.light) #faDialogTitle{color:#f4e6c4 !important;border-bottom:1px solid rgba(217,181,108,.3) !important}
+html body:not(.light) #faDialogMessage{color:#e7edf5 !important}
+html body:not(.light) #faDialogOk{background:linear-gradient(180deg,#f0d48a,#d9b56c) !important;background-image:linear-gradient(180deg,#f0d48a,#d9b56c) !important;color:#2a1f08 !important;border:1px solid #d9b56c !important}
+html body:not(.light) #faDialogCancel{background:rgba(255,255,255,.06) !important;background-image:none !important;color:#f4d48f !important;border:1px solid rgba(217,181,108,.45) !important}
+html body.light #faDialogBox{background:linear-gradient(180deg,#fffdf4,#fdf6e3) !important;background-image:linear-gradient(180deg,#fffdf4,#fdf6e3) !important;border:1px solid #e8d5a8 !important;color:#26304a !important;box-shadow:0 18px 50px rgba(140,104,43,.25) !important}
+html body.light #faDialogTitle{color:#8c682b !important;border-bottom:1px solid #e8d5a8 !important}
+html body.light #faDialogMessage{color:#26304a !important}
+html body.light #faDialogOk{background:linear-gradient(180deg,#f0d48a,#d9b56c) !important;background-image:linear-gradient(180deg,#f0d48a,#d9b56c) !important;color:#2a1f08 !important;border:1px solid #c79649 !important}
+html body.light #faDialogCancel{background:#fdf6e3 !important;background-image:none !important;color:#8c682b !important;border:1px solid #e8d5a8 !important}
+/* date wheel: themed, not navy/teal */
+html body:not(.light) .date-wheel-dialog{background:linear-gradient(180deg,#171d33,#101527) !important;background-image:linear-gradient(180deg,#171d33,#101527) !important;border:1px solid rgba(217,181,108,.5) !important;color:#f5f3ed !important}
+html body:not(.light) .date-wheel-col{background:rgba(255,255,255,.04) !important;border:1px solid rgba(217,181,108,.25) !important}
+html body.light .date-wheel-dialog{background:linear-gradient(180deg,#fffdf4,#fdf6e3) !important;background-image:linear-gradient(180deg,#fffdf4,#fdf6e3) !important;border:1px solid #e8d5a8 !important;color:#26304a !important}
+html body.light .date-wheel-col{background:#fdf6e3 !important;border:1px solid #e8d5a8 !important}
+html body .date-wheel-ok span{background:#c79649 !important;color:#fff !important}
+/* classify search inner field: themed glass dark / pale yellow light (was black / grey-blue) */
+html body:not(.light) #page-classify#page-classify #classSearchInput{background:#171d33 !important;background-image:none !important;color:#f5f3ed !important;border:1px solid rgba(217,181,108,.35) !important}
+html body.light #page-classify#page-classify #classSearchInput{background:#fdf6e3 !important;background-image:none !important;color:#26304a !important;border:1px solid #e8d5a8 !important}
+html body #page-classify .class-search-count:empty{display:none !important}
+/* black/lavender buttons harmonised */
+html body:not(.light) #page-add#page-add button:not(.primary):not(#saveBtn):not(.smart-voice-btn){background:rgba(255,255,255,.06) !important;background-image:none !important}
+html body.light #page-add#page-add button:not(.primary):not(#saveBtn):not(.smart-voice-btn){background:#fdf6e3 !important;background-image:none !important}
+html body:not(.light) #page-settings#page-settings .notice-chip:not(.on){background:rgba(255,255,255,.06) !important;background-image:none !important;color:#e7edf5 !important;border:1px solid rgba(217,181,108,.3) !important}
+html body.light #page-settings#page-settings .notice-chip.on{background:linear-gradient(180deg,#f0d48a,#d9b56c) !important;background-image:linear-gradient(180deg,#f0d48a,#d9b56c) !important;color:#2a1f08 !important;border:1px solid #c79649 !important}
+html body.light #page-memory#page-memory button,html body.light #page-reports#page-reports button,html body.light #page-cloud#page-cloud button{background:#fdf6e3 !important;background-image:none !important;border:1px solid #e8d5a8 !important;color:#26304a !important}
+html body.light #page-cloud#page-cloud button.primary{background:linear-gradient(180deg,#f0d48a,#d9b56c) !important;background-image:linear-gradient(180deg,#f0d48a,#d9b56c) !important;color:#2a1f08 !important}
+/* dropdown menu options: opaque themed, compact 42px */
+html body:not(.light) .fs-select-menu{background:#171d33 !important;background-image:none !important;border:1px solid rgba(217,181,108,.45) !important}
+html body.light .fs-select-menu{background:#fffdf4 !important;background-image:none !important;border:1px solid #e8d5a8 !important}
+html body .fs-select-menu>*{min-height:42px !important;height:42px !important;padding-top:0 !important;padding-bottom:0 !important;display:flex !important;align-items:center !important}
+html body.light .fs-select-menu>*{background:#fdf6e3 !important;color:#26304a !important}
+html body.light .fs-select-menu>*.selected,html body.light .fs-select-menu>*.active,html body.light .fs-select-menu>*[aria-selected="true"]{background:linear-gradient(180deg,#f0d48a,#d9b56c) !important;color:#2a1f08 !important}
+/* voice sheet light: cream + gold mic (was white/navy) */
+html body.light .v50-voice-sheet{background:linear-gradient(180deg,#fffdf4,#fdf6e3) !important;background-image:linear-gradient(180deg,#fffdf4,#fdf6e3) !important;border:1px solid #e8d5a8 !important;color:#26304a !important}
+html body.light .v50-voice-sheet svg{stroke:#b98a3e !important;color:#b98a3e !important}
+html body.light .v50-voice-sheet .v50-voice-text,html body.light .v50-voice-sheet [class*=voice-text]{background:#fdf6e3 !important;border:1px solid #e8d5a8 !important;color:#26304a !important}
+/* calculator light: pale yellow keys/header (was white/grey-blue/lavender) */
+html body.light #calculatorDisplay,html body.light [class*=calculator] button{background:#fdf6e3 !important;background-image:none !important;color:#26304a !important;border-color:#e8d5a8 !important}
+/* smart suggestions: one-sided title, no thick side border, no stray empty bar */
+html body #page-classify .class-suggestions{border-right:1px solid rgba(217,181,108,.35) !important}
+html body.light #page-classify .class-suggestions{border-right:1px solid #e8d5a8 !important}
+html body #page-classify .class-suggestions h3{text-align:right !important}
+html body #page-classify .class-suggestions h3::before,html body #page-classify .class-suggestions h3::after{content:none !important;display:none !important}
+html body #page-classify .class-detail:empty,html body #page-classify [class*=class-detail]:empty{display:none !important}
+/* compact month + note cards (were tall with empty space) */
+html body .v50-month-head{min-height:0 !important;padding-top:12px !important;padding-bottom:12px !important}
+html body #page-notes .note-open{min-height:0 !important;height:auto !important}
+/* service title single line */
+html body .service-title,html body [class*=service-name]{white-space:nowrap !important;overflow:hidden !important;text-overflow:ellipsis !important}
+/* crop: confirm/cancel reachable without scrolling */
+html body #invoiceCropViewport{max-height:44vh !important}
+html body .invoice-crop-modal .crop-card,html body #invoiceCropModal>*{max-height:96vh !important;overflow-y:auto !important}
+html body .date-wheel-list{height:220px !important;min-height:220px !important;padding-block:88px !important;box-sizing:border-box !important}
+html body .date-wheel-item{height:44px !important;min-height:44px !important;flex:0 0 44px !important;transition:none !important;animation:none !important}
+html body #page-classify .class-smart-box{border-right:1px solid rgba(217,181,108,.35) !important}
+html body.light #page-classify .class-smart-box{border-right:1px solid #e8d5a8 !important}
+html body #page-classify .class-smart-box h3{text-align:right !important}
+html body #page-classify .class-smart-box h3::before,html body #page-classify .class-smart-box h3::after{content:none !important;display:none !important}
+html body .date-wheel-dialog .date-wheel-ok{background:linear-gradient(180deg,#f0d48a,#d9b56c) !important;background-image:linear-gradient(180deg,#f0d48a,#d9b56c) !important;color:#2a1f08 !important;border:1px solid #c79649 !important}
+html body:not(.light) .date-wheel-dialog .date-wheel-cancel{background:rgba(255,255,255,.06) !important;background-image:none !important;color:#f4d48f !important;border:1px solid rgba(217,181,108,.45) !important}
+html body.light .date-wheel-dialog .date-wheel-cancel{background:#fdf6e3 !important;background-image:none !important;color:#8c682b !important;border:1px solid #e8d5a8 !important}
+html body:not(.light) .date-wheel-preview{background:#171d33 !important;background-image:none !important;color:#f4d48f !important;border:1px solid rgba(217,181,108,.35) !important}
+html body.light .date-wheel-preview{background:#fdf6e3 !important;background-image:none !important;color:#8c682b !important;border:1px solid #e8d5a8 !important}
+html body:not(.light) .fs-select-menu.fs-select-menu{background-color:#171d33 !important}
+html body.light .fs-select-menu.fs-select-menu{background-color:#fffdf4 !important}
+html body:not(.light) .fs-select-menu.fs-select-menu>*{background-color:#171d33 !important;color:#f5f3ed !important}
+html body.light .fs-select-menu.fs-select-menu>*{background-color:#fdf6e3 !important;color:#26304a !important}
+html body .fs-select-menu.fs-select-menu>*.selected,html body .fs-select-menu.fs-select-menu>*.active,html body .fs-select-menu.fs-select-menu>*[aria-selected="true"]{background:linear-gradient(180deg,#f0d48a,#d9b56c) !important;background-color:#e8c77f !important;color:#2a1f08 !important}
 </style>
 </body>
 </html>
