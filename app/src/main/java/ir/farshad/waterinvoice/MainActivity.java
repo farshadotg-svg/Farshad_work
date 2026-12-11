@@ -558,8 +558,8 @@ public class MainActivity extends FragmentActivity {
                     // Cancel previous reminder alarms (ids 9100..9123).
                     for (int i = 0; i < 24; i++) {
                         Intent cancelIntent = new Intent(MainActivity.this, ReminderReceiver.class);
-                        int flags = PendingIntent.FLAG_NO_CREATE;
-                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
+                        int flags = android.app.PendingIntent.FLAG_NO_CREATE;
+                        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= android.app.PendingIntent.FLAG_IMMUTABLE;
                         android.app.PendingIntent existing = android.app.PendingIntent.getBroadcast(
                                 MainActivity.this, 9100 + i, cancelIntent, flags);
                         if (existing != null) { alarms.cancel(existing); existing.cancel(); }
