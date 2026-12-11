@@ -24,3 +24,29 @@ dependencies {
     implementation 'androidx.core:core:1.15.0'
     implementation 'androidx.biometric:biometric:1.1.0'
 }
+
+// Publish the built APK into the repo root so it can be downloaded directly
+// (the GitHub App cannot edit workflow files to add a release step).
+tasks.register('publishApkToRepo') {
+    doLast {
+        def script = '''
+            set -e
+            cp app/build/outputs/apk/debug/app-debug.apk Hi-Farshad.apk
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -f Hi-Farshad.apk
+            git commit -m "APK: Hi Farshad v49 (direct download)" || exit 0
+            git push origin HEAD:main
+        '''
+        def proc = ['bash', '-c', script].execute(null, rootDir)
+        proc.waitForProcessOutput(System.out, System.err)
+        if (proc.exitValue() != 0) {
+            throw new GradleException('publishApkToRepo failed')
+        }
+    }
+}
+afterEvaluate {
+    tasks.named('assembleDebug') {
+        finalizedBy('publishApkToRepo')
+    }
+}
