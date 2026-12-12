@@ -3632,7 +3632,6 @@ html body[class] #noticeList .notice .txt,html body[class] #noticeList .notice-t
 <div class="set-ghead"><span class="set-gico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15L6 16z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></span><h3>نوتیفیکیشن یادآور</h3></div>
 <p class="set-gsub">می‌توانی چند یادآور بسازی؛ هرکدام تاریخ و ساعت خودش را دارد.</p>
 <div id="remList"></div>
-<button class="notice-add" onclick="remAdd()" type="button">＋ افزودن یادآور</button>
 </div>
 
 <div class="set-card">
@@ -3714,7 +3713,7 @@ html body[class] #noticeList .notice .txt,html body[class] #noticeList .notice-t
 <div class="set-card set-about">
 <div class="f-mark">F</div>
 <p>FARSHAD SMART NOTEBOOK</p>
-<div class="ver">نسخه ۵۶ • ساخته‌شده با ❤️ برای فرشاد</div>
+<div class="ver">نسخه ۵۷ • ساخته‌شده با ❤️ برای فرشاد</div>
 </div>
 </section>
 <section class="page" id="page-cloud"><div class="card v50-cloud">
@@ -7667,9 +7666,10 @@ body.light .smart-fill-status{background:rgba(255,255,255,.65)}
       +'<label class="rem-label">فاصله تکرار</label><div class="notice-chips">'+chips(i,'interval',[15,30,60,120],d.interval)+'</div>'
       +'<label class="rem-label">تعداد تکرار</label><div class="notice-chips">'+chips(i,'count',[1,2,3,4,6],d.count)+'</div>'
       +'<div class="set-row"><div class="set-txt"><b>فعال بودن یادآور</b><small>سر ساعت تنظیم‌شده نوتیف بیاید</small></div><button aria-label="فعال بودن یادآور" class="set-sw'+(d.on?' on':'')+'" onclick="remToggleFn('+i+')" type="button"></button></div>'
-      +'<button class="notice-add" onclick="remSave('+i+')" type="button">ذخیره یادآور</button>'
+      +'<div class="v57-rem-actions"><button class="notice-add" onclick="remSave('+i+')" type="button">ذخیره یادآور</button>'
       +'<button class="rem-test" onclick="remTest('+i+')" type="button">تست نوتیفیکیشن</button>'
-      +'<div class="rem-status">'+(d.on?('یادآور فعاله؛ نوتیف‌ها '+(d.date?('تاریخ <b>'+faDate(d.date)+'</b> '):'')+'ساعت <b dir="ltr">'+times(d).join(' ، ')+'</b> میان ('+fa(d.count)+' بار، هر '+fa(d.interval)+' دقیقه).'):'یادآور خاموشه؛ نوتیفی نمیاد.')+'</div></div>';
+      +'<button class="v57-rem-add" onclick="remAdd()" type="button">＋ افزودن یادآور</button></div>'
+      +'<div class="rem-status">'+(d.on?('یادآور فعاله؛ '+(d.date?('تاریخ <bdi>'+faDate(d.date)+'</bdi>، '):'')+'ساعت‌های '+times(d).map(function(t){return '<bdi dir="ltr">'+t+'</bdi>'}).join('، ')+' ('+fa(d.count)+' بار، هر '+fa(d.interval)+' دقیقه).'):'یادآور خاموشه؛ نوتیفی نمیاد.')+'</div></div>';
     }).join('');
   }
   function readCard(list,i){var d=list[i];var ta=document.getElementById('remText'+i);if(ta)d.text=ta.value.trim();var ti=document.getElementById('remTime'+i);if(ti&&ti.value)d.time=ti.value;var rd=document.getElementById('remDate'+i);if(rd)d.date=normDate(rd.value.trim());return d;}
@@ -8846,6 +8846,128 @@ html body.light .fs-select-menu.fs-select-menu{background-color:#fffdf4 !importa
 html body:not(.light) .fs-select-menu.fs-select-menu>*{background-color:#171d33 !important;color:#f5f3ed !important}
 html body.light .fs-select-menu.fs-select-menu>*{background-color:#fdf6e3 !important;color:#26304a !important}
 html body .fs-select-menu.fs-select-menu>*.selected,html body .fs-select-menu.fs-select-menu>*.active,html body .fs-select-menu.fs-select-menu>*[aria-selected="true"]{background:linear-gradient(180deg,#f0d48a,#d9b56c) !important;background-color:#e8c77f !important;color:#2a1f08 !important}
+</style>
+<style id="v57-style">
+html{scrollbar-gutter:stable!important}
+html body[class]{overflow-x:clip!important;width:100%!important}
+html body[class] .app{width:100%!important;max-width:900px!important;box-sizing:border-box!important}
+html body[class] main,html body[class] .page,html body[class] .card{max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+html body[class] #page-notes .notes-tools{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+html body[class]:not(.light) #page-notes#page-notes .note-detail-grid>div,html body[class]:not(.light) #page-classify#page-classify .class-inline-detail,html body[class]:not(.light) #page-classify#page-classify .class-detail,html body[class]:not(.light) #page-classify#page-classify .class-service-expanded,html body[class]:not(.light) #page-classify#page-classify .class-detail-stats>div,html body[class]:not(.light) #page-classify#page-classify .class-substats>div,html body[class]:not(.light) #page-reports#page-reports .stat,html body[class]:not(.light) #page-reports#page-reports #monthReport,html body[class]:not(.light) #page-add#page-add #calcPreview,html body[class]:not(.light) #page-settings#page-settings .set-seg{background:linear-gradient(180deg,rgba(38,32,72,.88),rgba(20,24,48,.88))!important;background-image:linear-gradient(180deg,rgba(38,32,72,.88),rgba(20,24,48,.88))!important;border:1px solid rgba(217,181,108,.4)!important;color:#f2f5f9!important}
+html body[class].light #page-notes#page-notes .note-detail-grid>div,html body[class].light #page-classify#page-classify .class-inline-detail,html body[class].light #page-classify#page-classify .class-detail,html body[class].light #page-classify#page-classify .class-service-expanded,html body[class].light #page-classify#page-classify .class-detail-stats>div,html body[class].light #page-classify#page-classify .class-substats>div,html body[class].light #page-reports#page-reports .stat,html body[class].light #page-reports#page-reports #monthReport,html body[class].light #page-add#page-add #calcPreview,html body[class].light #page-settings#page-settings .set-seg{background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(253,250,255,.94))!important;background-image:linear-gradient(180deg,rgba(255,255,255,.94),rgba(253,250,255,.94))!important;border:1px solid #e6def5!important;color:#26304a!important}
+html body[class] #page-notes#page-notes .note-detail-grid{gap:9px!important}
+html body[class] #page-notes#page-notes .note-detail-grid>div{padding:9px 12px!important;min-height:56px!important;border-radius:16px!important;justify-content:center!important;text-align:center!important;align-items:center!important}
+html body[class] #page-notes#page-notes .note-detail-grid small{color:#e8c77f!important;font-size:11.5px!important}
+html body[class].light #page-notes#page-notes .note-detail-grid small{color:#8c682b!important}
+html body[class] #page-notes#page-notes .note-detail-grid b{font-size:14px!important;text-align:center!important}
+html body[class]:not(.light) #page-classify#page-classify .class-search-wrap,html body[class]:not(.light) #page-notes#page-notes .class-search-wrap{background:linear-gradient(180deg,rgba(38,32,72,.88),rgba(20,24,48,.88))!important;background-image:linear-gradient(180deg,rgba(38,32,72,.88),rgba(20,24,48,.88))!important;border:1px solid rgba(217,181,108,.45)!important;border-radius:18px!important;padding:5px!important}
+html body[class].light #page-classify#page-classify .class-search-wrap,html body[class].light #page-notes#page-notes .class-search-wrap{background:#fdf6e3!important;background-image:none!important;border:1px solid #e8d5a8!important;border-radius:18px!important;padding:5px!important}
+html body[class] #page-classify#page-classify #classSearchInput,html body[class] #page-notes#page-notes #noteSearch{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;height:42px!important}
+html body[class]:not(.light) #page-classify#page-classify #classSearchInput,html body[class]:not(.light) #page-notes#page-notes #noteSearch{color:#f5f3ed!important}
+html body[class].light #page-classify#page-classify #classSearchInput,html body[class].light #page-notes#page-notes #noteSearch{color:#26304a!important}
+html body[class] #page-notes#page-notes .v51-pin{margin-inline-end:42px!important;flex:none!important}
+html body[class] .class-category-arrow,html body[class] .v51-note-more{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;width:30px!important;height:30px!important}
+html body[class] .class-category-arrow .v50-chev,html body[class] .v51-note-more .v50-chev{width:30px!important;height:30px!important;margin:0!important}
+html body[class] #page-classify#page-classify .class-inline-detail,html body[class] #page-classify#page-classify .class-detail{border-radius:20px!important;padding:14px!important}
+html body[class] #page-classify#page-classify .class-detail-stats>div,html body[class] #page-classify#page-classify .class-substats>div{border-radius:16px!important;padding:10px 6px!important;text-align:center!important;min-height:0!important}
+html body[class]:not(.light) #page-classify#page-classify .class-day{background:rgba(255,255,255,.05)!important;border:1px solid rgba(217,181,108,.3)!important;border-radius:16px!important}
+html body[class].light #page-classify#page-classify .class-day{background:rgba(255,255,255,.9)!important;border:1px solid #e6def5!important;border-radius:16px!important}
+html body[class] #page-classify#page-classify .v50-new-cat{height:38px!important;padding:0 16px!important;border-radius:999px!important;font-size:13px!important;white-space:nowrap!important;background:linear-gradient(110deg,#f4d48f,#c79649)!important;background-image:linear-gradient(110deg,#f4d48f,#c79649)!important;color:#172333!important;border:0!important}
+html body[class]:not(.light) #page-classify#page-classify .fs-select-trigger{background:linear-gradient(180deg,rgba(38,32,72,.88),rgba(20,24,48,.88))!important;background-image:linear-gradient(180deg,rgba(38,32,72,.88),rgba(20,24,48,.88))!important;border:1px solid rgba(217,181,108,.4)!important;color:#f2f5f9!important}
+html body[class].light #page-classify#page-classify .fs-select-trigger{background:#fdf6e3!important;background-image:none!important;border:1px solid #e8d5a8!important;color:#26304a!important}
+html body[class] #page-classify#page-classify .class-service-expanded{border-radius:16px!important;padding:12px!important}
+html body[class] #page-add#page-add #calcPreview{border-radius:16px!important;padding:10px 14px!important;text-align:center!important;font-size:13.5px!important;display:flex!important;align-items:center!important;justify-content:center!important;min-height:42px!important}
+html body[class] #page-cloud#page-cloud #cloudUser{padding:7px 16px!important;min-height:38px!important;border-radius:999px!important;font-size:13px!important;font-weight:600!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;gap:6px!important;box-shadow:none!important}
+html body[class]:not(.light) #page-cloud#page-cloud #cloudUser{background:rgba(217,181,108,.06)!important;background-image:none!important;border:1px solid rgba(217,181,108,.55)!important;color:#f4d48f!important}
+html body[class].light #page-cloud#page-cloud #cloudUser{background:#fdf6e3!important;background-image:none!important;border:1px solid #e8d5a8!important;color:#8c682b!important}
+html body[class] .v50-month-head .v50-dia,html body[class] .v50-month-days .v50-dia,html body[class] .day .v50-dia{display:none!important}
+html body[class] .v50-month::before,html body[class] .v50-month::after,html body[class] .day::before,html body[class] .day::after{content:none!important;display:none!important}
+html body[class] #page-reports#page-reports .stat{border-radius:18px!important;text-align:center!important}
+html body[class] #page-reports#page-reports #monthReport{border-radius:18px!important;padding:6px!important}
+html body[class] #page-reports#page-reports .v50-report-result{background:transparent!important;background-image:none!important;border:0!important}
+html body[class] #page-settings#page-settings .set-seg{border-radius:16px!important;padding:4px!important}
+html body[class]:not(.light) #page-settings#page-settings .set-seg button:not(.on):not(.selected){background:rgba(255,255,255,.07)!important;background-image:none!important;color:#e7edf5!important;border:1px solid rgba(217,181,108,.25)!important;border-radius:12px!important}
+html body[class].light #page-settings#page-settings .set-seg button:not(.on):not(.selected){background:#fdf6e3!important;background-image:none!important;color:#26304a!important;border:1px solid #e8d5a8!important;border-radius:12px!important}
+html body[class] #page-settings#page-settings .set-seg button.on,html body[class] #page-settings#page-settings .set-seg button.selected{background:linear-gradient(110deg,#f4d48f,#c79649)!important;background-image:linear-gradient(110deg,#f4d48f,#c79649)!important;color:#172333!important;border-radius:12px!important}
+html body[class] #page-settings#page-settings .set-seg button b,html body[class] #page-settings#page-settings .set-seg button small{color:inherit!important;text-align:center!important}
+html body[class] .v57-rem-actions{display:flex!important;gap:8px!important;margin-top:12px!important}
+html body[class] .v57-rem-actions .notice-add,html body[class] .v57-rem-actions .rem-test,html body[class] .v57-rem-actions .v57-rem-add{flex:1!important;width:auto!important;margin:0!important;height:42px!important;padding:0 6px!important;font-size:12.5px!important;border-radius:13px!important;white-space:nowrap!important;display:flex!important;align-items:center!important;justify-content:center!important}
+html body[class] .v57-rem-add{background:transparent!important;background-image:none!important;border:1px solid rgba(217,181,108,.55)!important;color:#e8c77f!important;font-family:inherit!important;font-weight:bold!important;cursor:pointer!important}
+html body[class].light .v57-rem-add{background:#fdf6e3!important;color:#8c682b!important;border-color:#e8d5a8!important}
+html body[class] .rem-status{text-align:center!important}
+html body[class] .rem-status bdi{unicode-bidi:isolate!important}
+</style>
+<style id="v57-fix">
+/* clearly violet galaxy glass, not navy */
+html body[class]:not(.light) #page-classify#page-classify .class-search-wrap,html body[class]:not(.light) #page-notes#page-notes .class-search-wrap,html body[class]:not(.light) #page-classify#page-classify .class-category,html body[class]:not(.light) .v50-month,html body[class]:not(.light) .v50-month-days .day,html body[class]:not(.light) .daily-total>div{background:linear-gradient(180deg,rgba(86,64,140,.42),rgba(42,32,78,.42))!important;background-image:linear-gradient(180deg,rgba(86,64,140,.42),rgba(42,32,78,.42))!important;border:1px solid rgba(217,181,108,.45)!important}
+html body[class].light .v50-month,html body[class].light .v50-month-days .day,html body[class].light .daily-total>div{background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(253,250,255,.94))!important;background-image:linear-gradient(180deg,rgba(255,255,255,.94),rgba(253,250,255,.94))!important;border:1px solid #e6def5!important}
+html body[class] .daily-total>div{border-radius:16px!important;padding:10px 4px!important;text-align:center!important}
+html body[class]:not(.light) .daydetails .toolbar button{background:rgba(86,64,140,.35)!important;background-image:none!important;border:1px solid rgba(217,181,108,.4)!important;color:#f2f5f9!important}
+html body[class].light .daydetails .toolbar button{background:#fdf6e3!important;background-image:none!important;border:1px solid #e8d5a8!important;color:#26304a!important}
+/* single chevron: kill container circle with ID specificity */
+html body[class] #page-classify#page-classify .class-category-arrow,html body[class] #page-notes#page-notes .v51-note-more{background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;outline:0!important}
+html body[class] #page-classify#page-classify .class-category-arrow::before,html body[class] #page-classify#page-classify .class-category-arrow::after,html body[class] #page-notes#page-notes .v51-note-more::before,html body[class] #page-notes#page-notes .v51-note-more::after{content:none!important;display:none!important}
+/* delicate new pills */
+html body[class] #page-classify#page-classify .v50-new-cat,html body[class] #page-notes#page-notes .notes-add{height:34px!important;padding:0 14px!important;font-size:12.5px!important;border-radius:999px!important;background:linear-gradient(110deg,#f0d48a,#d9b56c)!important;background-image:linear-gradient(110deg,#f0d48a,#d9b56c)!important;color:#2a1f08!important;border:0!important;box-shadow:none!important;white-space:nowrap!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+/* month header tidy two rows */
+html body[class] .v50-month-head{display:grid!important;grid-template-columns:1fr auto!important;grid-template-rows:auto auto!important;align-items:center!important;gap:6px 10px!important;padding:14px 16px!important}
+html body[class] .v50-month-head .t{grid-column:1!important;grid-row:1!important;font-size:17px!important;white-space:nowrap!important}
+html body[class] .v50-month-head .v50-chev{grid-column:2!important;grid-row:1!important;justify-self:end!important}
+html body[class] .v50-month-head .sum{grid-column:1/3!important;grid-row:2!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;width:100%!important}
+html body[class] .v50-month-head .sum>span:first-child{white-space:nowrap!important;font-size:12.5px!important}
+/* goal text fit */
+html body[class] #dailyGoalText{font-size:12px!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important}
+/* classify tiles compact */
+html body[class] #page-classify#page-classify .class-detail-stats>div{min-height:0!important;height:auto!important}
+</style>
+<style id="v57-fix2">
+html body[class]:not(.light) .page input,html body[class]:not(.light) .page textarea,html body[class]:not(.light) .page .fs-select-trigger{background:linear-gradient(180deg,rgba(86,64,140,.38),rgba(42,32,78,.38))!important;background-image:linear-gradient(180deg,rgba(86,64,140,.38),rgba(42,32,78,.38))!important;border:1px solid rgba(217,181,108,.4)!important;color:#f2f5f9!important}
+html body[class]:not(.light) #page-memory#page-memory .toolbar button,html body[class]:not(.light) #page-reports#page-reports .v50-btn-grid button,html body[class]:not(.light) #page-cloud#page-cloud .v50-btn-grid button,html body[class]:not(.light) #page-cloud#page-cloud button:not(.primary){background:rgba(86,64,140,.32)!important;background-image:none!important;border:1px solid rgba(217,181,108,.4)!important;color:#f2f5f9!important}
+html body[class] #page-cloud#page-cloud .v50-btn-grid,html body[class] #page-reports#page-reports .v50-btn-grid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+html body[class] #page-cloud#page-cloud button,html body[class] .v57-rem-actions button{min-width:0!important;overflow:hidden!important}
+html body[class] .v57-rem-actions button{font-size:11.5px!important;padding:0 2px!important;flex:1 1 0!important}
+</style>
+<style id="v57-fix3">
+html body[class]:not(.light) #noticeText#noticeText{background:linear-gradient(180deg,rgba(86,64,140,.38),rgba(42,32,78,.38))!important;background-image:linear-gradient(180deg,rgba(86,64,140,.38),rgba(42,32,78,.38))!important;border:1px solid rgba(217,181,108,.4)!important;color:#f2f5f9!important}
+html body[class].light #noticeText#noticeText{background:#fdf6e3!important;background-image:none!important;border:1px solid #e8d5a8!important;color:#26304a!important}
+/* notices one line */
+html body[class] .notice-item,html body[class] .notice-row,html body[class] [class*=notice-item]{flex-wrap:nowrap!important}
+html body[class] .notice-text,html body[class] .notice-item .nt,html body[class] .notice-body{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0!important;flex:1!important}
+/* today tiles = preview idea1 */
+html body[class] section.stats.v56-today .stat{padding:14px 4px 12px!important;grid-template-rows:38px 18px 26px 16px!important}
+html body[class] section.stats.v56-today .stat>span:not(.v56-stat-ic){font-size:11px!important;white-space:nowrap!important}
+html body[class] section.stats.v56-today .stat>strong{font-size:15px!important}
+</style>
+<style id="v57-fix4">
+html body[class] .notice-box .notice .nhead{flex-wrap:nowrap!important;display:flex!important;align-items:center!important}
+html body[class] .notice-box .notice .nhead p{white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;min-width:0!important;flex:1!important;margin:0!important}
+html body[class] .notice-box .notice .nhead h3{white-space:nowrap!important;flex:none!important}
+html body[class] .notice-box .notice.open .nhead p{white-space:normal!important;overflow:visible!important}
+/* month header = preview sample */
+html body[class] .v50-month-head{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:6px 10px!important;padding:14px 16px!important}
+html body[class] .v50-month-head .t{order:1!important;font-size:17px!important;font-weight:bold!important;color:#f4d48f!important;white-space:nowrap!important}
+html body[class].light .v50-month-head .t{color:#8c682b!important}
+html body[class] .v50-month-head .v50-dia{display:block!important;order:2!important;width:9px!important;height:9px!important;background:#e8c77f!important;transform:rotate(45deg)!important;flex:none!important}
+html body[class] .v50-month-head::after{content:''!important;order:3!important;flex:1!important;height:1px!important;background:linear-gradient(90deg,#d9b56c,transparent)!important;min-width:30px!important}
+html body[class] .v50-month-head .v50-chev{order:4!important;flex:none!important}
+html body[class] .v50-month-head .sum{order:5!important;width:100%!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:8px!important}
+/* sparks behind content */
+html body[class] #venenoStars{z-index:0!important;pointer-events:none!important}
+html body[class] .app{position:relative!important;z-index:1!important}
+</style>
+<style id="v57-fix5">
+html body[class] #page-cloud#page-cloud .v50-btn-grid button{font-size:12px!important;padding:0 4px!important;gap:5px!important;white-space:nowrap!important}
+html body[class] #page-cloud#page-cloud .v50-btn-grid button svg{width:16px!important;height:16px!important;flex:none!important}
+html body[class] .v57-rem-actions{gap:6px!important}
+html body[class] .v57-rem-actions button{font-size:10.5px!important;padding:0 1px!important}
+</style>
+<style id="v57-fix6">
+html body[class] #page-cloud#page-cloud .v50-btn-grid button,html body[class] #page-cloud#page-cloud .v50-btn-grid button *{font-size:11.5px!important}
+html body[class] .v57-rem-actions button,html body[class] .v57-rem-actions button *{font-size:10px!important;font-weight:600!important}
+</style>
+<style id="v57-fix7">
+html body[class] #page-cloud#page-cloud button.primary,html body[class] #page-cloud#page-cloud .v50-btn-grid button{font-size:11.5px!important;padding:0 4px!important;gap:5px!important}
+html body[class] #page-settings#page-settings .v57-rem-actions button{font-size:10.5px!important;padding:0 2px!important}
 </style>
 </body>
 </html>
