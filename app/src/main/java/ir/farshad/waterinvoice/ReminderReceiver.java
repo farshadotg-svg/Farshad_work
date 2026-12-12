@@ -92,7 +92,9 @@ public class ReminderReceiver extends BroadcastReceiver {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
         PendingIntent pending = PendingIntent.getActivity(context, id, open, flags);
         Notification notification = new NotificationCompat.Builder(context, CHANNEL_ID)
-                .setSmallIcon(android.R.drawable.ic_dialog_info)
+                .setSmallIcon(R.drawable.ic_notification_drop)
+                .setColor(0xFFE8C77F)
+                .setLargeIcon(android.graphics.BitmapFactory.decodeResource(context.getResources(), R.drawable.ic_launcher_final))
                 .setContentTitle("دفتر هوشمند فرشاد · یادآور")
                 .setContentText(text == null ? "یادآور" : text)
                 .setStyle(new NotificationCompat.BigTextStyle()

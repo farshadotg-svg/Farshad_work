@@ -3382,22 +3382,134 @@ body:not(.light) #page-notes .note-task-row:last-child{border-bottom:1px solid #
 
 
 
+<style id="v56-critical">body{background:#070812}#appWelcomeScreen{background:radial-gradient(ellipse 80% 55% at 20% 0%,rgba(124,92,246,.6),transparent 60%),radial-gradient(ellipse 70% 50% at 85% 100%,rgba(214,64,160,.35),transparent 60%),#070812}</style>
+<style id="v56-style">
+/* ===== v56 confirmed list only ===== */
+html body[class] header.hero.hero-banner.hero-aurora{background:radial-gradient(ellipse 90% 120% at 85% -20%,rgba(217,181,108,.35),transparent 55%),radial-gradient(ellipse 80% 110% at 10% 0%,rgba(124,92,246,.55),transparent 60%),radial-gradient(ellipse 70% 100% at 55% 110%,rgba(214,64,160,.28),transparent 60%),linear-gradient(160deg,#1b1440,#0d1026 70%)!important}
+html body[class].light header.hero.hero-banner.hero-aurora{background:radial-gradient(ellipse 90% 120% at 85% -20%,rgba(217,181,108,.45),transparent 55%),radial-gradient(ellipse 80% 110% at 10% 0%,rgba(147,170,255,.55),transparent 60%),radial-gradient(ellipse 70% 100% at 55% 110%,rgba(196,181,253,.5),transparent 60%),linear-gradient(160deg,#eef2ff,#fdf6e3 75%)!important}
+html body[class] .cloud-toggle svg{stroke:#e8c77f!important;color:#e8c77f!important;fill:none!important}
+html body[class].light .cloud-toggle svg{stroke:#8c682b!important;color:#8c682b!important}
+/* today stats idea1 + unit alignment */
+html body[class] section.stats.v56-today{display:grid!important;grid-template-columns:1fr 1fr 1fr!important;gap:10px!important}
+html body[class] section.stats.v56-today .stat{display:grid!important;grid-template-rows:38px 18px 26px 16px!important;justify-items:center!important;align-items:center!important;padding:14px 6px 12px!important;border-radius:20px!important;position:relative!important;overflow:hidden!important;background:linear-gradient(180deg,rgba(17,21,42,.9),rgba(11,14,26,.9))!important;border:1px solid rgba(217,181,108,.45)!important}
+html body[class].light section.stats.v56-today .stat{background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(253,250,255,.94))!important;border-color:#e6def5!important}
+html body[class] section.stats.v56-today .stat::before{content:''!important;position:absolute!important;top:0!important;right:15%!important;left:15%!important;height:2px!important;background:linear-gradient(90deg,transparent,#e8c77f,transparent)!important}
+html body[class] .v56-stat-ic{width:38px;height:38px;border-radius:50%;border:1px solid rgba(217,181,108,.6);display:flex;align-items:center;justify-content:center;color:#e8c77f;background:rgba(217,181,108,.08)}
+html body[class].light .v56-stat-ic{color:#8c682b;background:#fdf6e3}
+html body[class] .v56-stat-ic svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html body[class] section.stats.v56-today .stat>span{font-size:12px!important;color:#e8c77f!important;white-space:nowrap!important;line-height:18px!important}
+html body[class].light section.stats.v56-today .stat>span{color:#8c682b!important}
+html body[class] section.stats.v56-today .stat>strong{font-size:16px!important;color:#f4d48f!important;white-space:nowrap!important;line-height:26px!important;height:26px!important;display:flex!important;align-items:center!important}
+html body[class].light section.stats.v56-today .stat>strong{color:#8c682b!important}
+html body[class] section.stats.v56-today .v56-unit{font-size:11px!important;opacity:.85;line-height:16px!important;height:16px!important;display:flex!important;align-items:center!important;white-space:nowrap!important}
+/* goal one line */
+html body[class] #dailyGoalBar .goal-bar-top{display:flex!important;align-items:center!important;gap:8px!important;flex-wrap:nowrap!important}
+html body[class] #dailyGoalBar .goal-ico{flex:none!important;display:flex!important}
+html body[class] #dailyGoalText{white-space:nowrap!important;font-size:13px!important;overflow:hidden!important;text-overflow:ellipsis!important}
+/* month header capsule + day full width open */
+html body[class] .v50-month-head .sum{display:flex!important;flex-direction:column!important;gap:5px!important;align-items:flex-end!important}
+html body[class] .v56-month-count{display:inline-flex!important;align-items:center!important;border:1px solid rgba(217,181,108,.65)!important;border-radius:999px!important;padding:3px 12px!important;font-size:12px!important;color:#e8c77f!important;background:rgba(217,181,108,.08)!important;white-space:nowrap!important}
+html body[class].light .v56-month-count{color:#8c682b!important;background:#fdf6e3!important}
+html body[class] .v50-month-days .day.v56-day-open{margin-inline:-14px!important;border-radius:20px!important}
+html body[class] .v50-month-days .day.v56-day-open .dayhead{font-size:15px!important}
+html body[class] .v50-month-days .day.v56-day-open .service{font-size:14px!important}
+/* corner chevron idea4 everywhere */
+html body[class] .class-category-arrow>span:first-child,html body[class] .v51-note-more>span:first-child{display:none!important}
+html body[class] .class-category,html body[class] .note-card{position:relative!important}
+html body[class] .class-category-arrow,html body[class] .v51-note-more{position:absolute!important;top:12px!important;inset-inline-end:12px!important;margin:0!important;padding:0!important;background:none!important;border:0!important}
+html body[class] .class-day>button{position:relative!important;padding-inline-end:48px!important}
+html body[class] .class-day .v50-chev{position:absolute!important;top:50%!important;inset-inline-end:12px!important;translate:0 -50%}
+html body[class] .class-day-money small{display:none!important}
+html body[class] .v50-chev{width:30px!important;height:30px!important;border-radius:50%!important;border:1px solid rgba(217,181,108,.6)!important;background:rgba(217,181,108,.1)!important;color:#e8c77f!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:none!important}
+html body[class].light .v50-chev{color:#8c682b!important;background:#fdf6e3!important}
+/* themed fields/buttons surfaces */
+html body[class]:not(.light) #page-memory input,html body[class]:not(.light) #page-notes input[type=search],html body[class]:not(.light) #page-classify .class-search-wrap input,html body[class]:not(.light) #page-add input,html body[class]:not(.light) #page-add textarea,html body[class]:not(.light) #noticePanel textarea,html body[class]:not(.light) #reminderPanel textarea,html body[class]:not(.light) #reminderPanel input{background:linear-gradient(180deg,#1c2242,#141936)!important;color:#f2f5f9!important;border:1px solid rgba(217,181,108,.4)!important}
+html body[class].light #page-memory input,html body[class].light #page-notes input[type=search],html body[class].light #page-classify .class-search-wrap input,html body[class].light #page-add input,html body[class].light #page-add textarea,html body[class].light #noticePanel textarea,html body[class].light #reminderPanel textarea,html body[class].light #reminderPanel input{background:#fdf6e3!important;color:#26304a!important;border:1px solid #e8d5a8!important}
+html body[class]:not(.light) #page-memory button,html body[class]:not(.light) #page-add .invoice-photo-actions button{background:linear-gradient(180deg,#232a4d,#171d38)!important;color:#f4d48f!important;border:1px solid rgba(217,181,108,.5)!important}
+html body[class].light #page-memory button,html body[class].light #page-add .invoice-photo-actions button{background:#fdf6e3!important;color:#8c682b!important;border:1px solid #e8d5a8!important}
+html body[class]:not(.light) #monthReport .v50-report-result,html body[class]:not(.light) .class-inline-detail,html body[class]:not(.light) .class-detail,html body[class]:not(.light) .class-service-expanded{background:linear-gradient(180deg,rgba(30,36,68,.92),rgba(17,21,42,.92))!important;border:1px solid rgba(217,181,108,.35)!important;color:#f2f5f9!important}
+html body[class].light #monthReport .v50-report-result,html body[class].light .class-inline-detail,html body[class].light .class-detail,html body[class].light .class-service-expanded{background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(253,250,255,.94))!important;border:1px solid #e6def5!important;color:#26304a!important}
+/* dropdowns opaque, no stray diamonds */
+html body[class] #fsSelectMenu{background:#171d38!important;opacity:1!important;border:1px solid rgba(217,181,108,.55)!important;z-index:99999!important}
+html body[class].light #fsSelectMenu{background:#fdf6e3!important;border-color:#e8d5a8!important}
+html body[class] #fsSelectMenu .fs-select-option{background:transparent!important;color:#f2f5f9!important;white-space:nowrap!important}
+html body[class].light #fsSelectMenu .fs-select-option{color:#26304a!important}
+html body[class] .fs-select-trigger{background:linear-gradient(180deg,#1c2242,#141936)!important;color:#f2f5f9!important;border:1px solid rgba(217,181,108,.4)!important;opacity:1!important}
+html body[class].light .fs-select-trigger{background:#fdf6e3!important;color:#26304a!important;border-color:#e8d5a8!important}
+html body[class] .notes-tools .v50-dia,html body[class] .notes-tools .fs-select-wrap::before,html body[class] .notes-tools .fs-select-wrap::after{display:none!important;content:none!important}
+/* note status soft chips */
+html body[class] .note-checks{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important}
+html body[class] .note-status-item{display:flex!important;flex-direction:column!important;align-items:center!important;gap:5px!important;padding:9px 2px!important;border-radius:14px!important;border:1px solid rgba(217,181,108,.35)!important;background:rgba(217,181,108,.06)!important;max-width:none!important;width:100%!important}
+html body[class].light .note-status-item{background:#fdf6e3!important;border-color:#e8d5a8!important}
+html body[class] .note-status-icon{width:34px!important;height:34px!important;border-radius:50%!important}
+html body[class] .note-status-text{font-size:11px!important;white-space:nowrap!important}
+/* classify detail compact readable */
+html body[class] .class-detail-stats{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:8px!important}
+html body[class] .class-detail-stats>div{padding:10px 4px!important;text-align:center!important;overflow:hidden!important}
+html body[class] .class-detail-stats b{font-size:14px!important;white-space:nowrap!important;display:block!important}
+html body[class] .class-detail-stats span{font-size:11.5px!important;white-space:nowrap!important}
+html body[class] .class-section-title,html body[class] .class-section-head h3,html body[class] .class-detail-head h3{font-size:15px!important}
+html body[class] .class-day>button{min-height:52px!important;padding-block:8px!important}
+html body[class] .class-service-toggle{font-size:13.5px!important;padding-block:9px!important}
+html body[class] .v50-dia{width:9px!important;height:9px!important;transform:rotate(45deg)!important;flex:none!important}
+/* settings appearance card + notice chips/panel */
+html body[class]:not(.light) #page-settings .set-card{background:linear-gradient(180deg,rgba(30,36,68,.85),rgba(17,21,42,.85))!important;border:1px solid rgba(217,181,108,.35)!important}
+html body[class].light #page-settings .set-card{background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(253,250,255,.94))!important;border:1px solid #e6def5!important}
+html body[class] #noticePanel .notice-chip,html body[class] #reminderPanel .notice-chip{white-space:nowrap!important;border:1px solid rgba(217,181,108,.5)!important;color:#e8c77f!important;background:rgba(217,181,108,.08)!important}
+html body[class].light #noticePanel .notice-chip,html body[class].light #reminderPanel .notice-chip{color:#8c682b!important;background:#fdf6e3!important;border-color:#e8d5a8!important}
+html body[class] #noticePanel .notice-chip.on,html body[class] #reminderPanel .notice-chip.on{background:linear-gradient(180deg,#f0d48a,#d9b56c)!important;color:#2a1f08!important}
+html body[class] #noticeList .notice-text,html body[class] #noticeList p{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.9!important}
+/* cloud compact */
+html body[class] #page-cloud .v50-cloud-ic{width:56px!important;height:56px!important;margin:10px auto 8px!important}
+html body[class] #page-cloud .v50-cloud-note{font-size:12px!important}
+html body[class] #page-cloud button{height:42px!important;min-height:42px!important;white-space:nowrap!important}
+html body[class] #page-cloud .cloud-account-pill{border:1.5px solid #d9b56c!important}
+/* new category delicate single line */
+html body[class] .v50-new-cat{white-space:nowrap!important;height:36px!important;padding:0 16px!important;border-radius:999px!important;font-size:13px!important;background:linear-gradient(180deg,#f0d48a,#d9b56c)!important;color:#2a1f08!important;border:0!important;flex:none!important}
+/* welcome immediate galaxy + pattern dots */
+html body[class] #appWelcomeScreen{background:radial-gradient(2px 2px at 12% 22%,#fff,transparent),radial-gradient(2px 2px at 78% 15%,#ffe9b0,transparent),radial-gradient(1.5px 1.5px at 35% 65%,#fff,transparent),radial-gradient(2px 2px at 88% 70%,#fff,transparent),radial-gradient(1.5px 1.5px at 55% 35%,#d8ccff,transparent),radial-gradient(ellipse 80% 55% at 20% 0%,rgba(124,92,246,.6),transparent 60%),radial-gradient(ellipse 70% 50% at 85% 100%,rgba(214,64,160,.35),transparent 60%),#070812!important}
+html body[class].light #appWelcomeScreen{background:radial-gradient(2px 2px at 12% 22%,#fff,transparent),radial-gradient(2px 2px at 78% 15%,#ffe9b0,transparent),radial-gradient(ellipse 80% 55% at 20% 0%,rgba(147,170,255,.6),transparent 60%),radial-gradient(ellipse 70% 50% at 85% 100%,rgba(217,181,108,.45),transparent 60%),#eef2ff!important}
+html body[class] .welcome-kicker{letter-spacing:2px!important;font-size:11px!important;white-space:nowrap!important}
+html body[class] .pattern-dot:before{background:radial-gradient(circle at 35% 30%,#fff6da,#e8c77f)!important;border:1px solid #f4d48f!important;box-shadow:0 0 10px rgba(232,199,127,.65)!important;width:15px!important;height:15px!important}
+/* reminders multi */
+html body[class] .v56-rem-card{border:1px solid rgba(217,181,108,.4)!important;border-radius:18px!important;padding:14px!important;margin:12px 0!important;background:rgba(217,181,108,.05)!important}
+html body[class].light .v56-rem-card{background:rgba(255,255,255,.7)!important;border-color:#e8d5a8!important}
+html body[class] .v56-rem-head{display:flex!important;justify-content:space-between!important;align-items:center!important}
+html body[class] .v56-rem-del{height:34px!important;padding:0 14px!important;border-radius:999px!important;white-space:nowrap!important}
+html body[class] .rem-status{direction:rtl!important;text-align:right!important;line-height:2!important}
+html body[class] .rem-status b{direction:ltr!important;unicode-bidi:isolate!important}
+
+html body[class] .app{max-width:100vw!important;overflow-x:hidden!important}
+html body[class] section.stats.v56-today{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html body[class] .v56-stat-ic{width:38px!important;height:38px!important;flex:none!important}
+html body[class] #dailyGoalText{min-width:0!important;flex:1!important}
+html body[class] .class-day-money{margin-inline-end:42px!important}
+html body[class] #noticeList .notice-row,html body[class] #noticeList li{display:flex!important;align-items:center!important;gap:8px!important}
+
+html body[class] .class-category-arrow{width:30px!important;height:30px!important}
+html body[class] .note-status-item{padding:7px 2px!important;gap:3px!important;background:rgba(255,255,255,.04)!important}
+html body[class].light .note-status-item{background:#fdf6e3!important}
+html body[class] .note-status-icon{width:30px!important;height:30px!important;min-height:30px!important}
+html body[class] #noticeList .notice{display:flex!important;align-items:center!important;gap:8px!important}
+html body[class] #noticeList .notice .txt,html body[class] #noticeList .notice-text{flex:1!important;min-width:0!important;text-align:right!important}
+</style>
+
 </head>
 <body>
-<div class="app-welcome-screen" id="appWelcomeScreen"><div class="welcome-glow welcome-glow-one"></div><div class="welcome-glow welcome-glow-two"></div><div class="welcome-content"><div class="welcome-emblem"><svg class="welcome-crown" viewBox="0 0 26 16" fill="#e8c77f"><path d="M1 13.5 2.5 4l5.5 4L13 2l5 6 5.5-4L25 13.5H1Zm2.5-1.5h21v2h-21v-2Z"/></svg><span>F</span></div><div class="welcome-kicker">SMART OFFICE</div><h1>دفتر هوشمند فرشاد</h1><div class="welcome-divider"><span></span><b>✧</b><span></span></div><button class="welcome-enter" onclick="enterFarshadApp()" type="button"><span>ورود به برنامه</span><b>←</b></button></div></div>
+<div class="app-welcome-screen" id="appWelcomeScreen"><div class="welcome-glow welcome-glow-one"></div><div class="welcome-glow welcome-glow-two"></div><div class="welcome-content"><div class="welcome-emblem"><svg class="welcome-crown" viewBox="0 0 26 16" fill="#e8c77f"><path d="M1 13.5 2.5 4l5.5 4L13 2l5 6 5.5-4L25 13.5H1Zm2.5-1.5h21v2h-21v-2Z"/></svg><span>F</span></div><div class="welcome-kicker">FARSHAD SMART NOTEBOOK</div><h1>دفتر هوشمند فرشاد</h1><div class="welcome-divider"><span></span><b>✧</b><span></span></div><button class="welcome-enter" onclick="enterFarshadApp()" type="button"><span>ورود به برنامه</span><b>←</b></button></div></div>
 <div class="app">
 <header class="hero hero-banner hero-aurora">
 <div class="hero-aurora-bg" aria-hidden="true"></div>
 <div class="hero-aurora-in">
 <div class="hero-aurora-top"><div class="hero-aurora-mark">F</div><div class="hero-aurora-title">دفتر هوشمند فرشاد<small>FARSHAD SMART NOTEBOOK</small></div></div>
-<div class="hero-aurora-row"><span class="hero-aurora-pill" id="liveDate"></span><span class="hero-aurora-pill" id="liveTime"></span><span class="hero-aurora-spacer"></span><button aria-label="اتصال گوگل" class="cloud-toggle" onclick="showPage('cloud')" title="اتصال گوگل" type="button"><svg aria-hidden="true" role="img" viewbox="0 0 48 48"><path d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" fill="#EA4335"></path><path d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.76 7.18l7.73 6C44.42 37.93 46.98 31.7 46.98 24.55z" fill="#4285F4"></path><path d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.19A23.9 23.9 0 0 0 0 24c0 3.87.93 7.52 2.56 10.78l7.97-6.19z" fill="#FBBC05"></path><path d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.15 1.45-4.9 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" fill="#34A853"></path></svg></button><button aria-label="باز کردن ماشین حساب شناور" class="calculator-toggle" id="calculatorToggle" title="ماشین حساب شناور" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.4"></rect><path d="M8 6h8v4H8zM8 14h1m3 0h1m3 0h1M8 17.5h1m3 0h1m3 0h1"></path></svg></button><button aria-label="تغییر تم روشن و تاریک" class="theme-toggle" id="themeToggle" title="تغییر تم روشن و تاریک" type="button">☀️</button></div>
+<div class="hero-aurora-row"><span class="hero-aurora-pill" id="liveDate"></span><span class="hero-aurora-pill" id="liveTime"></span><span class="hero-aurora-spacer"></span><button aria-label="اتصال گوگل" class="cloud-toggle" onclick="showPage('cloud')" title="اتصال گوگل" type="button"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 8.6 4.5 4.5 0 0 0 7 18z"/><path d="m9.5 14.5 2 2 3.5-4"/></svg></button><button aria-label="باز کردن ماشین حساب شناور" class="calculator-toggle" id="calculatorToggle" title="ماشین حساب شناور" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="2.4"></rect><path d="M8 6h8v4H8zM8 14h1m3 0h1m3 0h1M8 17.5h1m3 0h1m3 0h1"></path></svg></button><button aria-label="تغییر تم روشن و تاریک" class="theme-toggle" id="themeToggle" title="تغییر تم روشن و تاریک" type="button">☀️</button></div>
 </div>
 </header>
 <div id="noticeList"></div>
-<section class="stats">
-<div class="stat"><span>درآمد امروز</span><strong id="todayTotal">۰ تومان</strong></div>
-<div class="stat stat-share"><span>سهم فرشاد امروز</span><strong id="todayShare">۰ تومان</strong></div>
-<div class="stat"><span>سرویس‌های امروز</span><strong id="todayCount">۰</strong></div>
+<section class="stats v56-today">
+<div class="stat"><span class="v56-stat-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/></svg></span><span>درآمد امروز</span><strong id="todayTotal">۰</strong><small class="v56-unit">تومان</small></div>
+<div class="stat stat-share"><span class="v56-stat-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg></span><span>سهم فرشاد امروز</span><strong id="todayShare">۰</strong><small class="v56-unit">تومان</small></div>
+<div class="stat"><span class="v56-stat-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3 4 6 7 6 11a6 6 0 1 1-12 0c0-4 3-7 6-11z"/></svg></span><span>سرویس‌های امروز</span><strong id="todayCount">۰</strong><small class="v56-unit">سرویس</small></div>
 </section>
 <nav class="tabs aino-nav">
 <button class="tab active" data-page="home" type="button"><span class="circle"><svg viewbox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"></path><circle cx="12" cy="13.5" r="2"></circle></svg></span><span>خانه</span></button>
@@ -3412,7 +3524,7 @@ body:not(.light) #page-notes .note-task-row:last-child{border-bottom:1px solid #
 <main>
 <section class="page active" id="page-home">
 <!-- dashboard intro removed: keep the home screen focused on actual activity -->
-<div id="dailyGoalBar" class="goal-bar" hidden><div class="goal-bar-top"><span class="goal-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg> هدف امروز</span><b id="dailyGoalText"></b></div><div class="goal-bar-track"><i id="dailyGoalFill"></i></div></div>
+<div id="dailyGoalBar" class="goal-bar" hidden><div class="goal-bar-top"><span class="goal-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg></span><b id="dailyGoalText"></b></div><div class="goal-bar-track"><i id="dailyGoalFill"></i></div></div>
 <div class="aino-days-heading"><div><h2>روزهای ثبت‌شده</h2></div></div>
 <div id="daysList"></div>
 </section>
@@ -3518,29 +3630,9 @@ body:not(.light) #page-notes .note-task-row:last-child{border-bottom:1px solid #
 
 <div class="set-card" id="reminderPanel">
 <div class="set-ghead"><span class="set-gico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15L6 16z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></span><h3>نوتیفیکیشن یادآور</h3></div>
-<p class="set-gsub">ساعت و متن رو تنظیم کن تا سر وقت نوتیف بیاد و چند بار تکرار بشه. نوتیف وقتی برنامه بسته‌ست با نسخه APK فعال می‌شود.</p>
-<label class="rem-label" for="remText">متن یادآور</label>
-<textarea id="remText" placeholder="متن یادآور را بنویس…" rows="2"></textarea>
-<div class="v50-rem-dt"><div><label class="rem-label" for="remDate">تاریخ یادآور</label><input id="remDate" type="text" inputmode="numeric" placeholder="۱۴۰۵/۰۹/۲۱" autocomplete="off"></div><div><label class="rem-label" for="remTime">ساعت یادآور</label><input id="remTime" type="text" inputmode="numeric" dir="ltr" placeholder="23:48" value="08:00" autocomplete="off"></div></div>
-<label class="rem-label">فاصله تکرار</label>
-<div class="notice-chips" id="remIntervalChips">
-<button class="notice-chip" data-v="15" onclick="remPick(this,'interval')" type="button">۱۵ دقیقه</button>
-<button class="notice-chip on" data-v="30" onclick="remPick(this,'interval')" type="button">نیم ساعت</button>
-<button class="notice-chip" data-v="60" onclick="remPick(this,'interval')" type="button">۱ ساعت</button>
-<button class="notice-chip" data-v="120" onclick="remPick(this,'interval')" type="button">۲ ساعت</button>
-</div>
-<label class="rem-label">تعداد تکرار</label>
-<div class="notice-chips" id="remCountChips">
-<button class="notice-chip" data-v="1" onclick="remPick(this,'count')" type="button">۱ بار</button>
-<button class="notice-chip" data-v="2" onclick="remPick(this,'count')" type="button">۲ بار</button>
-<button class="notice-chip" data-v="3" onclick="remPick(this,'count')" type="button">۳ بار</button>
-<button class="notice-chip on" data-v="4" onclick="remPick(this,'count')" type="button">۴ بار</button>
-<button class="notice-chip" data-v="6" onclick="remPick(this,'count')" type="button">۶ بار</button>
-</div>
-<div class="set-row"><span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15L6 16z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></span><div class="set-txt"><b>فعال بودن یادآور</b><small>سر ساعت تنظیم‌شده نوتیف بیاید</small></div><button aria-label="فعال بودن یادآور" class="set-sw on" id="remToggle" onclick="remToggleFn()" type="button"></button></div>
-<button class="notice-add" onclick="remSave()" type="button">ذخیره یادآور</button>
-<button class="rem-test" onclick="remTest()" type="button">تست نوتیفیکیشن</button>
-<div class="rem-status" id="remStatus"></div>
+<p class="set-gsub">می‌توانی چند یادآور بسازی؛ هرکدام تاریخ و ساعت خودش را دارد.</p>
+<div id="remList"></div>
+<button class="notice-add" onclick="remAdd()" type="button">＋ افزودن یادآور</button>
 </div>
 
 <div class="set-card">
@@ -3622,7 +3714,7 @@ body:not(.light) #page-notes .note-task-row:last-child{border-bottom:1px solid #
 <div class="set-card set-about">
 <div class="f-mark">F</div>
 <p>FARSHAD SMART NOTEBOOK</p>
-<div class="ver">نسخه ۵۵ • ساخته‌شده با ❤️ برای فرشاد</div>
+<div class="ver">نسخه ۵۶ • ساخته‌شده با ❤️ برای فرشاد</div>
 </div>
 </section>
 <section class="page" id="page-cloud"><div class="card v50-cloud">
@@ -3779,7 +3871,7 @@ function autoCatOn(){return getSetting(FARSHAD_SETTINGS.autoCat,'1')==='1'}
 function privacyOn(){return getSetting(FARSHAD_SETTINGS.privacy,'0')==='1'}
 function autoSyncOn(){return getSetting(FARSHAD_SETTINGS.autoSync,'1')==='1'}
 function updateAutoCatHint(){const el=$('autoCategoryHint');if(!el)return;el.textContent=''}
-function updateDailyGoalBar(){const bar=$('dailyGoalBar');if(!bar)return;const goal=dailyGoalVal();if(!goal||goal<=0){bar.hidden=true;return}let today=0;try{today=total(dayRecords(localISO()))}catch(e){today=0}const pct=Math.min(100,Math.round(today/goal*100));bar.hidden=false;const fill=$('dailyGoalFill'),txt=$('dailyGoalText');if(fill)fill.style.width=pct+'%';if(txt)txt.textContent='هدف امروز: '+toman(goal)+' · '+enNum(pct)+'% ('+toman(today)+')'}
+function updateDailyGoalBar(){const bar=$('dailyGoalBar');if(!bar)return;const goal=dailyGoalVal();if(!goal||goal<=0){bar.hidden=true;return}let today=0;try{today=total(dayRecords(localISO()))}catch(e){today=0}const share=shareOf(today);const pct=Math.min(100,Math.round(share/goal*100));bar.hidden=false;const fill=$('dailyGoalFill'),txt=$('dailyGoalText');if(fill)fill.style.width=pct+'%';if(txt)txt.textContent='هدف امروز: '+enNum(goal)+' — سهم تو: '+enNum(share)+' (٪'+faNum(pct)+')'}
 function applySettings(){document.body.classList.toggle('hide-share',!showShare());document.body.classList.toggle('no-stars',!starsOn());document.body.classList.toggle('font-large',fontLargeOn());document.body.classList.toggle('privacy-mode',privacyOn());updateAutoCatHint();updateDailyGoalBar()}
 function setSegOn(segId,val){const seg=document.getElementById(segId);if(!seg)return;seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===val))}
 function setToggleOn(btnId,on){const b=document.getElementById(btnId);if(!b)return;b.classList.toggle('on',!!on);b.setAttribute('aria-pressed',String(!!on))}
@@ -3841,14 +3933,14 @@ function chooseCustomerSuggestion(name){$('customer').value=name;closeCustomerSu
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function jsArg(v){return esc(JSON.stringify(String(v??'')))}
 function render(){saveCustomers();renderStats();renderDays('daysList',true);renderDays('memoryList',false);renderReports();refreshInvoiceIndicators()}
-function renderStats(){let today=dayRecords(localISO()),t=total(today);$('todayTotal').textContent=toman(t);$('todayShare').textContent=toman(shareOf(t));$('todayCount').textContent=enNum(countTrips(today));$('allTotal').textContent=toman(total(records));$('allShare').textContent=toman(shareOf(total(records)));$('allCount').textContent=enNum(countTrips(records));updateDailyGoalBar()}
+function renderStats(){let today=dayRecords(localISO()),t=total(today);$('todayTotal').textContent=enNum(t);$('todayShare').textContent=enNum(shareOf(t));$('todayCount').textContent=enNum(countTrips(today));$('allTotal').textContent=toman(total(records));$('allShare').textContent=toman(shareOf(total(records)));$('allCount').textContent=enNum(countTrips(records));updateDailyGoalBar()}
 function renderDays(target,showTodayEmpty){let el=$(target),keys=dayKeys();
 if(showTodayEmpty&&!keys.includes(localISO()))keys.unshift(localISO());
-if(!keys.length){el.innerHTML='<div class="empty">هنوز سرویسی ثبت نشده است.<br>از بخش «ثبت سرویس» شروع کنید.</div>';return}const dayCards=keys.map(day=>{let list=dayRecords(day),sum=total(list),open=expanded.has(day),hasIgnored=list.some(r=>r.ignored);return `<article class="day"><button type="button" class="dayhead" onclick="toggleDay(${jsArg(day)})"><span class="v51-day-date"><strong>${esc(faDate(day))}${hasIgnored?'<i class="day-ignored-dot" title="این روز سرویس نادیده‌گرفته‌شده دارد" aria-label="دارای سرویس نادیده‌گرفته‌شده"></i>':''}</strong></span><span class="daymoney">${enNum(sum)} تومان</span><span class="v50-chev" style="${open?'transform:rotate(180deg) !important':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span><span class="v51-day-pills"><span class="v51-pill">${enNum(countTrips(list))} سرویس</span><span class="v51-pill">سهم فرشاد: ${enNum(shareOf(sum))}</span></span></button>${open?`<div class="daydetails">${list.length?list.map(serviceHTML).join(''):'<div class="empty">برای این روز هنوز سرویسی ثبت نشده.</div>'}<div class="daily-total"><div>کل درآمد<b>${enNum(sum)}</b></div><div class="daily-share">سهم فرشاد<b>${enNum(shareOf(sum))}</b></div><div>تعداد سرویس<b>${enNum(countTrips(list))}</b></div></div><div class="toolbar"><button type="button" onclick="exportDay(${jsArg(day)})">خروجی متن روز</button><button type="button" onclick="printDay(${jsArg(day)})">فاکتور / ذخیره PDF</button><button type="button" onclick="shareDay(${jsArg(day)})">اشتراک‌گذاری متن</button><button type="button" onclick="shareDayImage(${jsArg(day)})">ذخیره تصویر در گالری</button><button type="button" class="danger" onclick="deleteDay(${jsArg(day)})">حذف کل روز</button></div></div>`:''}</article>`});
+if(!keys.length){el.innerHTML='<div class="empty">هنوز سرویسی ثبت نشده است.<br>از بخش «ثبت سرویس» شروع کنید.</div>';return}const dayCards=keys.map(day=>{let list=dayRecords(day),sum=total(list),open=expanded.has(day),hasIgnored=list.some(r=>r.ignored);return `<article class="day${open?' v56-day-open':''}"><button type="button" class="dayhead" onclick="toggleDay(${jsArg(day)})"><span class="v51-day-date"><strong>${esc(faDate(day))}${hasIgnored?'<i class="day-ignored-dot" title="این روز سرویس نادیده‌گرفته‌شده دارد" aria-label="دارای سرویس نادیده‌گرفته‌شده"></i>':''}</strong></span><span class="daymoney">${enNum(sum)} تومان</span><span class="v50-chev" style="${open?'transform:rotate(180deg) !important':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span><span class="v51-day-pills"><span class="v51-pill">${enNum(countTrips(list))} سرویس</span><span class="v51-pill">سهم فرشاد: ${enNum(shareOf(sum))}</span></span></button>${open?`<div class="daydetails">${list.length?list.map(serviceHTML).join(''):'<div class="empty">برای این روز هنوز سرویسی ثبت نشده.</div>'}<div class="daily-total"><div>کل درآمد<b>${enNum(sum)}</b></div><div class="daily-share">سهم فرشاد<b>${enNum(shareOf(sum))}</b></div><div>تعداد سرویس<b>${enNum(countTrips(list))}</b></div></div><div class="toolbar"><button type="button" onclick="exportDay(${jsArg(day)})">خروجی متن روز</button><button type="button" onclick="printDay(${jsArg(day)})">فاکتور / ذخیره PDF</button><button type="button" onclick="shareDay(${jsArg(day)})">اشتراک‌گذاری متن</button><button type="button" onclick="shareDayImage(${jsArg(day)})">ذخیره تصویر در گالری</button><button type="button" class="danger" onclick="deleteDay(${jsArg(day)})">حذف کل روز</button></div></div>`:''}</article>`});
 const monthGroups=[];const monthSeen={};
 keys.forEach((day,idx)=>{const mk=toJalali(day).slice(0,7);if(!monthSeen[mk]){monthSeen[mk]={key:mk,days:[],html:[]};monthGroups.push(monthSeen[mk])}monthSeen[mk].days.push(day);monthSeen[mk].html.push(dayCards[idx])});
 el.innerHTML=monthGroups.map(g=>{const parts=g.key.split('/');const mName=(typeof jalaliMonths!=='undefined'?jalaliMonths[+parts[1]-1]:parts[1])+' '+String(parts[0]).replace(/\d/g,c=>'۰۱۲۳۴۵۶۷۸۹'[c]);const mSum=g.days.reduce((s,d)=>s+total(dayRecords(d)),0);const openMonth=window.__v50OpenMonths&&window.__v50OpenMonths.has(target+':'+g.key);
-return `<div class="v50-month${openMonth?' open':''}"><div class="v50-month-head" onclick="v50ToggleMonth(this,${jsArg(target+':'+g.key)})"><span class="v50-dia"></span><span class="t">${esc(mName)}</span><span class="sum">جمع ماه: ${enNum(mSum)} تومان<br>${faNum(g.days.filter(d=>dayRecords(d).length).length)} روز ثبت‌شده</span><span class="v50-chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div><div class="v50-month-days">${g.html.join('')}</div></div>`}).join('');
+return `<div class="v50-month${openMonth?' open':''}"><div class="v50-month-head" onclick="v50ToggleMonth(this,${jsArg(target+':'+g.key)})"><span class="v50-dia"></span><span class="t">${esc(mName)}</span><span class="sum"><span>جمع ماه: ${enNum(mSum)} تومان</span><span class="v56-month-count">${faNum(g.days.filter(d=>dayRecords(d).length).length)} روز و ${faNum(g.days.reduce((a,d)=>a+countTrips(dayRecords(d)),0))} سرویس ثبت‌شده</span></span><span class="v50-chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div><div class="v50-month-days">${g.html.join('')}</div></div>`}).join('');
 refreshInvoiceIndicators()}
 function v50ToggleMonth(head,key){window.__v50OpenMonths=window.__v50OpenMonths||new Set();const box=head.parentElement;const open=box.classList.toggle('open');if(open)window.__v50OpenMonths.add(key);else window.__v50OpenMonths.delete(key)}
 function serviceHTML(r){return `<div class="service ${r.ignored?'ignored-service':''}"><div class="service-title"><span class="service-title-name">${faNum(r.count)} سرویس ${esc(r.customer)} از ${esc(r.source)}</span>${r.ignored?'<span class="ignored-tag">نادیده گرفته شده</span>':''}</div><div class="service-info"><div class="service-mainline"><div class="service-calc"><span class="num-chip source-chip">${esc(r.source||'—')}</span><span class="num-chip total-amount">${enNum(r.count*r.price)}</span><span class="num-chip">تعداد ${faNum(r.count)}</span></div></div>${r.description?`<div class="service-description">یادداشت: ${esc(r.description)}</div>`:''}</div><div class="service-actions service-actions-icons"><button type="button" class="service-action-icon" onclick="editService(${jsArg(r.id)})" title="ویرایش سرویس" aria-label="ویرایش سرویس"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 4 4 4"/><path d="M4 20l4.2-.8L19 8.4a2.1 2.1 0 0 0-3-3L5.2 16.2 4 20Z"/></svg></button><button type="button" class="service-action-icon ${r.paid?'paid':'unpaid'}" onclick="togglePaid(${jsArg(r.id)})" title="${r.paid?'پرداخت شده؛ برای تغییر وضعیت بزنید':'پرداخت نشده؛ برای تغییر وضعیت بزنید'}" aria-label="${r.paid?'پرداخت شده؛ تغییر وضعیت':'پرداخت نشده؛ تغییر وضعیت'}">${r.paid?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5c0 5-3.4 8.2-7 10-3.6-1.8-7-5-7-10V6l7-3Z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h15a2 2 0 0 1 2 2v9H5a2 2 0 0 1-2-2v-9Z"/><path d="M3 9V6a2 2 0 0 1 2-2h12"/><path d="M16 13h4"/><circle cx="16" cy="13" r=".5"/></svg>'}</button><button type="button" class="service-action-icon" onclick="showServiceDetails(${jsArg(r.id)})" title="جزئیات سرویس" aria-label="جزئیات سرویس">ⓘ</button><button type="button" class="service-action-icon service-share-invoice" data-invoice-service="${esc(r.id)}" onclick="shareServiceInvoice(${jsArg(r.id)})" title="ارسال و اشتراک‌گذاری فاکتور" aria-label="ارسال و اشتراک‌گذاری فاکتور"><span class="invoice-presence-dot" aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></svg></button><button type="button" class="service-action-icon danger" onclick="deleteService(${jsArg(r.id)})" title="حذف سرویس" aria-label="حذف سرویس"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg></button></div></div>`}
@@ -4630,7 +4722,7 @@ async function cloudHandleSignedInUser(u){
   const localPhotos=await invoicePhotoGetAll(),localTx=txLoad(),localNotes=noteLoad();
   const localCustomers=JSON.parse(localStorage.getItem('waterServiceCustomers_v1')||'[]');
    const localIsEmpty=(!Array.isArray(records)||records.length===0)&&localPhotos.length===0&&(!Array.isArray(localTx)||localTx.length===0)&&(!Array.isArray(localNotes)||localNotes.length===0)&&(!Array.isArray(classCategories)||classAllCategories().filter(c=>c!=='دسته‌بندی نشده').length===0)&&(!Array.isArray(localCustomers)||localCustomers.length===0)&&(!customerPhones||Object.keys(customerPhones).length===0);
-  if(!localIsEmpty&&!await appConfirm('برای این حساب پشتیبان ابری پیدا شد. اطلاعات ابری جایگزین اطلاعات فعلی این گوشی شود؟\nتأیید = بازیابی از ابر\nلغو = نگه‌داشتن اطلاعات این گوشی')){
+  if(!localIsEmpty){
    localStorage.setItem(cloudSeenKey(u.uid),generation);scheduleCloudSync(2500);return;
   }
   setCloudStatus('ورود انجام شد؛ در حال بازیابی خودکار اطلاعات و عکس‌های فاکتور...');
@@ -4844,7 +4936,7 @@ const sources={};
 financialRecords(filtered).forEach(r=>{const k=r.source||'نامشخص';sources[k]=(sources[k]||0)+Number(r.count||0)});
 const days=[...new Set(filtered.map(r=>r.date))].sort((a,b)=>b.localeCompare(a));
 const periodOptions=allKeys.map(k=>`<option value="${k}" ${k===classPeriodValue?'selected':''}>${esc(classPeriodLabel(k,classPeriod))}</option>`).join('');
-el.innerHTML=`<div class="class-detail-head"><h3>${esc(classSelectedCategory)}</h3><p>گزارش تفکیک‌شده بر اساس بازه انتخابی</p></div><div class="class-detail-stats"><div><span>جمع درآمد</span><b>${classFormatMoney(sum)}</b></div><div><span>میانگین سرویس</span><b>${classFormatMoney(trips?Math.round(sum/trips):0)}</b></div><div class="class-share-stat"><span>سهم فرشاد</span><b>${classFormatMoney(shareOf(sum))}</b></div></div><h3 class="class-section-title">محل آب‌گیری</h3><div class="class-source-box">${Object.entries(sources).map(([k,v])=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0"><span>${esc(k)}</span><b>${faNum(v)} سرویس</b></div>`).join('')||'<span class="muted">اطلاعاتی موجود نیست</span>'}</div><div class="class-section-head"><h3>روزهای کاری و ریز سرویس‌ها</h3></div><div class="class-days">${days.map(day=>{const rows=filtered.filter(r=>r.date===day),daySum=total(rows),open=classExpandedDays.has(day);return `<article class="class-day"><button type="button" onclick="classToggleDay(${jsArg(day)})"><span class="class-day-title"><b>${esc(faDate(day))}</b><small>${faNum(countTrips(rows))} سرویس</small></span><span class="class-day-money">${classFormatMoney(daySum)}<small>${open?'بستن روز':'مشاهده جزئیات'}</small></span></button>${open?`<div class="class-day-body">${rows.map(r=>{const id=String(r.id),serviceOpen=classExpandedServices.has(id);return `<div class="class-service-row ${r.ignored?'ignored-service':''}"><button type="button" class="class-service-toggle" onclick="classToggleService('${id.replace(/'/g,"\'")}')"><strong>${faNum(r.count)} سرویس · ${esc(r.customer||'بدون نام')} ${r.ignored?'<span class="ignored-tag">نادیده گرفته شده</span>':''}</strong><span>${classFormatMoney(Number(r.count)*Number(r.price))} ${serviceOpen?'⌃':'⌄'}</span></button>${serviceOpen?`<div class="class-service-expanded"><div><span>مبلغ کل</span><b>${classFormatMoney(Number(r.count)*Number(r.price))}</b></div><div><span>قیمت واحد</span><b>${classFormatMoney(Number(r.price))}</b></div><div class="class-share-row"><span>سهم فرشاد</span><b>${classFormatMoney(shareOf(Number(r.count)*Number(r.price)))}</b></div><div><span>محل آب‌گیری</span><b>${esc(r.source||'—')}</b></div><div><span>وضعیت پرداخت</span><b>${r.paid?'✓ پرداخت شده':'✕ پرداخت نشده'}</b></div><div class="class-service-actions"><select aria-label="تغییر دسته سرویس" onchange="classMoveService('${id.replace(/'/g,"\'")}',this.value)"><option value="">بدون دسته‌بندی</option>${classAllCategories().filter(c=>c!=='دسته‌بندی نشده').map(c=>`<option value="${esc(c)}" ${classCategoryOf(r)===c?'selected':''}>${esc(c)}</option>`).join('')}</select><button type="button" onclick="editService('${id.replace(/'/g,"\'")}')">ویرایش سرویس</button></div></div>`:''}</div>`}).join('')}</div>`:''}</article>`}).join('')||'<div class="class-empty">در این بازه سرویسی ثبت نشده است.</div>'}</div><div class="toolbar class-category-export-actions"><button type="button" onclick="classShareCategoryText()">اشتراک گذاری متن</button><button type="button" onclick="classShareCategoryImage()">اشتراک گذاری تصویر</button><button type="button" onclick="classSaveCategoryImage()">ذخیره تصویر در گالری</button><button type="button" onclick="classPrintCategory()">ذخیره فاکتور</button></div>`}
+el.innerHTML=`<div class="class-detail-head"><h3>${esc(classSelectedCategory)}</h3><p>گزارش تفکیک‌شده بر اساس بازه انتخابی</p></div><div class="class-detail-stats"><div><span>جمع درآمد</span><b>${classFormatMoney(sum)}</b></div><div><span>میانگین سرویس</span><b>${classFormatMoney(trips?Math.round(sum/trips):0)}</b></div><div class="class-share-stat"><span>سهم فرشاد</span><b>${classFormatMoney(shareOf(sum))}</b></div></div><h3 class="class-section-title">محل آب‌گیری</h3><div class="class-source-box">${Object.entries(sources).map(([k,v])=>`<div style="display:flex;justify-content:space-between;gap:8px;padding:5px 0"><span>${esc(k)}</span><b>${faNum(v)} سرویس</b></div>`).join('')||'<span class="muted">اطلاعاتی موجود نیست</span>'}</div><div class="class-section-head"><h3>روزهای کاری و ریز سرویس‌ها</h3></div><div class="class-days">${days.map(day=>{const rows=filtered.filter(r=>r.date===day),daySum=total(rows),open=classExpandedDays.has(day);return `<article class="class-day"><button type="button" onclick="classToggleDay(${jsArg(day)})"><span class="class-day-title"><b>${esc(faDate(day))}</b><small>${faNum(countTrips(rows))} سرویس</small></span><span class="class-day-money">${classFormatMoney(daySum)}</span><span class="v50-chev" style="${open?'transform:rotate(180deg) !important':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button>${open?`<div class="class-day-body">${rows.map(r=>{const id=String(r.id),serviceOpen=classExpandedServices.has(id);return `<div class="class-service-row ${r.ignored?'ignored-service':''}"><button type="button" class="class-service-toggle" onclick="classToggleService('${id.replace(/'/g,"\'")}')"><strong>${faNum(r.count)} سرویس · ${esc(r.customer||'بدون نام')} ${r.ignored?'<span class="ignored-tag">نادیده گرفته شده</span>':''}</strong><span>${classFormatMoney(Number(r.count)*Number(r.price))} ${serviceOpen?'⌃':'⌄'}</span></button>${serviceOpen?`<div class="class-service-expanded"><div><span>مبلغ کل</span><b>${classFormatMoney(Number(r.count)*Number(r.price))}</b></div><div><span>قیمت واحد</span><b>${classFormatMoney(Number(r.price))}</b></div><div class="class-share-row"><span>سهم فرشاد</span><b>${classFormatMoney(shareOf(Number(r.count)*Number(r.price)))}</b></div><div><span>محل آب‌گیری</span><b>${esc(r.source||'—')}</b></div><div><span>وضعیت پرداخت</span><b>${r.paid?'✓ پرداخت شده':'✕ پرداخت نشده'}</b></div><div class="class-service-actions"><select aria-label="تغییر دسته سرویس" onchange="classMoveService('${id.replace(/'/g,"\'")}',this.value)"><option value="">بدون دسته‌بندی</option>${classAllCategories().filter(c=>c!=='دسته‌بندی نشده').map(c=>`<option value="${esc(c)}" ${classCategoryOf(r)===c?'selected':''}>${esc(c)}</option>`).join('')}</select><button type="button" onclick="editService('${id.replace(/'/g,"\'")}')">ویرایش سرویس</button></div></div>`:''}</div>`}).join('')}</div>`:''}</article>`}).join('')||'<div class="class-empty">در این بازه سرویسی ثبت نشده است.</div>'}</div><div class="toolbar class-category-export-actions"><button type="button" onclick="classShareCategoryText()">اشتراک گذاری متن</button><button type="button" onclick="classShareCategoryImage()">اشتراک گذاری تصویر</button><button type="button" onclick="classSaveCategoryImage()">ذخیره تصویر در گالری</button><button type="button" onclick="classPrintCategory()">ذخیره فاکتور</button></div>`}
 function classCategoryRecords(){return records.filter(r=>!r.ignored&&classCategoryOf(r)===classSelectedCategory&&classPeriodKey(r.date,classPeriod)===classPeriodValue).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)))}
 function classCategoryReportText(){const rows=classCategoryRecords();if(!rows.length)return `گزارش دسته: ${classSelectedCategory}\nهنوز سرویسی در این دسته ثبت نشده است.`;const sum=total(rows);const lines=rows.map(r=>`${faDate(r.date)} | ${r.customer||'—'} | ${faNum(r.count)} سرویس | ${r.source||'—'} | ${classFormatMoney(Number(r.count)*Number(r.price))} | ${r.paid?'پرداخت شده':'پرداخت نشده'}${r.description?' | '+r.description:''}`);return [`گزارش دسته: ${classSelectedCategory}`,`بازه گزارش: ${classPeriodLabel(classPeriodValue,classPeriod)}`,`تعداد سرویس‌ها: ${faNum(countTrips(rows))}`,`درآمد کل: ${classFormatMoney(sum)}`,...(showShare()? [`سهم فرشاد: ${classFormatMoney(shareOf(sum))}`] : []),'',...lines].join('\n')}
 async function classShareCategoryText(){const txt=classCategoryReportText(),title='گزارش دسته '+classSelectedCategory;if(window.AndroidBridge&&typeof window.AndroidBridge.shareText==='function'){window.AndroidBridge.shareText(title,txt);return}if(navigator.share){try{await navigator.share({title,text:txt})}catch(e){if(e.name!=='AbortError')alert('اشتراک‌گذاری متن انجام نشد.')}}else{try{await navigator.clipboard.writeText(txt);alert('متن گزارش دسته کپی شد.')}catch(e){downloadText('gozaresh-daste.txt',txt)}}}
@@ -5031,14 +5123,14 @@ try{const photos=await invoicePhotoGetForService(r.id);if(photos.length){const h
  function refresh(sel){const w=sel.closest('.fs-select-wrap');if(!w)return;const b=w.querySelector('.fs-select-trigger');if(b){const t=b.querySelector('.fs-select-trigger-label');if(t)t.textContent=labelFor(sel);b.disabled=sel.disabled;b.setAttribute('aria-expanded',String(active===sel));}}
  function close(){menu.classList.remove('open');menu.innerHTML='';if(active){const old=active;active=null;refresh(old)}}
  function place(){if(!active)return;const b=active.closest('.fs-select-wrap').querySelector('.fs-select-trigger'),r=b.getBoundingClientRect();const gap=6,limit=Math.min(280,window.innerHeight*.45),below=window.innerHeight-r.bottom-16,above=r.top-16;const useBelow=below>=Math.min(limit,150)||below>=above;const h=Math.max(90,Math.min(limit,useBelow?below:above));menu.style.left=Math.max(8,Math.min(r.left,window.innerWidth-r.width-8))+'px';menu.style.width=Math.min(r.width,window.innerWidth-16)+'px';menu.style.maxHeight=h+'px';menu.style.top=useBelow?(r.bottom+gap)+'px':'auto';menu.style.bottom=useBelow?'auto':(window.innerHeight-r.top+gap)+'px'}
- function open(sel){if(active===sel){close();return}close();active=sel;refresh(sel);menu.innerHTML='';Array.from(sel.options).forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.className='fs-select-option'+(i===sel.selectedIndex?' selected':'');b.setAttribute('role','option');b.setAttribute('aria-selected',String(i===sel.selectedIndex));b.disabled=o.disabled;b.textContent=o.textContent.trim();b.addEventListener('click',()=>{if(o.disabled)return;sel.selectedIndex=i;sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}));refresh(sel);close()});menu.appendChild(b)});if(!sel.options.length){const e=document.createElement('div');e.className='customer-suggestion-empty';e.textContent='موردی برای انتخاب وجود ندارد';menu.appendChild(e)}menu.classList.add('open');place();const chosen=menu.querySelector('.selected');if(chosen)chosen.scrollIntoView({block:'nearest'});}
+ function open(sel){if(active===sel){close();return}close();active=sel;refresh(sel);menu.innerHTML='';Array.from(sel.options).forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.className='fs-select-option'+(i===sel.selectedIndex?' selected':'');b.setAttribute('role','option');b.setAttribute('aria-selected',String(i===sel.selectedIndex));b.disabled=o.disabled;b.textContent=o.textContent.trim();b.addEventListener('click',()=>{if(o.disabled)return;sel.selectedIndex=i;sel.dispatchEvent(new Event('input',{bubbles:true}));sel.dispatchEvent(new Event('change',{bubbles:true}));refresh(sel);close()});menu.appendChild(b)});if(!sel.options.length){const e=document.createElement('div');e.className='customer-suggestion-empty';e.textContent='موردی برای انتخاب وجود ندارد';menu.appendChild(e)}menu.classList.add('open');menu.dataset.openAt=Date.now();place();const chosen=menu.querySelector('.selected');if(chosen)chosen.scrollIntoView({block:'nearest'});}
  function enhance(sel){if(!(sel instanceof HTMLSelectElement)||sel.closest('.fs-select-wrap'))return;const wrap=document.createElement('div');wrap.className='fs-select-wrap';sel.parentNode.insertBefore(wrap,sel);wrap.appendChild(sel);sel.classList.add('fs-select-native');sel.tabIndex=-1;const b=document.createElement('button');b.type='button';b.className='fs-select-trigger';b.setAttribute('role','combobox');b.setAttribute('aria-haspopup','listbox');b.setAttribute('aria-expanded','false');b.innerHTML='<span class="fs-select-trigger-label"></span><span class="fs-select-trigger-arrow" aria-hidden="true">⌄</span>';wrap.insertBefore(b,sel);b.addEventListener('click',()=>{if(!sel.disabled)open(sel)});b.addEventListener('keydown',e=>{if(['Enter',' ','ArrowDown'].includes(e.key)){e.preventDefault();open(sel)}});sel.addEventListener('change',()=>refresh(sel));refresh(sel)}
  function scan(root){if(root.matches&&root.matches('select'))enhance(root);if(root.querySelectorAll)root.querySelectorAll('select').forEach(enhance)}
  scan(document);
  const observer=new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{if(n.nodeType===1)scan(n)})));observer.observe(document.body,{childList:true,subtree:true});
  document.addEventListener('click',e=>{if(active&&!e.target.closest('.fs-select-wrap')&&!e.target.closest('#fsSelectMenu'))close()});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&active){close();return}if(!active)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const opts=[...menu.querySelectorAll('.fs-select-option:not(:disabled)')];if(!opts.length)return;let i=opts.indexOf(document.activeElement);i=(i+(e.key==='ArrowDown'?1:-1)+opts.length)%opts.length;opts[i].focus()}});
- window.addEventListener('resize',()=>{if(active)place()});window.addEventListener('scroll',()=>{if(active)close()},true);
+ window.addEventListener('resize',()=>{if(active)place()});window.addEventListener('scroll',e=>{if(!active)return;if(e.target&&e.target.closest&&e.target.closest('#fsSelectMenu'))return;if(Date.now()-(+menu.dataset.openAt||0)<500)return;close()},true);
  window.refreshFarshadDropdowns=()=>document.querySelectorAll('select').forEach(refresh);
 })();
 </script>
@@ -7537,135 +7629,57 @@ body.light .smart-fill-status{background:rgba(255,255,255,.65)}
 </script>
 
 <script>
-/* نوتیفیکیشن یادآور — تنظیمات، زمان‌بندی، نوتیف مرورگر و بنر داخل برنامه.
-   نسخه APK: پل Capacitor LocalNotifications در remScheduleNative فعال می‌شود
-   تا نوتیف حتی وقتی برنامه بسته است در گوشی بیاید. */
+/* v56: چند یادآور مثل اطلاعیه‌ها؛ مهاجرت از تک‌یادآور farshad_reminder_v1 */
 (function(){
-  var KEY='farshad_reminder_v1';
-  var timers=[];
-  function load(){try{var d=JSON.parse(localStorage.getItem(KEY)||'null');if(d)return d;}catch(e){}return{text:'',time:'08:00',interval:30,count:4,on:true};}
-  function save(d){try{localStorage.setItem(KEY,JSON.stringify(d));}catch(e){}}
+  var KEY='farshad_reminder_v1';var timers=[];
+  function normDate(s){if(!s)return '';var t=String(s).replace(/[۰-۹]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(d);});var m=t.match(/(\d{4})[\/-](\d{1,2})[\/-](\d{1,2})/);if(!m)return s;return m[1]+'/'+m[2].padStart(2,'0')+'/'+m[3].padStart(2,'0');}
+  function faDate(s){return normDate(s).replace(/\d/g,function(x){return '۰۱۲۳۴۵۶۷۸۹'[x];});}
+  function load(){try{var d=JSON.parse(localStorage.getItem(KEY)||'null');if(Array.isArray(d))return d;if(d&&typeof d==='object')return [Object.assign({id:Date.now()},d)];}catch(e){}return[{id:Date.now(),text:'',time:'08:00',date:'',interval:30,count:4,on:true}];}
+  function save(a){try{localStorage.setItem(KEY,JSON.stringify(a));}catch(e){}}
   function fa(n){return String(n).replace(/\d/g,function(x){return '۰۱۲۳۴۵۶۷۸۹'[x];});}
-  function times(d){
-    var p=(d.time||'08:00').split(':');var hh=+p[0]||0,mm=+p[1]||0,out=[];
-    for(var i=0;i<d.count;i++){var t=new Date(2000,0,1,hh,mm+i*d.interval);
-      out.push(fa(String(t.getHours()).padStart(2,'0'))+':'+fa(String(t.getMinutes()).padStart(2,'0')));}
-    return out;
-  }
-  function baseAt(d,extraMin){
-    var p=(d.time||'08:00').split(':');var hh=+p[0]||0,mm=+p[1]||0;
-    var at=null;
-    if(d.date&&typeof parseServiceDate==='function'){
-      var iso=parseServiceDate(d.date);
-      if(iso)at=new Date(iso+'T00:00:00');
-    }
-    if(!at){at=new Date();at.setHours(hh,mm+extraMin,0,0);if(at<=new Date())at.setDate(at.getDate()+1);return at;}
-    at.setHours(hh,mm+extraMin,0,0);
-    return at;
-  }
-  function banner(text,n,count){
-    var b=document.getElementById('remBanner');
-    if(!b){
-      b=document.createElement('div');b.id='remBanner';
-      b.innerHTML='<div class="nico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15L6 16z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></div><div style="flex:1"><b>دفتر هوشمند فرشاد · یادآور</b><p></p><small></small></div>';
-      document.body.appendChild(b);
-    }
-    b.querySelector('p').textContent=text||'یادآور';
-    b.querySelector('small').textContent='الان';
-    requestAnimationFrame(function(){b.classList.add('show');});
-    if(navigator.vibrate)navigator.vibrate(120);
-    setTimeout(function(){b.classList.remove('show');},5200);
-  }
-  function fire(d,n){
-    banner(d.text,n,d.count);
+  function times(d){var p=(d.time||'08:00').split(':');var hh=+p[0]||0,mm=+p[1]||0,out=[];for(var i=0;i<d.count;i++){var t=new Date(2000,0,1,hh,mm+i*d.interval);out.push(fa(String(t.getHours()).padStart(2,'0'))+':'+fa(String(t.getMinutes()).padStart(2,'0')));}return out;}
+  function baseAt(d,extraMin){var p=(d.time||'08:00').split(':');var hh=+p[0]||0,mm=+p[1]||0;var at=null;if(d.date&&typeof parseServiceDate==='function'){var iso=parseServiceDate(normDate(d.date));if(iso)at=new Date(iso+'T00:00:00');}if(!at){at=new Date();at.setHours(hh,mm+extraMin,0,0);if(at<=new Date())at.setDate(at.getDate()+1);return at;}at.setHours(hh,mm+extraMin,0,0);return at;}
+  function banner(text){var b=document.getElementById('remBanner');if(!b){b=document.createElement('div');b.id='remBanner';b.innerHTML='<div class="nico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15L6 16z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></div><div style="flex:1"><b>دفتر هوشمند فرشاد · یادآور</b><p></p><small></small></div>';document.body.appendChild(b);}b.querySelector('p').textContent=text||'یادآور';b.querySelector('small').textContent='الان';requestAnimationFrame(function(){b.classList.add('show');});if(navigator.vibrate)navigator.vibrate(120);setTimeout(function(){b.classList.remove('show');},5200);}
+  function fire(d){banner(d.text);try{if('Notification' in window&&Notification.permission==='granted')new Notification('دفتر هوشمند فرشاد · یادآور',{body:d.text||'یادآور',tag:'farshad-reminder-'+d.id});}catch(e){}}
+  function remScheduleNative(list){
     try{
-      if('Notification' in window&&Notification.permission==='granted'){
-        new Notification('دفتر هوشمند فرشاد · یادآور',{body:d.text||'یادآور',tag:'farshad-reminder-'+n});
-      }
-    }catch(e){}
-  }
-  /* پل نسخه APK — Capacitor LocalNotifications.
-     وقتی برنامه به‌صورت APK اجرا شود، همین تنظیمات به نوتیف واقعی
-     گوشی تبدیل می‌شود و حتی با برنامه بسته هم سر ساعت می‌آید. */
-  function remScheduleNative(d){
-    try{
-      /* نسخه APK بومی: آلارم اندروید حتی با برنامه بسته */
       if(window.AndroidBridge&&typeof window.AndroidBridge.scheduleReminders==='function'){
-        var items=[];
-        if(d.on&&d.text){
-          for(var k=0;k<d.count;k++){
-            items.push({id:9100+k,at:baseAt(d,k*d.interval).getTime(),text:d.text});
-          }
-        }
-        window.AndroidBridge.scheduleReminders(JSON.stringify(items));
-        return true;
+        var items=[];list.forEach(function(d,idx){if(d.on&&d.text)for(var k=0;k<d.count;k++)items.push({id:9100+idx*10+k,at:baseAt(d,k*d.interval).getTime(),text:d.text});});
+        window.AndroidBridge.scheduleReminders(JSON.stringify(items));return true;
       }
-      var cap=window.Capacitor;
-      if(!cap||!cap.Plugins||!cap.Plugins.LocalNotifications)return false;
-      var LN=cap.Plugins.LocalNotifications;
-      LN.requestPermissions();
-      var ids=[];for(var i=0;i<24;i++)ids.push({id:9100+i});
-      LN.cancel({notifications:ids});
-      if(!d.on||!d.text)return true;
-      var list=[];
-      for(var k=0;k<d.count;k++){
-        list.push({id:9100+k,title:'دفتر هوشمند فرشاد · یادآور',body:d.text,schedule:{at:baseAt(d,k*d.interval),allowWhileIdle:true}});
-      }
-      LN.schedule({notifications:list});
-      return true;
+      var cap=window.Capacitor;if(!cap||!cap.Plugins||!cap.Plugins.LocalNotifications)return false;
+      var LN=cap.Plugins.LocalNotifications;LN.requestPermissions();
+      var ids=[];for(var i=0;i<200;i++)ids.push({id:9100+i});LN.cancel({notifications:ids});
+      var out=[];list.forEach(function(d,idx){if(d.on&&d.text)for(var k=0;k<d.count;k++)out.push({id:9100+idx*10+k,title:'دفتر هوشمند فرشاد · یادآور',body:d.text,schedule:{at:baseAt(d,k*d.interval),allowWhileIdle:true}});});
+      if(out.length)LN.schedule({notifications:out});return true;
     }catch(e){return false;}
   }
-  function schedule(){
-    timers.forEach(clearTimeout);timers=[];
-    var d=load();
-    remScheduleNative(d);
-    if(!d.on||!d.text)return;
-    for(var k=0;k<d.count;k++){
-      (function(k){
-        var at=baseAt(d,k*d.interval);
-        var delay=at-new Date();
-        if(delay<2147483647)timers.push(setTimeout(function(){fire(load(),k+1);schedule();},delay));
-      })(k);
-    }
-  }
+  function schedule(){timers.forEach(clearTimeout);timers=[];var list=load();remScheduleNative(list);list.forEach(function(d){if(!d.on||!d.text)return;for(var k=0;k<d.count;k++)(function(k){var delay=baseAt(d,k*d.interval)-new Date();if(delay>=0&&delay<2147483647)timers.push(setTimeout(function(){fire(d);schedule();},delay));})(k);});}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function chips(i,kind,vals,cur){return vals.map(function(v){var label=kind==='interval'?(v===30?'نیم ساعت':fa(v>=60?v/60:v)+(v>=60?' ساعت':' دقیقه')):fa(v)+' بار';return '<button class="notice-chip'+(cur===v?' on':'')+'" data-v="'+v+'" onclick="remPick(this,\''+kind+'\','+i+')" type="button">'+label+'</button>';}).join('');}
   function render(){
-    var d=load();
-    var ta=document.getElementById('remText');if(ta&&document.activeElement!==ta)ta.value=d.text||'';
-    var ti=document.getElementById('remTime');if(ti)ti.value=d.time||'08:00';
-    var rd=document.getElementById('remDate');if(rd&&document.activeElement!==rd)rd.value=d.date||'';
-    document.querySelectorAll('#remIntervalChips .notice-chip').forEach(function(c){c.classList.toggle('on',+c.dataset.v===d.interval);});
-    document.querySelectorAll('#remCountChips .notice-chip').forEach(function(c){c.classList.toggle('on',+c.dataset.v===d.count);});
-    var tg=document.getElementById('remToggle');if(tg)tg.classList.toggle('on',!!d.on);
-    var st=document.getElementById('remStatus');
-    if(st){
-      st.innerHTML=d.on
-        ? 'یادآور فعاله؛ نوتیف‌ها '+(d.date?('تاریخ <b>'+d.date+'</b> '):'')+'ساعت <b dir="ltr">'+times(d).join(' ، ')+'</b> میان ('+fa(d.count)+' بار، هر '+fa(d.interval)+' دقیقه).'+(d.text?'':'<br>متن یادآور رو بنویس و ذخیره کن.')
-        : 'یادآور خاموشه؛ نوتیفی نمیاد.';
-    }
+    var box=document.getElementById('remList');if(!box)return;var list=load();
+    box.innerHTML=list.map(function(d,i){
+      return '<div class="v56-rem-card"><div class="v56-rem-head"><b>یادآور '+(i+1)+'</b>'+(list.length>1?'<button class="v56-rem-del" onclick="remDelete('+i+')" type="button">حذف</button>':'')+'</div>'
+      +'<label class="rem-label">متن یادآور</label><textarea id="remText'+i+'" rows="2" placeholder="متن یادآور را بنویس…">'+esc(d.text)+'</textarea>'
+      +'<div class="v50-rem-dt"><div><label class="rem-label">تاریخ یادآور</label><input id="remDate'+i+'" type="text" inputmode="none" readonly onclick="openMemoryDatePicker(\'remDate'+i+'\')" placeholder="۱۴۰۵/۰۹/۲۱" value="'+esc(faDate(d.date))+'" autocomplete="off"></div>'
+      +'<div><label class="rem-label">ساعت یادآور</label><input id="remTime'+i+'" type="text" inputmode="numeric" dir="ltr" placeholder="23:48" value="'+esc(d.time||'08:00')+'" autocomplete="off"></div></div>'
+      +'<label class="rem-label">فاصله تکرار</label><div class="notice-chips">'+chips(i,'interval',[15,30,60,120],d.interval)+'</div>'
+      +'<label class="rem-label">تعداد تکرار</label><div class="notice-chips">'+chips(i,'count',[1,2,3,4,6],d.count)+'</div>'
+      +'<div class="set-row"><div class="set-txt"><b>فعال بودن یادآور</b><small>سر ساعت تنظیم‌شده نوتیف بیاید</small></div><button aria-label="فعال بودن یادآور" class="set-sw'+(d.on?' on':'')+'" onclick="remToggleFn('+i+')" type="button"></button></div>'
+      +'<button class="notice-add" onclick="remSave('+i+')" type="button">ذخیره یادآور</button>'
+      +'<button class="rem-test" onclick="remTest('+i+')" type="button">تست نوتیفیکیشن</button>'
+      +'<div class="rem-status">'+(d.on?('یادآور فعاله؛ نوتیف‌ها '+(d.date?('تاریخ <b>'+faDate(d.date)+'</b> '):'')+'ساعت <b dir="ltr">'+times(d).join(' ، ')+'</b> میان ('+fa(d.count)+' بار، هر '+fa(d.interval)+' دقیقه).'):'یادآور خاموشه؛ نوتیفی نمیاد.')+'</div></div>';
+    }).join('');
   }
-  window.remPick=function(el,kind){
-    var d=load();
-    if(kind==='interval')d.interval=+el.dataset.v;else d.count=+el.dataset.v;
-    save(d);render();schedule();
-  };
-  window.remToggleFn=function(){var d=load();d.on=!d.on;save(d);render();schedule();};
-  window.remSave=function(){
-    var d=load();
-    var ta=document.getElementById('remText');if(ta)d.text=ta.value.trim();
-    var ti=document.getElementById('remTime');if(ti&&ti.value)d.time=ti.value;
-    var rd=document.getElementById('remDate');if(rd)d.date=rd.value.trim();
-    d.on=true;save(d);render();schedule();
-    try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();}catch(e){}
-    banner('یادآور ذخیره شد؛ ساعت '+times(d).join('، '),1,d.count);
-  };
-  window.remTest=function(){
-    var d=load();
-    var ta=document.getElementById('remText');if(ta&&ta.value.trim())d.text=ta.value.trim();
-    try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();}catch(e){}
-    fire(d,1);
-  };
-  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){render();schedule();});
-  else{render();schedule();}
+  function readCard(list,i){var d=list[i];var ta=document.getElementById('remText'+i);if(ta)d.text=ta.value.trim();var ti=document.getElementById('remTime'+i);if(ti&&ti.value)d.time=ti.value;var rd=document.getElementById('remDate'+i);if(rd)d.date=normDate(rd.value.trim());return d;}
+  window.remAdd=function(){var list=load();list.forEach(function(_,i){readCard(list,i);});list.push({id:Date.now(),text:'',time:'08:00',date:'',interval:30,count:4,on:true});save(list);render();schedule();};
+  window.remDelete=function(i){var list=load();list.splice(i,1);if(!list.length)list=[{id:Date.now(),text:'',time:'08:00',date:'',interval:30,count:4,on:true}];save(list);render();schedule();};
+  window.remPick=function(el,kind,i){var list=load();readCard(list,i);if(kind==='interval')list[i].interval=+el.dataset.v;else list[i].count=+el.dataset.v;save(list);render();schedule();};
+  window.remToggleFn=function(i){var list=load();readCard(list,i);list[i].on=!list[i].on;save(list);render();schedule();};
+  window.remSave=function(i){var list=load();var d=readCard(list,i);d.on=true;save(list);render();schedule();try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();}catch(e){}banner('یادآور ذخیره شد؛ ساعت '+times(d).join('، '));};
+  window.remTest=function(i){var list=load();var d=readCard(list,i);try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();}catch(e){}fire(d);};
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){render();schedule();});else{render();schedule();}
 })();
 </script>
 
