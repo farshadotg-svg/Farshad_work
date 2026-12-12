@@ -3713,7 +3713,7 @@ html body[class] #noticeList .notice .txt,html body[class] #noticeList .notice-t
 <div class="set-card set-about">
 <div class="f-mark">F</div>
 <p>FARSHAD SMART NOTEBOOK</p>
-<div class="ver">نسخه ۵۷ • ساخته‌شده با ❤️ برای فرشاد</div>
+<div class="ver">نسخه ۵۸ • ساخته‌شده با ❤️ برای فرشاد</div>
 </div>
 </section>
 <section class="page" id="page-cloud"><div class="card v50-cloud">
@@ -3939,7 +3939,7 @@ if(!keys.length){el.innerHTML='<div class="empty">هنوز سرویسی ثبت �
 const monthGroups=[];const monthSeen={};
 keys.forEach((day,idx)=>{const mk=toJalali(day).slice(0,7);if(!monthSeen[mk]){monthSeen[mk]={key:mk,days:[],html:[]};monthGroups.push(monthSeen[mk])}monthSeen[mk].days.push(day);monthSeen[mk].html.push(dayCards[idx])});
 el.innerHTML=monthGroups.map(g=>{const parts=g.key.split('/');const mName=(typeof jalaliMonths!=='undefined'?jalaliMonths[+parts[1]-1]:parts[1])+' '+String(parts[0]).replace(/\d/g,c=>'۰۱۲۳۴۵۶۷۸۹'[c]);const mSum=g.days.reduce((s,d)=>s+total(dayRecords(d)),0);const openMonth=window.__v50OpenMonths&&window.__v50OpenMonths.has(target+':'+g.key);
-return `<div class="v50-month${openMonth?' open':''}"><div class="v50-month-head" onclick="v50ToggleMonth(this,${jsArg(target+':'+g.key)})"><span class="v50-dia"></span><span class="t">${esc(mName)}</span><span class="sum"><span>جمع ماه: ${enNum(mSum)} تومان</span><span class="v56-month-count">${faNum(g.days.filter(d=>dayRecords(d).length).length)} روز و ${faNum(g.days.reduce((a,d)=>a+countTrips(dayRecords(d)),0))} سرویس ثبت‌شده</span></span><span class="v50-chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div><div class="v50-month-days">${g.html.join('')}</div></div>`}).join('');
+return `<div class="v50-month${openMonth?' open':''}"><div class="v50-month-head" onclick="v50ToggleMonth(this,${jsArg(target+':'+g.key)})"><span class="v50-dia"></span><span class="t">${esc(mName)}</span><span class="sum"><span class="v58-sum">جمع ماه: <b>${enNum(mSum)} تومان</b></span><span class="v56-month-count">${faNum(g.days.filter(d=>dayRecords(d).length).length)} روز و ${faNum(g.days.reduce((a,d)=>a+countTrips(dayRecords(d)),0))} سرویس ثبت‌شده</span></span><span class="v50-chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div><div class="v50-month-days">${g.html.join('')}</div></div>`}).join('');
 refreshInvoiceIndicators()}
 function v50ToggleMonth(head,key){window.__v50OpenMonths=window.__v50OpenMonths||new Set();const box=head.parentElement;const open=box.classList.toggle('open');if(open)window.__v50OpenMonths.add(key);else window.__v50OpenMonths.delete(key)}
 function serviceHTML(r){return `<div class="service ${r.ignored?'ignored-service':''}"><div class="service-title"><span class="service-title-name">${faNum(r.count)} سرویس ${esc(r.customer)} از ${esc(r.source)}</span>${r.ignored?'<span class="ignored-tag">نادیده گرفته شده</span>':''}</div><div class="service-info"><div class="service-mainline"><div class="service-calc"><span class="num-chip source-chip">${esc(r.source||'—')}</span><span class="num-chip total-amount">${enNum(r.count*r.price)}</span><span class="num-chip">تعداد ${faNum(r.count)}</span></div></div>${r.description?`<div class="service-description">یادداشت: ${esc(r.description)}</div>`:''}</div><div class="service-actions service-actions-icons"><button type="button" class="service-action-icon" onclick="editService(${jsArg(r.id)})" title="ویرایش سرویس" aria-label="ویرایش سرویس"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 4 4 4"/><path d="M4 20l4.2-.8L19 8.4a2.1 2.1 0 0 0-3-3L5.2 16.2 4 20Z"/></svg></button><button type="button" class="service-action-icon ${r.paid?'paid':'unpaid'}" onclick="togglePaid(${jsArg(r.id)})" title="${r.paid?'پرداخت شده؛ برای تغییر وضعیت بزنید':'پرداخت نشده؛ برای تغییر وضعیت بزنید'}" aria-label="${r.paid?'پرداخت شده؛ تغییر وضعیت':'پرداخت نشده؛ تغییر وضعیت'}">${r.paid?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 6v5c0 5-3.4 8.2-7 10-3.6-1.8-7-5-7-10V6l7-3Z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h15a2 2 0 0 1 2 2v9H5a2 2 0 0 1-2-2v-9Z"/><path d="M3 9V6a2 2 0 0 1 2-2h12"/><path d="M16 13h4"/><circle cx="16" cy="13" r=".5"/></svg>'}</button><button type="button" class="service-action-icon" onclick="showServiceDetails(${jsArg(r.id)})" title="جزئیات سرویس" aria-label="جزئیات سرویس">ⓘ</button><button type="button" class="service-action-icon service-share-invoice" data-invoice-service="${esc(r.id)}" onclick="shareServiceInvoice(${jsArg(r.id)})" title="ارسال و اشتراک‌گذاری فاکتور" aria-label="ارسال و اشتراک‌گذاری فاکتور"><span class="invoice-presence-dot" aria-hidden="true"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7Z"/><path d="M22 2 11 13"/></svg></button><button type="button" class="service-action-icon danger" onclick="deleteService(${jsArg(r.id)})" title="حذف سرویس" aria-label="حذف سرویس"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="m19 6-1 14H6L5 6"/><path d="M10 11v5M14 11v5"/></svg></button></div></div>`}
@@ -8968,6 +8968,58 @@ html body[class] .v57-rem-actions button,html body[class] .v57-rem-actions butto
 <style id="v57-fix7">
 html body[class] #page-cloud#page-cloud button.primary,html body[class] #page-cloud#page-cloud .v50-btn-grid button{font-size:11.5px!important;padding:0 4px!important;gap:5px!important}
 html body[class] #page-settings#page-settings .v57-rem-actions button{font-size:10.5px!important;padding:0 2px!important}
+</style>
+
+<style id="v58-month-day-preview">
+/* v58: month/day pixel-match preview-month-header.html */
+html body[class] .v50-month.v50-month{position:relative!important;background:linear-gradient(180deg,rgba(17,21,42,.88),rgba(11,14,26,.88))!important;background-image:linear-gradient(180deg,rgba(17,21,42,.88),rgba(11,14,26,.88))!important;border:1px solid rgba(217,181,108,.5)!important;border-radius:24px!important;padding:16px 14px!important;margin:14px 0!important;color:#f2f5f9!important}
+html body[class].light .v50-month.v50-month{background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(253,250,255,.94))!important;background-image:linear-gradient(180deg,rgba(255,255,255,.94),rgba(253,250,255,.94))!important;border-color:#e6def5!important;color:#26304a!important}
+html body[class] .v50-month.v50-month::before{content:''!important;display:block!important;position:absolute!important;top:0!important;right:12%!important;left:12%!important;height:2px!important;background:linear-gradient(90deg,transparent,#e8c77f,transparent)!important}
+html body[class] .v50-month-head{display:flex!important;flex-wrap:wrap!important;align-items:center!important;gap:12px 10px!important;padding:0!important;min-height:0!important}
+html body[class] .v50-month-head .t{order:1!important;font-size:17px!important;font-weight:bold!important;color:#f4d48f!important;white-space:nowrap!important;line-height:20px!important}
+html body[class].light .v50-month-head .t{color:#8c682b!important}
+html body[class] .v50-month-head .v50-dia{display:block!important;order:2!important;width:9px!important;height:9px!important;background:#e8c77f!important;transform:rotate(45deg)!important;box-shadow:0 0 10px #e8c77f!important;flex:none!important}
+html body[class] .v50-month-head::after{content:''!important;display:block!important;order:3!important;flex:1!important;height:1px!important;background:linear-gradient(90deg,#d9b56c,transparent)!important;min-width:30px!important}
+html body[class] .v50-month-head .v50-chev,html body[class] .v50-month-days .dayhead .v50-chev{order:4!important;width:28px!important;height:28px!important;border-radius:50%!important;background:linear-gradient(110deg,#f4d48f,#c79649)!important;background-image:linear-gradient(110deg,#f4d48f,#c79649)!important;border:0!important;color:#172333!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:none!important;box-shadow:none!important}
+html body[class] .v50-month-head .v50-chev svg,html body[class] .v50-month-days .dayhead .v50-chev svg{width:14px!important;height:14px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.6!important;stroke-linecap:round!important}
+html body[class] .v50-month-head .sum{order:5!important;width:100%!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;margin:0!important;text-align:right!important;line-height:1.4!important}
+html body[class] .v50-month-head .sum .v58-sum{font-size:13.5px!important;line-height:17px!important;white-space:nowrap!important;color:inherit!important}
+html body[class] .v50-month-head .v58-sum b{color:#f4d48f!important;font-weight:bold!important}
+html body[class].light .v50-month-head .v58-sum b{color:#8c682b!important}
+html body[class] .v56-month-count{display:inline-flex!important;align-items:center!important;gap:6px!important;border:1px solid rgba(217,181,108,.65)!important;border-radius:999px!important;padding:5px 13px!important;font-size:12.5px!important;color:#e8c77f!important;background:rgba(217,181,108,.08)!important;white-space:nowrap!important;line-height:15px!important}
+html body[class].light .v56-month-count{color:#8c682b!important;background:#fdf6e3!important}
+html body[class] .v50-month-days{padding:0!important}
+html body[class] .v50-month-days .day.day{background:linear-gradient(180deg,rgba(30,36,68,.85),rgba(17,21,42,.85))!important;background-image:linear-gradient(180deg,rgba(30,36,68,.85),rgba(17,21,42,.85))!important;border:1px solid rgba(217,181,108,.4)!important;border-radius:20px!important;padding:14px!important;margin:12px -14px 0!important;color:#f2f5f9!important}
+html body[class].light .v50-month-days .day.day{background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(253,250,255,.94))!important;background-image:linear-gradient(180deg,rgba(255,255,255,.94),rgba(253,250,255,.94))!important;border-color:#e6def5!important;color:#26304a!important}
+html body[class] .v50-month-days .dayhead{display:flex!important;flex-wrap:wrap!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;width:100%!important;padding:0!important;margin:0!important;background:transparent!important;background-image:none!important;border:0!important;box-shadow:none!important;color:inherit!important;font-family:inherit!important}
+html body[class] .v50-month-days .v51-day-date{flex:none!important}
+html body[class] .v50-month-days .v51-day-date strong{font-size:15px!important;font-weight:bold!important;white-space:nowrap!important;color:inherit!important;line-height:18px!important}
+html body[class] .v50-month-days .daymoney{margin-inline-start:auto!important;flex:none!important;font-size:15px!important;font-weight:bold!important;color:#f4d48f!important;white-space:nowrap!important;line-height:18px!important;text-align:left!important}
+html body[class].light .v50-month-days .daymoney{color:#8c682b!important}
+html body[class] .v50-month-days .v51-day-pills{flex-basis:100%!important;display:flex!important;justify-content:space-between!important;gap:8px!important;margin-top:0!important}
+html body[class] .v50-month-days .v51-pill{border:1px solid rgba(217,181,108,.65)!important;border-radius:999px!important;padding:4px 13px!important;font-size:12.5px!important;color:#e8c77f!important;background:transparent!important;white-space:nowrap!important;line-height:15px!important}
+html body[class].light .v50-month-days .v51-pill{color:#8c682b!important;background:#fdf6e3!important}
+html body[class] .v50-month-days .daydetails{padding:0!important;margin:0!important;background:transparent!important;background-image:none!important;border:0!important}
+html body[class] .v50-month-days .service.service{background:rgba(255,255,255,.05)!important;background-image:none!important;border:1px solid #ffffff1e!important;border-radius:16px!important;padding:12px!important;margin-top:10px!important;color:inherit!important}
+html body[class].light .v50-month-days .service.service{background:rgba(255,255,255,.85)!important;border-color:#e3d3ae!important}
+html body[class] .v50-month-days .service-title{font-size:14px!important;line-height:2!important;color:inherit!important}
+html body[class] .v50-month-days .service-calc{display:flex!important;gap:8px!important;margin-top:8px!important;flex-wrap:wrap!important}
+html body[class] .v50-month-days .service .num-chip{display:inline-flex!important;align-items:center!important;justify-content:center!important;height:32px!important;border:1px solid rgba(217,181,108,.55)!important;border-radius:11px!important;padding:0 13px!important;font-size:12.5px!important;color:#f4d48f!important;background:transparent!important;white-space:nowrap!important;line-height:1!important}
+html body[class].light .v50-month-days .service .num-chip{color:#8c682b!important;background:#fdf6e3!important}
+html body[class] .v50-month-days .daily-total{display:flex!important;gap:8px!important;margin:10px 0 0!important}
+html body[class] .v50-month-days .daily-total>div{flex:1!important;background:rgba(255,255,255,.05)!important;background-image:none!important;border:1px solid #ffffff1e!important;border-radius:16px!important;padding:12px 4px!important;text-align:center!important;color:inherit!important}
+html body[class].light .v50-month-days .daily-total>div{background:rgba(255,255,255,.85)!important;border-color:#e3d3ae!important}
+
+html body[class] #daysList .v50-month-head .sum>span.v58-sum,html body[class] #memoryList .v50-month-head .sum>span.v58-sum{font-size:13.5px!important;line-height:17px!important}
+html body[class]:not(.light) #daysList .v50-month-days .day,html body[class]:not(.light) #memoryList .v50-month-days .day{background:linear-gradient(180deg,rgba(30,36,68,.85),rgba(17,21,42,.85))!important;background-image:linear-gradient(180deg,rgba(30,36,68,.85),rgba(17,21,42,.85))!important}
+html body[class].light #daysList .v50-month-days .day,html body[class].light #memoryList .v50-month-days .day{background:linear-gradient(180deg,rgba(255,255,255,.94),rgba(253,250,255,.94))!important;background-image:linear-gradient(180deg,rgba(255,255,255,.94),rgba(253,250,255,.94))!important}
+html body[class]:not(.light) #daysList .v50-month-days .service,html body[class]:not(.light) #memoryList .v50-month-days .service{background:rgba(255,255,255,.05)!important;background-image:none!important}
+html body[class].light #daysList .v50-month-days .service,html body[class].light #memoryList .v50-month-days .service{background:rgba(255,255,255,.85)!important;background-image:none!important}
+html body[class] #daysList .daymoney,html body[class] #memoryList .daymoney{background:none!important;background-image:none!important;-webkit-text-fill-color:currentColor!important}
+
+html body[class] #daysList .dayhead .v50-chev,html body[class] #memoryList .dayhead .v50-chev{order:3!important}
+html body[class] #daysList .v51-day-pills,html body[class] #memoryList .v51-day-pills{order:4!important}
+html body[class] #daysList .dayhead,html body[class] #memoryList .dayhead{background:transparent!important;background-image:none!important}
 </style>
 </body>
 </html>
