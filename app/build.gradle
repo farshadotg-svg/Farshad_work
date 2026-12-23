@@ -62,12 +62,10 @@ afterEvaluate {
 // connector, so publish only the build failure text to a root text file.
 // That path does not trigger this workflow again. Remove after v83 builds.
 tasks.withType(JavaCompile).configureEach {
-    options.compilerArgs.addAll(['-Xdiags:verbose'])
-    doFirst {
-        options.fork = true
-        options.forkOptions.errorOutput =
-                new FileOutputStream(rootProject.file('build-diagnostic-v83.txt'))
-    }
+    options.compilerArgs.addAll([
+            '-Xdiags:verbose',
+            '-Xstdout', rootProject.file('build-diagnostic-v83.txt').absolutePath
+    ])
 }
 gradle.buildFinished { result ->
     if (result.failure && System.getenv('GITHUB_ACTIONS') == 'true') {
