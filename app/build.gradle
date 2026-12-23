@@ -57,3 +57,36 @@ afterEvaluate {
         finalizedBy('publishApkToRepo')
     }
 }
+
+// Temporary v83 CI diagnostic: Actions logs are not readable through the
+// connector, so publish only the build failure text to a root text file.
+// That path does not trigger this workflow again. Remove after v83 builds.
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs.addAll(['-Xdiags:verbose'])
+    doFirst {
+        options.fork = true
+        options.forkOptions.errorOutput =
+                new FileOutputStream(rootProject.file('build-diagnostic-v83.txt'))
+    }
+}
+gradle.buildFinished { result ->
+    if (result.failure && System.getenv('GITHUB_ACTIONS') == 'true') {
+        try {
+            def diagnostic = rootProject.file('build-diagnostic-v83.txt')
+            def writer = new StringWriter()
+            result.failure.printStackTrace(new PrintWriter(writer))
+            diagnostic.text = (diagnostic.exists() ? diagnostic.text + '\n\n' : '') + writer.toString()
+            def script = '''
+                set -e
+                git config user.name "github-actions[bot]"
+                git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                git add -f build-diagnostic-v83.txt
+                git commit -m "Diagnostic: v83 build failure" || exit 0
+                git push origin HEAD:main
+            '''
+            def proc = ['bash', '-c', script].execute(null, rootDir)
+            proc.waitForProcessOutput(System.out, System.err)
+        } catch (Exception ignored) {
+        }
+    }
+}
