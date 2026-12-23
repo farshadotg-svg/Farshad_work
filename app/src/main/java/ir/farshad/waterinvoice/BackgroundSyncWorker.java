@@ -114,9 +114,10 @@ public class BackgroundSyncWorker extends Worker {
             int totalPhotos = queued.meta.optInt("totalPhotos", photoCount);
             final String committedGeneration = generation;
             final int totalChunks = chunks.size();
+            final DocumentReference baseRef = base;
 
             Tasks.await(db.runTransaction((Transaction.Function<Void>) transaction -> {
-                DocumentSnapshot current = transaction.get(base);
+                DocumentSnapshot current = transaction.get(baseRef);
                 String currentGeneration = generationOf(current);
                 String currentState = remoteStateOf(current);
                 if (!sameState(currentState, queued.expectedState())
@@ -139,7 +140,7 @@ public class BackgroundSyncWorker extends Worker {
                 update.put("backupManifest", manifest);
                 update.put("updatedAt", FieldValue.serverTimestamp());
                 update.put("schemaVersion", 5);
-                transaction.set(base, update, com.google.firebase.firestore.SetOptions.merge());
+                transaction.set(baseRef, update, com.google.firebase.firestore.SetOptions.merge());
                 return null;
             }), 30, TimeUnit.SECONDS);
 
