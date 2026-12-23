@@ -98,6 +98,16 @@ if (System.getenv('GITHUB_ACTIONS') == 'true') {
         }
         logging.addStandardErrorListener(captureDiagnostic)
         logging.addStandardOutputListener(captureDiagnostic)
+        def wrapper = rootProject.file('javac-diagnostic-wrapper.sh')
+        wrapper.text = '#!/bin/bash\n' +
+                '"' + System.getProperty('java.home') + '/bin/javac" "$@" 2> >(tee -a "' +
+                diagnosticFile.absolutePath + '" >&2)\n' +
+                'exit ${PIPESTATUS[0]}\n'
+        wrapper.setExecutable(true)
+        tasks.withType(JavaCompile).configureEach {
+            options.fork = true
+            options.forkOptions.executable = wrapper.absolutePath
+        }
     } catch (Throwable ignored) {
     }
 }
