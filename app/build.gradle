@@ -85,20 +85,28 @@ if (System.getenv('GITHUB_ACTIONS') == 'true') {
     try {
         def diagnosticFile = rootProject.file('build-diagnostic-v83.txt')
         diagnosticFile.text = 'diagnostic capture started\n'
-        def wrapper = rootProject.file('javac-diagnostic-wrapper.sh')
-        wrapper.text = '#!/bin/bash\n' +
-                'tmp=$(mktemp)\n' +
-                '"' + System.getProperty('java.home') + '/bin/javac" "$@" 2>"$tmp"\n' +
-                'code=$?\n' +
-                'cat "$tmp" >> "' + diagnosticFile.absolutePath + '"\n' +
-                'cat "$tmp" >&2\n' +
-                'rm -f "$tmp"\n' +
-                'exit $code\n'
-        wrapper.setExecutable(true)
         tasks.withType(JavaCompile).configureEach {
             doFirst {
-                options.fork = true
-                options.forkOptions.executable = wrapper.absolutePath
+                try {
+                    def androidJar = new File(System.getenv('ANDROID_HOME'),
+                            'platforms/android-35/android.jar')
+                    def cmd = [System.getProperty('java.home') + '/bin/javac',
+                               '-encoding', 'UTF-8', '-Xmaxerrs', '100',
+                               '-source', '8', '-target', '8',
+                               '-bootclasspath', androidJar.absolutePath,
+                               '-cp', classpath.asPath,
+                               '-d', destinationDirectory.asFile.get().absolutePath]
+                    cmd.addAll(source.files.collect { it.absolutePath })
+                    def proc = cmd.execute()
+                    def out = new StringBuffer()
+                    def err = new StringBuffer()
+                    proc.waitForProcessOutput(out, err)
+                    diagnosticFile.append('manual javac exit=' + proc.exitValue() + '\n')
+                    diagnosticFile.append(err.toString())
+                    diagnosticFile.append(out.toString())
+                } catch (Throwable t) {
+                    diagnosticFile.append('manual javac capture failed: ' + t + '\n')
+                }
             }
         }
     } catch (Throwable ignored) {
