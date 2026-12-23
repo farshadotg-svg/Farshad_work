@@ -42,6 +42,9 @@ import androidx.credentials.exceptions.GetCredentialException;
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
+import com.google.firebase.auth.AuthCredential;
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.GoogleAuthProvider;
 
 import org.json.JSONObject;
 
@@ -96,6 +99,7 @@ public class MainActivity extends FragmentActivity {
     @Override public void onCreate(Bundle state) {
         super.onCreate(state);
         credentialManager = CredentialManager.create(this);
+        BackgroundSyncStore.enqueuePeriodic(this);
         ReminderReceiver.ensureChannel(this);
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
                 != android.content.pm.PackageManager.PERMISSION_GRANTED) {
@@ -145,7 +149,18 @@ public class MainActivity extends FragmentActivity {
         prompt.authenticate(promptInfo);
     }
 
-    @Override protected void onResume() { super.onResume(); }
+    @Override protected void onResume() {
+        super.onResume();
+        notifyBackgroundSyncState();
+    }
+
+    private void notifyBackgroundSyncState() {
+        if (webView == null) return;
+        String state = BackgroundSyncStore.stateJson(this);
+        webView.post(() -> webView.evaluateJavascript(
+                "window.onBackgroundSyncState && window.onBackgroundSyncState("
+                        + JSONObject.quote(state) + ");", null));
+    }
 
     @Override protected void onUserLeaveHint() { super.onUserLeaveHint(); }
 
@@ -252,6 +267,7 @@ public class MainActivity extends FragmentActivity {
             @Override public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
                 installNativeGoogleSignInOverride();
+                notifyBackgroundSyncState();
             }
         });
         webView.loadUrl("file:///android_asset/index.html");
@@ -279,14 +295,24 @@ public class MainActivity extends FragmentActivity {
             " const ref = window.fbDb.collection('users').doc(u.uid);" +
             " const snap = await ref.get();" +
             " if (snap.exists) {" +
-            "  if (await window.appConfirm('برای این حساب، پشتیبان ابری پیدا شد. اطلاعات ابری جایگزین اطلاعات فعلی این گوشی شود؟\\nتأیید = بازیابی از ابر\\nلغو = نگه‌داشتن اطلاعات گوشی و بارگذاری آن به ابر')) {" +
-            "   const d = snap.data(); records = Array.isArray(d.records) ? d.records : [];" +
-            "   localStorage.setItem(STORE, JSON.stringify(records));" +
-            "   if (Array.isArray(d.customers)) localStorage.setItem('waterServiceCustomers_v1', JSON.stringify(d.customers));" +
-            "   if (d.customerPhones && typeof d.customerPhones === 'object') { customerPhones = d.customerPhones; localStorage.setItem('waterServiceCustomerPhones_v1', JSON.stringify(customerPhones)); }" +
-            "   render(); alert('اطلاعات ابری بازیابی شد.');" +
-            "  } else { await syncCloud(true); }" +
-            " } else { await syncCloud(true); alert('اتصال انجام شد و اطلاعات فعلی در حساب گوگل ذخیره شد.'); }" +
+            "  const d = snap.data();" +
+            "  const generation = d.backupManifest && d.backupManifest.generation || (Array.isArray(d.records) ? 'legacy' : null);" +
+            "  if (await window.appConfirm('برای این حساب پشتیبان ابری پیدا شد. اطلاعات ابری جایگزین اطلاعات فعلی این گوشی شود؟\\nتأیید = بازیابی از ابر\\nلغو = بارگذاری اطلاعات این گوشی در ابر')) {" +
+            "   setCloudStatus('در حال دریافت و بررسی پشتیبان ابری...');" +
+            "   const cloudData = await cloudDownloadSnapshot(u.uid, d);" +
+            "   await cloudApplySnapshot(cloudData); cloudWarnRestoreNotes(cloudData);" +
+            "   localStorage.setItem(cloudSeenKey(u.uid), generation || '');" +
+            "   setCloudStatus('بازیابی کامل شد؛ داده‌ها و ' + cloudData.invoicePhotos.length + ' عکس فاکتور دریافت شدند.');" +
+            "   alert('بازیابی اطلاعات و عکس‌های فاکتور انجام شد.');" +
+            "  } else {" +
+            "   localStorage.setItem(cloudSeenKey(u.uid), generation || '');" +
+            "   await syncCloud(true);" +
+            "  }" +
+            " } else {" +
+            "  localStorage.removeItem(cloudSeenKey(u.uid));" +
+            "  await syncCloud(true);" +
+            " }" +
+            " if (window.queueBackgroundSyncNow) window.queueBackgroundSyncNow();" +
             "};" +
             "window.googleSignIn = async function() {" +
             " try {" +
@@ -800,9 +826,21 @@ public class MainActivity extends FragmentActivity {
         try {
             GoogleIdTokenCredential googleCredential =
                     GoogleIdTokenCredential.createFrom(((CustomCredential) credential).getData());
-            webView.post(() -> webView.evaluateJavascript(
-                    "window.onNativeGoogleSignInSuccess && window.onNativeGoogleSignInSuccess("
-                            + JSONObject.quote(googleCredential.getIdToken()) + ");", null));
+            String idToken = googleCredential.getIdToken();
+            AuthCredential firebaseCredential = GoogleAuthProvider.getCredential(idToken, null);
+            FirebaseAuth.getInstance().signInWithCredential(firebaseCredential)
+                    .addOnCompleteListener(task -> {
+                        if (task.isSuccessful()) {
+                            BackgroundSyncStore.markState(this, "idle", "");
+                            BackgroundSyncStore.enqueue(this);
+                        } else {
+                            BackgroundSyncStore.markState(this, "needs_sign_in",
+                                    "ورود پس‌زمینه کامل نشد؛ یک بار داخل برنامه وارد حساب گوگل شو.");
+                        }
+                        webView.post(() -> webView.evaluateJavascript(
+                                "window.onNativeGoogleSignInSuccess && window.onNativeGoogleSignInSuccess("
+                                        + JSONObject.quote(idToken) + ");", null));
+                    });
         } catch (Exception e) {
             sendAuthError(e.getMessage());
         }
@@ -831,6 +869,27 @@ public class MainActivity extends FragmentActivity {
             if ("camera".equals(mode) || "gallery".equals(mode)) {
                 nextInvoicePickerMode = mode;
             }
+        }
+
+        @JavascriptInterface public boolean queueBackgroundSync(String payload, String metaJson) {
+            return BackgroundSyncStore.queue(MainActivity.this, payload, metaJson);
+        }
+
+        @JavascriptInterface public void clearBackgroundSync(String queueId) {
+            BackgroundSyncStore.clearIfQueueId(MainActivity.this, queueId);
+        }
+
+        @JavascriptInterface public String getBackgroundSyncState() {
+            return BackgroundSyncStore.stateJson(MainActivity.this);
+        }
+
+        @JavascriptInterface public void requestBackgroundSync() {
+            BackgroundSyncStore.enqueue(MainActivity.this);
+        }
+
+        @JavascriptInterface public void clearBackgroundSyncAndSignOut() {
+            BackgroundSyncStore.clearAll(MainActivity.this);
+            FirebaseAuth.getInstance().signOut();
         }
 
         @JavascriptInterface public void saveTextFile(String filename, String content, String mimeType) {

@@ -10,14 +10,16 @@ android {
         applicationId 'ir.farshad.waterinvoice'
         minSdk 23
         targetSdk 28
-        versionCode 3
-        versionName '1.2'
+        versionCode 83
+        versionName '8.3'
     }
 }
 
 dependencies {
     implementation platform('com.google.firebase:firebase-bom:34.18.0')
     implementation 'com.google.firebase:firebase-auth'
+    implementation 'com.google.firebase:firebase-firestore'
+    implementation 'androidx.work:work-runtime:2.9.1'
     implementation 'androidx.credentials:credentials:1.3.0'
     implementation 'androidx.credentials:credentials-play-services-auth:1.3.0'
     implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
@@ -39,7 +41,7 @@ tasks.register('publishApkToRepo') {
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -f Hi-Farshad.apk backup-before-v83/Hi-Farshad.apk
-            git commit -m "APK: Hi Farshad v49 (direct download)" || exit 0
+            git commit -m "APK: Hi Farshad v83 (direct download)" || exit 0
             git push origin HEAD:main
         '''
         def proc = ['bash', '-c', script].execute(null, rootDir)

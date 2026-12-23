@@ -110,6 +110,55 @@ for marker in required:
 if 'id="app-select-popup-script"' in html:
     raise SystemExit("Duplicate app-select popup layer unexpectedly exists in source.")
 
+# Closed-app background sync (v83): expose the notice/reminder renderers so a
+# restored snapshot can refresh them, then inject the Android queue bridge.
+# The pattern-lock key is deliberately never read by the injected snapshot.
+notice_anchor = "window.noticeSetType=function(t,el)"
+if html.count(notice_anchor) != 1:
+    raise SystemExit("Notice renderer anchor changed; refusing an unsafe background-sync patch.")
+html = html.replace(
+    notice_anchor,
+    "window.__farshadRenderNotices=render;\n  " + notice_anchor,
+    1,
+)
+reminder_anchor = "window.remAdd=function()"
+if html.count(reminder_anchor) != 1:
+    raise SystemExit("Reminder renderer anchor changed; refusing an unsafe background-sync patch.")
+html = html.replace(
+    reminder_anchor,
+    "window.__farshadRenderReminders=function(){render();schedule();};\n  " + reminder_anchor,
+    1,
+)
+
+background_sync_js = Path("scripts/background-sync-injection.js").read_text(encoding="utf-8")
+if "</script" in background_sync_js.lower():
+    raise SystemExit("Background-sync injection must not contain a closing script tag.")
+background_sync_block = (
+    '\n<script id="farshad-background-sync-v83">\n'
+    + background_sync_js
+    + "\n</script>\n"
+)
+if 'id="farshad-background-sync-v83"' not in html:
+    if "</body>" in html:
+        # v83 contains earlier closing tags from appended layers; the bridge
+        # must run after every app script, so insert before the last one.
+        head, tail = html.rsplit("</body>", 1)
+        html = head + background_sync_block + "</body>" + tail
+    else:
+        html += background_sync_block
+
+for marker in [
+    'id="farshad-background-sync-v83"',
+    "bridge.queueBackgroundSync(payloadJson, JSON.stringify(meta))",
+    "snapshot.notices = extras.notices",
+    "snapshot.reminders = extras.reminders",
+    "snapshot.settings = extras.settings",
+]:
+    if marker not in html:
+        raise SystemExit(f"Background-sync injection is missing: {marker}")
+if "farshad_app_pattern_hash_v1" in background_sync_js:
+    raise SystemExit("Pattern lock must not be included in background sync.")
+
 path.write_text(html, encoding="utf-8")
 
 # Build compatibility: optional presentation patches are maintained separately.
