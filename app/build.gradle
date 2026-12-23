@@ -21,7 +21,7 @@ dependencies {
     implementation 'com.google.firebase:firebase-firestore'
     implementation 'com.google.android.gms:play-services-tasks:18.2.0'
     implementation 'androidx.work:work-runtime:2.9.1'
-    implementation 'com.google.guava:listenablefuture:1.0'
+    implementation 'com.google.guava:guava:32.1.2-android'
     implementation 'androidx.credentials:credentials:1.3.0'
     implementation 'androidx.credentials:credentials-play-services-auth:1.3.0'
     implementation 'com.google.android.libraries.identity.googleid:googleid:1.1.1'
@@ -61,57 +61,3 @@ afterEvaluate {
 
 
 
-// Temporary v83 CI diagnostic. Remove after v83 builds.
-gradle.buildFinished { result ->
-    if (result.failure && System.getenv('GITHUB_ACTIONS') == 'true') {
-        try {
-            def diagnostic = rootProject.file('build-diagnostic-v83.txt')
-            def writer = new StringWriter()
-            result.failure.printStackTrace(new PrintWriter(writer))
-            diagnostic.text = (diagnostic.exists() ? diagnostic.text + '\n\n' : '') + writer.toString()
-            def script = '''
-                set -e
-                git config user.name "github-actions[bot]"
-                git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-                git add -f build-diagnostic-v83.txt
-                git commit -m "Diagnostic: v83 build failure" || exit 0
-                git push origin HEAD:main
-            '''
-            def proc = ['bash', '-c', script].execute(null, rootDir)
-            proc.waitForProcessOutput(System.out, System.err)
-        } catch (Throwable ignored) {
-        }
-    }
-}
-if (System.getenv('GITHUB_ACTIONS') == 'true') {
-    try {
-        def diagnosticFile = rootProject.file('build-diagnostic-v83.txt')
-        diagnosticFile.text = 'diagnostic capture started ' + System.currentTimeMillis() + '\n'
-        tasks.withType(JavaCompile).configureEach {
-            doFirst {
-                try {
-                    def androidJar = new File(System.getenv('ANDROID_HOME'),
-                            'platforms/android-35/android.jar')
-                    def cmd = [System.getProperty('java.home') + '/bin/javac',
-                               '-encoding', 'UTF-8', '-Xmaxerrs', '100',
-                               '-source', '8', '-target', '8',
-                               '-bootclasspath', androidJar.absolutePath,
-                               '-cp', classpath.asPath,
-                               '-d', destinationDirectory.asFile.get().absolutePath]
-                    cmd.addAll(source.files.collect { it.absolutePath })
-                    def proc = cmd.execute()
-                    def out = new StringBuffer()
-                    def err = new StringBuffer()
-                    proc.waitForProcessOutput(out, err)
-                    diagnosticFile.append('classpath=' + classpath.asPath + '\n')
-                    diagnosticFile.append('manual javac exit=' + proc.exitValue() + '\n')
-                    diagnosticFile.append(err.toString())
-                    diagnosticFile.append(out.toString())
-                } catch (Throwable t) {
-                    diagnosticFile.append('manual javac capture failed: ' + t + '\n')
-                }
-            }
-        }
-    } catch (Throwable ignored) {
-    }
-}
