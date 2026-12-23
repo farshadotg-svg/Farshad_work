@@ -61,22 +61,6 @@ afterEvaluate {
 // Temporary v83 CI diagnostic: Actions logs are not readable through the
 // connector, so publish only the build failure text to a root text file.
 // That path does not trigger this workflow again. Remove after v83 builds.
-if (System.getenv('GITHUB_ACTIONS') == 'true') {
-    def diagnosticFile = rootProject.file('build-diagnostic-v83.txt')
-    diagnosticFile.text = ''
-    def captureDiagnostic = { CharSequence chunk ->
-        def text = chunk.toString()
-        if (text.contains('error:') || text.contains('.java:') ||
-                text.contains('FAILED') || text.contains('What went wrong')) {
-            diagnosticFile.append(text)
-        }
-    }
-    try {
-        logging.addStandardErrorListener(captureDiagnostic)
-        logging.addStandardOutputListener(captureDiagnostic)
-    } catch (Exception ignored) {
-    }
-}
 gradle.buildFinished { result ->
     if (result.failure && System.getenv('GITHUB_ACTIONS') == 'true') {
         try {
@@ -94,7 +78,26 @@ gradle.buildFinished { result ->
             '''
             def proc = ['bash', '-c', script].execute(null, rootDir)
             proc.waitForProcessOutput(System.out, System.err)
-        } catch (Exception ignored) {
+        } catch (Throwable ignored) {
         }
+    }
+}
+if (System.getenv('GITHUB_ACTIONS') == 'true') {
+    try {
+        def diagnosticFile = rootProject.file('build-diagnostic-v83.txt')
+        diagnosticFile.text = 'diagnostic capture started\n'
+        def captureDiagnostic = { chunk ->
+            try {
+                def text = chunk.toString()
+                if (text.contains('error:') || text.contains('.java:') ||
+                        text.contains('FAILED') || text.contains('What went wrong')) {
+                    diagnosticFile.append(text)
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        logging.addStandardErrorListener(captureDiagnostic)
+        logging.addStandardOutputListener(captureDiagnostic)
+    } catch (Throwable ignored) {
     }
 }
