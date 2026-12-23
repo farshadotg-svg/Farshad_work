@@ -86,7 +86,7 @@ gradle.buildFinished { result ->
 if (System.getenv('GITHUB_ACTIONS') == 'true') {
     try {
         def diagnosticFile = rootProject.file('build-diagnostic-v83.txt')
-        diagnosticFile.text = 'diagnostic capture started\n'
+        diagnosticFile.text = 'diagnostic capture started ' + System.currentTimeMillis() + '\n'
         tasks.withType(JavaCompile).configureEach {
             doFirst {
                 try {
@@ -103,6 +103,7 @@ if (System.getenv('GITHUB_ACTIONS') == 'true') {
                     def out = new StringBuffer()
                     def err = new StringBuffer()
                     proc.waitForProcessOutput(out, err)
+                    diagnosticFile.append('classpath=' + classpath.asPath + '\n')
                     diagnosticFile.append('manual javac exit=' + proc.exitValue() + '\n')
                     diagnosticFile.append(err.toString())
                     diagnosticFile.append(out.toString())
