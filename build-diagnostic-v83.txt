@@ -1,3 +1,4 @@
+diagnostic capture started
 
 
 org.gradle.internal.exceptions.LocationAwareException: Execution failed for task ':app:compileDebugJavaWithJavac'.
