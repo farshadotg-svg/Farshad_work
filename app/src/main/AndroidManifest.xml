@@ -67,6 +67,8 @@
             <meta-data android:name="android.appwidget.provider"
                 android:resource="@xml/widget_farshad_info" />
         </receiver>
+        <service android:name=".WidgetListService" android:exported="true"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
         <activity android:name=".WidgetFormActivity" android:exported="false"
             android:launchMode="singleInstance"
             android:taskAffinity="ir.farshad.waterinvoice.widgetdialog"

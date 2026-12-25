@@ -9,57 +9,98 @@ import android.widget.RemoteViewsService;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Scrollable widget service list. Declared in the manifest with
+ * BIND_REMOTEVIEWS (its absence was why the list sat on "Loading...").
+ * Rows: undone first, deduped by service id; layout by width tier
+ * (0 narrow, 1 medium, 2 full) passed from the provider.
+ */
 public class WidgetListService extends RemoteViewsService {
     @Override
     public RemoteViewsFactory onGetViewFactory(Intent intent) {
-        return new Factory(getApplicationContext());
+        int tier = intent != null ? intent.getIntExtra("tier", 2) : 2;
+        return new Factory(getApplicationContext(), tier);
     }
 
     static class Factory implements RemoteViewsFactory {
         private final Context context;
-        private JSONArray services = new JSONArray();
+        private final int tier;
+        private List<JSONObject> items = new ArrayList<>();
 
-        Factory(Context c) { context = c; }
+        Factory(Context c, int tier) { context = c; this.tier = tier; }
 
         @Override public void onCreate() { reload(); }
         @Override public void onDataSetChanged() { reload(); }
-        @Override public void onDestroy() {}
-        @Override public int getCount() { return services.length(); }
-        @Override public RemoteViews getLoadingView() { return new RemoteViews(context.getPackageName(), R.layout.widget_row); }
+        @Override public void onDestroy() { items.clear(); }
+        @Override public int getCount() { return items.size(); }
+        @Override public RemoteViews getLoadingView() { return null; }
         @Override public int getViewTypeCount() { return 1; }
-        @Override public long getItemId(int position) { return position; }
-        @Override public boolean hasStableIds() { return false; }
+        @Override public long getItemId(int position) {
+            return items.get(position).optString("id").hashCode();
+        }
+        @Override public boolean hasStableIds() { return true; }
 
-        private void reload() { try { services = WidgetStore.services(context); } catch (Exception e) { services = new JSONArray(); } }
+        private void reload() {
+            List<JSONObject> out = new ArrayList<>();
+            try {
+                JSONArray services = WidgetStore.services(context);
+                Set<String> seen = new HashSet<>();
+                for (int pass = 0; pass < 2; pass++) {
+                    for (int i = 0; i < services.length(); i++) {
+                        JSONObject o = services.optJSONObject(i);
+                        if (o == null) continue;
+                        if (o.optBoolean("done") != (pass == 1)) continue;
+                        String id = o.optString("id");
+                        if (!id.isEmpty() && !seen.add(id)) continue;
+                        out.add(o);
+                    }
+                }
+            } catch (Exception ignored) {}
+            items = out;
+        }
 
         @Override
         public RemoteViews getViewAt(int position) {
-            JSONObject o = services.optJSONObject(position);
-            RemoteViews rv = new RemoteViews(context.getPackageName(), R.layout.widget_row);
-            if (o == null) return rv;
+            JSONObject o = items.get(position);
+            RemoteViews rv = new RemoteViews(context.getPackageName(),
+                    tier == 2 ? R.layout.widget_row : R.layout.widget_row_narrow);
             boolean done = o.optBoolean("done");
             String id = o.optString("id");
 
             rv.setTextViewText(R.id.row_name, o.optString("customer"));
-            String sub = o.optString("source");
-            String day = o.optString("day");
-            rv.setTextViewText(R.id.row_sub,
-                    (sub.isEmpty() ? "" : sub + " · ") + (day.isEmpty() ? "امروز" : day));
-            rv.setTextViewText(R.id.row_price, WidgetStore.en(o.optLong("price")));
-            rv.setTextViewText(R.id.row_share,
-                    WidgetStore.en(WidgetStore.shareOf(context, o.optLong("price"))));
+            if (tier == 2) {
+                String sub = o.optString("source");
+                String day = o.optString("day");
+                rv.setTextViewText(R.id.row_sub,
+                        (sub.isEmpty() ? "" : sub + " · ")
+                                + (day.isEmpty() ? "امروز" : day));
+                rv.setTextViewText(R.id.row_price, WidgetStore.en(o.optLong("price")));
+                rv.setTextViewText(R.id.row_share,
+                        WidgetStore.en(WidgetStore.shareOf(context, o.optLong("price"))));
+            } else if (tier == 1) {
+                rv.setTextViewText(R.id.row_sub,
+                        WidgetStore.en(o.optLong("price")) + " · "
+                                + WidgetStore.en(WidgetStore.shareOf(context, o.optLong("price"))));
+            } else {
+                rv.setTextViewText(R.id.row_sub,
+                        WidgetStore.en(o.optLong("price")) + " تومان");
+            }
             rv.setTextViewText(R.id.row_tick, done ? "✓" : "");
             rv.setInt(R.id.row_tick, "setBackgroundResource",
                     done ? R.drawable.widget_tick_done : R.drawable.widget_tick_empty);
-            int dim = done ? Color.argb(140, 255, 255, 255) : Color.WHITE;
-            rv.setTextColor(R.id.row_name, dim);
+            rv.setTextColor(R.id.row_name,
+                    done ? Color.argb(140, 255, 255, 255) : Color.WHITE);
 
             Intent tick = new Intent();
             tick.putExtra("serviceId", id);
             tick.putExtra("rowAction", "tick");
             rv.setOnClickFillInIntent(R.id.row_tick, tick);
 
-            // Hidden centre touch zone (~2.5cm, nothing drawn) -> edit/delete
             Intent centre = new Intent();
             centre.putExtra("serviceId", id);
             centre.putExtra("rowAction", "centre");

@@ -196,22 +196,26 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
                 showNext ? View.VISIBLE : View.GONE);
 
         // ---- static rows ----
-        int shown = Math.min(rowsFit, ordered.size());
-        // Samsung launcher keeps previously added rows across updates;
-        // clear first so rows never accumulate/duplicate and every tick
-        // PendingIntent is fresh.
-        rv.removeAllViews(R.id.widget_rows);
-        for (int i = 0; i < shown; i++) {
-            rv.addView(R.id.widget_rows,
-                    rowViews(context, widgetId, ordered.get(i), narrow, medium));
-        }
-        rv.setViewVisibility(R.id.widget_empty,
-                ordered.isEmpty() ? View.VISIBLE : View.GONE);
-        int hidden = ordered.size() - shown;
+        // Scrollable collection list. Unique data per widget+tier so the
+        // launcher rebinds the factory when the width tier changes.
+        Intent svc = new Intent(context, WidgetListService.class);
+        svc.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);
+        svc.putExtra("tier", narrow ? 0 : medium ? 1 : 2);
+        svc.setData(Uri.parse("farshad://list/" + widgetId + "/"
+                + (narrow ? 0 : medium ? 1 : 2)));
+        rv.setRemoteAdapter(R.id.widget_list, svc);
+        rv.setEmptyView(R.id.widget_list, R.id.widget_empty);
+        // One mutable template; each row fills in serviceId/rowAction.
+        Intent tpl = new Intent(context, FarshadWidgetProvider.class);
+        tpl.setAction(ACTION_TICK);
+        tpl.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);
+        tpl.setData(Uri.parse("farshad://template/" + widgetId));
+        rv.setPendingIntentTemplate(R.id.widget_list,
+                PendingIntent.getBroadcast(context, 3000 + widgetId, tpl,
+                        PendingIntent.FLAG_UPDATE_CURRENT
+                                | PendingIntent.FLAG_MUTABLE));
         rv.setTextViewText(R.id.widget_counter,
-                "\u200F" + done + " از " + services.length() + " سرویس انجام شد"
-                        + (hidden > 0 ? " · +" + hidden + " دیگر" : "")
-                        + "\u200F");
+                "\u200F" + done + " از " + ordered.size() + " سرویس انجام شد\u200F");
 
         mgr.updateAppWidget(widgetId, rv);
     }
