@@ -71,13 +71,19 @@ public final class WidgetStore {
         saveServices(c, out);
     }
 
-    /** Queue a ledger operation; MainActivity merges it into the app ledger on open. */
+    /**
+     * Apply a ledger operation immediately: written into the shared ledger
+     * mirror and the retained cloud payload, uploaded by WorkManager with the
+     * app closed. The ops list only lets the WebView import the same record
+     * into its localStorage whenever it next opens; nothing waits for that.
+     */
     public static void queuePending(Context c, JSONObject op) {
         JSONArray a;
         try { a = new JSONArray(prefs(c).getString(KEY_PENDING, "[]")); }
         catch (Exception e) { a = new JSONArray(); }
         a.put(op);
-        prefs(c).edit().putString(KEY_PENDING, a.toString()).apply();
+        prefs(c).edit().putString(KEY_PENDING, a.toString()).commit();
+        BackgroundSyncStore.applyWidgetOp(c, op);
     }
 
     public static String pendingJson(Context c) {

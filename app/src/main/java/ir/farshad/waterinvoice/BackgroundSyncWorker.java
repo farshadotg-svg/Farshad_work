@@ -152,7 +152,8 @@ public class BackgroundSyncWorker extends Worker {
                 } catch (Exception ignored) {
                 }
             }
-            BackgroundSyncStore.markUploaded(context, queued.queueId(), generation);
+            BackgroundSyncStore.markUploaded(context, queued.queueId(), generation,
+                    queued.expectedState());
             return Result.success();
         } catch (Exception e) {
             if (generation != null && base != null) {

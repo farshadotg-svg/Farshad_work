@@ -10,8 +10,8 @@ android {
         applicationId 'ir.farshad.waterinvoice'
         minSdk 23
         targetSdk 28
-        versionCode 100
-        versionName '10.0'
+        versionCode 101
+        versionName '10.1'
     }
 }
 
@@ -35,15 +35,15 @@ tasks.register('publishApkToRepo') {
     doLast {
         def script = '''
             set -e
-            mkdir -p backup-before-v100
-            if [ ! -f backup-before-v100/Hi-Farshad.apk ] && [ -f Hi-Farshad.apk ]; then
-              cp Hi-Farshad.apk backup-before-v100/Hi-Farshad.apk
+            mkdir -p backup-before-v101
+            if [ ! -f backup-before-v101/Hi-Farshad.apk ] && [ -f Hi-Farshad.apk ]; then
+              cp Hi-Farshad.apk backup-before-v101/Hi-Farshad.apk
             fi
             cp app/build/outputs/apk/debug/app-debug.apk Hi-Farshad.apk
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add -f Hi-Farshad.apk backup-before-v100/Hi-Farshad.apk
-            git commit -m "APK: Hi Farshad v100 (direct download)" || exit 0
+            git add -f Hi-Farshad.apk backup-before-v101/Hi-Farshad.apk
+            git commit -m "APK: Hi Farshad v101 (direct download)" || exit 0
             git push origin HEAD:main
         '''
         def proc = ['bash', '-c', script].execute(null, rootDir)

@@ -179,6 +179,7 @@ public class MainActivity extends FragmentActivity {
             " });" +
             " if(typeof persist==='function')persist();else localStorage.setItem('waterServiceLedger_v1',JSON.stringify(records));" +
             " AndroidBridge.clearWidgetPending();" +
+            " if(AndroidBridge.setLedgerMirror)AndroidBridge.setLedgerMirror(JSON.stringify(records));" +
             "}" +
             "var goal=(typeof dailyGoalVal==='function')?dailyGoalVal():0;" +
             "var pct=33.3333;try{var s=(typeof shareSetting==='function')?shareSetting():'1/3';" +
@@ -895,6 +896,10 @@ public class MainActivity extends FragmentActivity {
 
         @JavascriptInterface public String getWidgetPending() {
             return WidgetStore.pendingJson(MainActivity.this);
+        }
+
+        @JavascriptInterface public void setLedgerMirror(String recordsJson) {
+            BackgroundSyncStore.setLedgerMirror(MainActivity.this, recordsJson);
         }
 
         @JavascriptInterface public void clearWidgetPending() {

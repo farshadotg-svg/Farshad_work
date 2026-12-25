@@ -12,6 +12,7 @@ import androidx.work.OneTimeWorkRequest;
 import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
 
+import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.File;
@@ -33,6 +34,8 @@ final class BackgroundSyncStore {
 
     private static final String PREFS = "farshad_background_sync";
     private static final String PAYLOAD_FILE = "background-sync-payload.json";
+    private static final String TEMPLATE_FILE = "background-sync-template.json";
+    private static final String LEDGER_FILE = "ledger-mirror.json";
     private static final String ONE_TIME_WORK = "farshad-background-sync";
     private static final String PERIODIC_WORK = "farshad-background-sync-periodic";
 
@@ -88,7 +91,9 @@ final class BackgroundSyncStore {
                 if (target.exists() && !target.delete()) return false;
                 if (!temp.renameTo(target)) return false;
 
+                writeFileAtomic(context, TEMPLATE_FILE, payload);
                 boolean saved = prefs(context).edit()
+                        .putString("templateMeta", meta.toString())
                         .putString("meta", meta.toString())
                         .putString("state", "queued")
                         .putString("stateMessage", "")
@@ -152,8 +157,11 @@ final class BackgroundSyncStore {
         synchronized (LOCK) {
             File file = payloadFile(context);
             if (file.exists()) file.delete();
+            File template = new File(context.getFilesDir(), TEMPLATE_FILE);
+            if (template.exists()) template.delete();
             prefs(context).edit()
                     .remove("meta")
+                    .remove("templateMeta")
                     .remove("blockedQueueId")
                     .remove("blockedRemoteState")
                     .putString("state", "idle")
@@ -164,7 +172,31 @@ final class BackgroundSyncStore {
     }
 
     static void markUploaded(Context context, String queueId, String generation) {
+        markUploaded(context, queueId, generation, null);
+    }
+
+    static void markUploaded(Context context, String queueId, String generation,
+                             String uploadedExpectedState) {
         synchronized (LOCK) {
+            try {
+                // Roll the expected remote state forward so a widget tick made
+                // while this upload was in flight can upload next, closed-app.
+                String[] metaKeys = {"meta", "templateMeta"};
+                for (String key : metaKeys) {
+                    String mj = prefs(context).getString(key, "");
+                    if (mj == null || mj.isEmpty()) continue;
+                    JSONObject m = new JSONObject(mj);
+                    String expected = m.optString("expectedState", "");
+                    String uploadedExpected = uploadedExpectedState == null
+                            ? "" : uploadedExpectedState;
+                    if ((queueId != null && queueId.equals(m.optString("queueId", "")))
+                            || uploadedExpected.equals(expected)) {
+                        m.put("expectedState", generation == null ? "" : generation);
+                        prefs(context).edit().putString(key, m.toString()).apply();
+                    }
+                }
+            } catch (Exception ignored) {
+            }
             prefs(context).edit()
                     .putString("lastUploadedQueueId", queueId == null ? "" : queueId)
                     .putString("lastUploadedGeneration", generation == null ? "" : generation)
@@ -227,6 +259,143 @@ final class BackgroundSyncStore {
         } catch (Exception e) {
             return "{\"state\":\"error\",\"message\":\"\"}";
         }
+    }
+
+
+    private static void writeFileAtomic(Context context, String name, String content)
+            throws Exception {
+        File temp = new File(context.getFilesDir(), name + ".tmp");
+        try (FileOutputStream out = new FileOutputStream(temp)) {
+            out.write(content.getBytes(StandardCharsets.UTF_8));
+            out.flush();
+            out.getFD().sync();
+        }
+        File target = new File(context.getFilesDir(), name);
+        if (target.exists() && !target.delete()) throw new Exception("replace failed");
+        if (!temp.renameTo(target)) throw new Exception("rename failed");
+    }
+
+    private static String readFile(Context context, String name) {
+        try {
+            File file = new File(context.getFilesDir(), name);
+            if (!file.isFile()) return null;
+            byte[] bytes = new byte[(int) file.length()];
+            int offset = 0;
+            try (FileInputStream in = new FileInputStream(file)) {
+                while (offset < bytes.length) {
+                    int read = in.read(bytes, offset, bytes.length - offset);
+                    if (read < 0) break;
+                    offset += read;
+                }
+            }
+            return offset == bytes.length
+                    ? new String(bytes, StandardCharsets.UTF_8) : null;
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** WebView mirrors its ledger here on every save; widget writes here directly. */
+    static void setLedgerMirror(Context context, String recordsJson) {
+        if (recordsJson == null || recordsJson.isEmpty()) return;
+        synchronized (LOCK) {
+            try {
+                new JSONArray(recordsJson);
+                writeFileAtomic(context, LEDGER_FILE, recordsJson);
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    private static JSONArray applyOpToRecords(JSONArray records, JSONObject op)
+            throws Exception {
+        String recordId = op.optString("recordId", "");
+        JSONArray out = new JSONArray();
+        JSONObject existing = null;
+        for (int i = 0; i < records.length(); i++) {
+            JSONObject r = records.optJSONObject(i);
+            if (r != null && recordId.equals(r.optString("id"))) existing = r;
+            else if (r != null) out.put(r);
+        }
+        if (!"remove".equals(op.optString("type"))) {
+            long now = System.currentTimeMillis();
+            JSONObject item = new JSONObject();
+            item.put("classification", existing != null
+                    ? existing.optString("classification", "دسته‌بندی نشده")
+                    : "دسته‌بندی نشده");
+            item.put("id", recordId);
+            item.put("customer", op.optString("customer", ""));
+            item.put("phone", existing != null ? existing.optString("phone", "") : "");
+            item.put("count", 1);
+            item.put("price", op.optLong("price", 0));
+            item.put("source", op.optString("source", ""));
+            item.put("date", op.optString("dateIso", ""));
+            item.put("description", op.optString("description", ""));
+            item.put("paid", existing != null && existing.optBoolean("paid"));
+            item.put("ignored", false);
+            item.put("createdAt", existing != null
+                    ? existing.optLong("createdAt", now) : now);
+            item.put("updatedAt", now);
+            out.put(item);
+        }
+        return out;
+    }
+
+    /**
+     * Apply a widget tick/edit/delete directly to the shared ledger mirror and
+     * to the retained cloud payload, then queue WorkManager. No app open needed:
+     * the record is in the ledger storage the WebView reads on next launch and
+     * the background worker uploads the updated payload while the app is closed.
+     * Returns false only when no cloud payload template exists yet (the app has
+     * never queued a sync since install); the op is still in the ledger mirror.
+     */
+    static boolean applyWidgetOp(Context context, JSONObject op) {
+        boolean queuedForCloud = false;
+        synchronized (LOCK) {
+            try {
+                String mirror = readFile(context, LEDGER_FILE);
+                JSONArray records = mirror == null
+                        ? new JSONArray() : new JSONArray(mirror);
+                writeFileAtomic(context, LEDGER_FILE,
+                        applyOpToRecords(records, op).toString());
+            } catch (Exception ignored) {
+            }
+            try {
+                Queued current = read(context);
+                String payloadJson = current != null ? current.payload
+                        : readFile(context, TEMPLATE_FILE);
+                String metaJson = current != null ? current.meta.toString()
+                        : prefs(context).getString("templateMeta", "");
+                if (payloadJson == null || metaJson == null || metaJson.isEmpty()) {
+                    return false;
+                }
+                JSONObject payload = new JSONObject(payloadJson);
+                JSONObject snapshot = payload.optJSONObject("snapshot");
+                if (snapshot == null) return false;
+                JSONArray records = snapshot.optJSONArray("records");
+                if (records == null) records = new JSONArray();
+                snapshot.put("records", applyOpToRecords(records, op));
+                String updated = payload.toString();
+                JSONObject meta = new JSONObject(metaJson);
+                meta.put("queueId", "w" + System.currentTimeMillis() + "-"
+                        + Integer.toHexString(updated.hashCode()));
+                meta.put("queuedAt", System.currentTimeMillis());
+                writeFileAtomic(context, PAYLOAD_FILE, updated);
+                writeFileAtomic(context, TEMPLATE_FILE, updated);
+                queuedForCloud = prefs(context).edit()
+                        .putString("meta", meta.toString())
+                        .putString("templateMeta", meta.toString())
+                        .putString("state", "queued")
+                        .putString("stateMessage", "")
+                        .remove("blockedQueueId")
+                        .remove("blockedRemoteState")
+                        .commit();
+            } catch (Exception ignored) {
+                queuedForCloud = false;
+            }
+        }
+        if (queuedForCloud) enqueue(context);
+        return queuedForCloud;
     }
 
     static void enqueue(Context context) {

@@ -290,7 +290,17 @@
     'water-accounting-theme-mode'
   ].concat(settingKeys).forEach(function (key) { relevantKeys[key] = true; });
 
+  function mirrorLedger() {
+    try {
+      if (typeof bridge.setLedgerMirror === 'function') {
+        bridge.setLedgerMirror(localStorage.getItem('waterServiceLedger_v1') || '[]');
+      }
+    } catch (e) {}
+  }
+  mirrorLedger();
+
   function markDirty(key) {
+    if (String(key) === 'waterServiceLedger_v1') mirrorLedger();
     if (!relevantKeys[String(key)] || window.cloudRestoreInProgress || applyingExtras) return;
     try { localStorage.setItem('farshad_bg_dirty', '1'); } catch (e) {}
     scheduleQueue(700);
@@ -348,9 +358,10 @@
     fbAuth.onAuthStateChanged(function (user) {
       if (!user) return;
       if (pendingState) applyBackgroundState(pendingState);
-      var dirty = false;
-      try { dirty = localStorage.getItem('farshad_bg_dirty') === '1'; } catch (e) {}
-      if (dirty) scheduleQueue(1000);
+      mirrorLedger();
+      // Always queue once after sign-in so a payload template exists for
+      // closed-app widget ticks to update and upload without opening the app.
+      scheduleQueue(1000);
     });
   }
 
