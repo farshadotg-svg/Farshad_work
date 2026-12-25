@@ -15,7 +15,9 @@ import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Home-screen widget, model 3 (smart): gross/share/goal/next + tick rows.
@@ -75,11 +77,15 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
         // Undone first (stable within each group) so the tickable rows are
         // the ones that fit in small sizes; done rows follow.
         List<JSONObject> ordered = new ArrayList<>();
+        Set<String> seenIds = new HashSet<>();
         for (int pass = 0; pass < 2; pass++) {
             for (int i = 0; i < services.length(); i++) {
                 JSONObject o = services.optJSONObject(i);
                 if (o == null) continue;
-                if (o.optBoolean("done") == (pass == 1)) ordered.add(o);
+                if (o.optBoolean("done") != (pass == 1)) continue;
+                String oid = o.optString("id");
+                if (!oid.isEmpty() && !seenIds.add(oid)) continue; // dedupe
+                ordered.add(o);
             }
         }
         for (int i = 0; i < services.length(); i++) {
@@ -132,8 +138,11 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
                 ? opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0) : 0;
         if (widthDp <= 0) widthDp = 320;   // first placement: assume 4 cells
         if (heightDp <= 0) heightDp = 240; // first placement: assume 3 cells
-        boolean narrow = widthDp < 250;    // 2 cells wide
-        if (narrow) rv.setTextViewText(R.id.widget_title, "ویجت فرشاد");
+        // Width tiers per approved preview: narrow <230, medium 230-309
+        // (share under price, no "هوشمند" label), full >=310.
+        boolean narrow = widthDp < 230;
+        boolean medium = !narrow && widthDp < 310;
+        if (narrow || medium) rv.setTextViewText(R.id.widget_title, "ویجت فرشاد");
 
         // Rows first: guarantee a target number of tickable rows for the
         // height, then add summary sections only while that target holds.
@@ -152,7 +161,7 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
             if (sectionH == H_CARDS && narrow) continue;
             // Subtitle only as a caption to the cards in tall sizes; never
             // on its own in a short widget just because it is cheap.
-            if (sectionH == H_SUBTITLE && (narrow || !showCards || heightDp < 300)) continue;
+            if (sectionH == H_SUBTITLE && (narrow || medium || !showCards || heightDp < 300)) continue;
             if (sectionH == H_GOAL && !goalEnabled) continue;
             int used = H_BASE
                     + (showSubtitle ? H_SUBTITLE : 0)
@@ -188,9 +197,13 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
 
         // ---- static rows ----
         int shown = Math.min(rowsFit, ordered.size());
+        // Samsung launcher keeps previously added rows across updates;
+        // clear first so rows never accumulate/duplicate and every tick
+        // PendingIntent is fresh.
+        rv.removeAllViews(R.id.widget_rows);
         for (int i = 0; i < shown; i++) {
             rv.addView(R.id.widget_rows,
-                    rowViews(context, widgetId, ordered.get(i), narrow));
+                    rowViews(context, widgetId, ordered.get(i), narrow, medium));
         }
         rv.setViewVisibility(R.id.widget_empty,
                 ordered.isEmpty() ? View.VISIBLE : View.GONE);
@@ -205,19 +218,21 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
 
 
     private static RemoteViews rowViews(Context context, int widgetId,
-                                        JSONObject o, boolean narrow) {
+                                        JSONObject o, boolean narrow, boolean medium) {
         // Narrow rows use their own layout: at 2-cell width the wide row's
         // price column + centre zone would squeeze the name to nothing.
         RemoteViews row = new RemoteViews(context.getPackageName(),
-                narrow ? R.layout.widget_row_narrow : R.layout.widget_row);
+                (narrow || medium) ? R.layout.widget_row_narrow : R.layout.widget_row);
         boolean done = o.optBoolean("done");
         String id = o.optString("id");
 
         row.setTextViewText(R.id.row_name, o.optString("customer"));
-        if (narrow) {
-            // Price under the name, in gold; no source/day/share lines.
-            row.setTextViewText(R.id.row_sub,
-                    WidgetStore.en(o.optLong("price")) + " تومان");
+        if (narrow || medium) {
+            // Price under the name, in gold; medium also shows the share.
+            row.setTextViewText(R.id.row_sub, medium
+                    ? WidgetStore.en(o.optLong("price")) + " · "
+                            + WidgetStore.en(WidgetStore.shareOf(context, o.optLong("price")))
+                    : WidgetStore.en(o.optLong("price")) + " تومان");
         } else {
             String sub = o.optString("source");
             String day = o.optString("day");
