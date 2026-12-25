@@ -3367,6 +3367,70 @@ body.light #page-home .today-summary .ts-stat b.ts-red{color:#b3372a}
 <button class="notice-chip" data-dur="date" onclick="noticeSetDur('date',this)" type="button">تا تاریخ مشخص</button>
 </div>
 <input id="noticeExpDate" type="text" inputmode="none" readonly onclick="openMemoryDatePicker('noticeExpDate')" placeholder="تاریخ پایان نمایش را انتخاب کن" autocomplete="off" style="display:none">
+<div class="set-row"><span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/></svg></span><div class="set-txt"><b>نمایش اطلاعیه‌ها</b><small>همه اطلاعیه‌ها با هم روشن و خاموش شوند</small></div><button aria-label="نمایش اطلاعیه‌ها" class="set-sw on" id="noticeShowToggle" onclick="noticeToggleShow()" type="button"></button></div>
+<div class="set-row"><span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg></span><div class="set-txt"><b>چشمک‌زن بودن آیکن‌ها</b><small>برای جلب توجه، آیکن اطلاعیه‌ها چشمک بزند</small></div><button aria-label="چشمک‌زن بودن آیکن‌ها" class="set-sw" id="noticeBlinkToggle" onclick="noticeToggleBlink()" type="button"></button></div>
+<button class="notice-add" onclick="noticeAdd()" type="button">＋ افزودن اطلاعیه</button>
+<div id="noticePanelList"></div>
+</div>
+
+<div class="set-card" id="reminderPanel">
+<div class="set-ghead"><span class="set-gico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 3h-15L6 16z"/><path d="M10 21a2.2 2.2 0 0 0 4 0"/></svg></span><h3>نوتیفیکیشن یادآور</h3></div>
+<p class="set-gsub">می‌توانی چند یادآور بسازی؛ هرکدام تاریخ و ساعت خودش را دارد.</p>
+<div id="remList"></div>
+</div>
+
+<div class="set-card">
+<div class="set-ghead"><span class="set-gico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="10" r="1.1"/><circle cx="12" cy="7.5" r="1.1"/><circle cx="15.5" cy="10" r="1.1"/><path d="M12 21a2.5 2.5 0 0 1 2.5-2.5H17a4 4 0 0 0 4-4"/></svg></span><h3>ظاهر برنامه</h3></div>
+<p class="set-gsub">تم و نمایش برنامه را اینجا تنظیم کن.</p>
+<div class="set-row"><div class="set-txt"><b>حالت نمایش</b><small>تم روز روشن و شفاف، تم شب تیره و چشم‌نواز</small></div></div>
+<div class="set-seg" id="setSegTheme">
+<button data-theme-mode="light" onclick="setAppThemeMode('light')" type="button"><b>☀ تم روز</b><small>روشن</small></button>
+<button data-theme-mode="dark" onclick="setAppThemeMode('dark')" type="button"><b>☾ تم شب</b><small>تیره</small></button>
+</div>
+<div class="set-status" id="themeSettingsStatus" aria-live="polite">تم روز</div>
+<div class="set-row">
+<span class="set-ico">✦</span>
+<div class="set-txt"><b>انیمیشن ستاره‌ها</b><small>ستاره‌های چشمک‌زن پس‌زمینه کهکشان</small></div>
+<button aria-label="انیمیشن ستاره‌ها" class="set-sw" id="setStars" onclick="toggleSetting('stars')" type="button"></button>
+</div>
+<div class="set-row"><span class="set-ico">A</span><div class="set-txt"><b>اندازه متن</b><small>برای خوانایی بهتر، متن‌ها بزرگ‌تر شوند</small></div></div>
+<div class="set-seg" id="setSegFont">
+<button data-v="normal" onclick="setFontVal('normal')" type="button"><b>معمولی</b></button>
+<button data-v="large" onclick="setFontVal('large')" type="button"><b>بزرگ</b></button>
+</div>
+</div>
+
+<div class="set-card">
+<div class="set-ghead"><span class="set-gico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6.5v11M15 8.8c-.6-.8-1.7-1.2-3-1.2-1.8 0-3 .9-3 2.2 0 3 6 1.6 6 4.2 0 1.3-1.3 2.2-3 2.2-1.4 0-2.6-.6-3.2-1.5"/></svg></span><h3>سهم، هدف و فاکتور</h3></div>
+<p class="set-gsub">پول، هدف روزانه و اطلاعاتی که روی فاکتور چاپ می‌شود.</p>
+<div class="set-row"><span class="set-ico">⅓</span><div class="set-txt"><b>سهم فرشاد</b><small>الان یک‌سوم (۳۳٪) است؛ در خانه، گزارش‌ها و فاکتور به‌روز می‌شود</small></div></div>
+<div class="set-seg" id="setSegShare">
+<button data-v="1/4" onclick="setShareVal('1/4')" type="button"><b>۲۵٪</b><small>یک‌چهارم</small></button>
+<button data-v="1/3" onclick="setShareVal('1/3')" type="button"><b>۳۳٪</b><small>یک‌سوم</small></button>
+<button data-v="1/2" onclick="setShareVal('1/2')" type="button"><b>۵۰٪</b><small>نصف</small></button>
+<button data-v="custom" onclick="setShareVal('custom')" type="button"><b>سفارشی</b><small>درصد خودت</small></button>
+</div>
+<div class="set-input-row" id="setCustomPct" style="display:none"><input class="set-input" id="setPctInput" inputmode="numeric" max="100" min="1" onchange="saveCustomPct(this)" type="number" value="40"><span>٪ از هر سرویس</span></div>
+<div class="set-row"><span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg></span><div class="set-txt"><b>هدف درآمد روزانه</b><small>یک نوار پیشرفت کوچک در صفحه خانه نشان داده می‌شود</small></div></div>
+<div class="set-input-row"><input class="set-input" id="setDailyGoal" inputmode="numeric" onchange="saveDailyGoal(this)" placeholder="مثلاً 12,000,000" type="text"><span>تومان در روز</span></div>
+<div class="set-row"><span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l1.5 4.5L8 10a12 12 0 0 0 6 6l1.5-2.5L20 15v4a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 3 6.2 2 2 0 0 1 5 4z"/></svg></span><div class="set-txt"><b>شماره تماس در فاکتور</b><small>روی فاکتور چاپی و تصویری، زیر نام برنامه نمایش داده می‌شود تا مشتری زنگ بزند</small></div></div>
+<input class="set-input" dir="ltr" id="setInvoicePhone" inputmode="tel" onchange="saveInvoicePhone(this)" placeholder="مثلاً 09123456789" style="text-align:right" type="tel">
+<div class="set-row"><span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12C3.5 9.5 7 5 12 5s8.5 4.5 9.5 7c-1 2.5-4.5 7-9.5 7S3.5 14.5 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg></span><div class="set-txt"><b>نمایش سهم فرشاد</b><small>سهم در خانه، گزارش‌ها و فاکتور دیده شود یا نه</small></div><button aria-label="نمایش سهم فرشاد" class="set-sw" id="setShowShare" onclick="toggleSetting('showShare')" type="button"></button></div>
+</div>
+
+<div class="set-card">
+<div class="set-ghead"><span class="set-gico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></span><h3>هوشمند</h3></div>
+<p class="set-gsub">کمک‌های خودکار برنامه؛ هر کدام را دوست نداری خاموش کن.</p>
+<div class="set-row"><span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h4l8 12h4"/><path d="M17 15l3 3-3 3"/><path d="M4 18h4l2.5-3.8M13.5 9.8L16 6h4"/><path d="M17 3l3 3-3 3"/></svg></span><div class="set-txt"><b>پیشنهادهای هوشمند</b><small>نام‌های شبیه هم که در دو دسته جدا افتاده‌اند را نشان بده</small></div><button aria-label="پیشنهادهای هوشمند" class="set-sw" id="setSmart" onclick="toggleSetting('smart')" type="button"></button></div>
+<div class="set-row"><span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18L9 6l5 12M5.8 14h6.4"/><path d="M15 18l2.5-7L20 18M16 15.5h3"/></svg></span><div class="set-txt"><b>یکسان‌سازی خودکار نام مشتری</b><small>«علی‌محمدی» و «علی محمدی» را یکی حساب کن و با همان املای قبلی ذخیره کن</small></div><button aria-label="یکسان‌سازی خودکار نام مشتری" class="set-sw" id="setCanon" onclick="toggleSetting('canon')" type="button"></button></div>
+<div class="set-row"><span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8A2 2 0 0 1 21 9.5V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><div class="set-txt"><b>دسته‌بندی خودکار</b><small>سرویس‌های جدید به‌صورت خودکار دسته‌بندی شوند</small></div><button aria-label="دسته‌بندی خودکار" class="set-sw" id="setAutoCat" onclick="toggleSetting('autoCat')" type="button"></button></div>
+</div>
+
+
+
+<div class="set-card" id="newFeaturesPanel">
+<div class="set-ghead"><span class="set-gico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/></svg></span><h3>قابلیت‌های جدید</h3></div>
+<p class="set-gsub">هر قابلیت را خواستی روشن یا خاموش کن.</p>
 <div class="set-row"><span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><div class="set-txt"><b>خلاصه امروز</b><small>خلاصه کار امروز در خانه</small></div><button aria-label="خلاصه امروز" class="set-sw" id="setFeatTodaySummary" onclick="toggleFeature('todaySummary')" type="button"></button></div>
 </div>
 
