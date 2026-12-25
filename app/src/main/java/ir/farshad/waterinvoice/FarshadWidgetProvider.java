@@ -5,16 +5,53 @@ import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Color;
 import android.net.Uri;
+import android.os.Bundle;
+import android.view.View;
 import android.widget.RemoteViews;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
-/** Home-screen widget, model 3 (smart): gross/share/goal/next + tick list. */
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Home-screen widget, model 3 (smart): gross/share/goal/next + tick rows.
+ *
+ * v103: rows are STATIC RemoteViews added directly to the widget layout.
+ * The old RemoteViews collection (ListView + WidgetListService) could sit on
+ * "Loading..." forever when the launcher never bound the service; static
+ * rows render with the widget itself, so there is no loading state at all.
+ * Each row carries its own tick / hidden-centre PendingIntent.
+ *
+ * Sizes: one layout, sections shown/hidden by the real widget size from
+ * AppWidgetManager options, and as many rows as fit are added:
+ *   2x2  header + next + 1-2 rows + counter (no cards/subtitle)
+ *   4x2  header + cards + 1-2 rows + counter
+ *   4x3  header + cards + goal + 2 rows + counter
+ *   4x4  everything + 3-4 rows
+ * Rows are guaranteed first (target by height); summary sections are
+ * added only while that row target still holds, so tickable rows are
+ * never squeezed out by the summary.
+ */
 public class FarshadWidgetProvider extends AppWidgetProvider {
     public static final String ACTION_TICK = "ir.farshad.waterinvoice.WIDGET_TICK";
     public static final String ACTION_CENTRE = "ir.farshad.waterinvoice.WIDGET_CENTRE";
+
+    /** Shared-prefs key (in WidgetStore.PREFS) for the daily-goal toggle. */
+    public static final String KEY_GOAL_ENABLED = "farshad_goal_enabled";
+
+    private static final int MAX_ROWS = 10;
+    // Height budget in dp, matching widget_farshad.xml / widget_row.xml.
+    private static final int H_BASE = 76;      // padding 20 + header 32
+                                               // + counter 18 + slack 6
+    private static final int H_SUBTITLE = 15;
+    private static final int H_CARDS = 64;     // incl. marginTop
+    private static final int H_GOAL = 29;      // bar + label row + margins
+    private static final int H_NEXT = 36;      // incl. marginTop
+    private static final int H_ROW = 54;       // 48 card + 6 gap
 
     @Override
     public void onUpdate(Context context, AppWidgetManager mgr, int[] ids) {
@@ -23,7 +60,7 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
 
     @Override
     public void onAppWidgetOptionsChanged(Context context, AppWidgetManager mgr, int id,
-                                          android.os.Bundle options) {
+                                          Bundle options) {
         updateOne(context, mgr, id);
     }
 
@@ -35,11 +72,20 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
         long gross = 0;
         int done = 0;
         String next = "";
+        // Undone first (stable within each group) so the tickable rows are
+        // the ones that fit in small sizes; done rows follow.
+        List<JSONObject> ordered = new ArrayList<>();
+        for (int pass = 0; pass < 2; pass++) {
+            for (int i = 0; i < services.length(); i++) {
+                JSONObject o = services.optJSONObject(i);
+                if (o == null) continue;
+                if (o.optBoolean("done") == (pass == 1)) ordered.add(o);
+            }
+        }
         for (int i = 0; i < services.length(); i++) {
             JSONObject o = services.optJSONObject(i);
             if (o == null) continue;
-            boolean ticked = o.optBoolean("done");
-            if (ticked) {
+            if (o.optBoolean("done")) {
                 done++;
                 if (today.equals(o.optString("dateIso"))) gross += o.optLong("price");
             } else if (next.isEmpty()) {
@@ -49,6 +95,8 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
         long share = WidgetStore.shareOf(context, gross);
         long goal = WidgetStore.goal(context);
         int pct = goal > 0 ? (int) Math.min(100, share * 100 / goal) : 0;
+        boolean goalEnabled = WidgetStore.prefs(context)
+                .getBoolean(KEY_GOAL_ENABLED, true);
 
         rv.setTextViewText(R.id.widget_gross, WidgetStore.en(gross));
         rv.setTextViewText(R.id.widget_share, WidgetStore.en(share));
@@ -58,8 +106,7 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
         rv.setProgressBar(R.id.widget_goal_bar, 100, pct, false);
         rv.setTextViewText(R.id.widget_next,
                 next.isEmpty() ? "سرویس بعدی: —" : "سرویس بعدی: " + next);
-        rv.setTextViewText(R.id.widget_counter,
-                "\u200F" + done + " از " + services.length() + " سرویس انجام شد\u200F");
+        // Counter text is set below, once the hidden-row count is known.
 
         // + opens the typing form
         Intent add = new Intent(context, WidgetFormActivity.class);
@@ -71,27 +118,143 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
         // Header tap opens the app
         Intent open = new Intent(context, MainActivity.class);
         open.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        rv.setOnClickPendingIntent(R.id.widget_title, PendingIntent.getActivity(
+        PendingIntent openPi = PendingIntent.getActivity(
                 context, 1002, open,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE));
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        rv.setOnClickPendingIntent(R.id.widget_title, openPi);
+        rv.setOnClickPendingIntent(R.id.widget_counter, openPi);
 
-        // Scrollable service list
-        Intent svc = new Intent(context, WidgetListService.class);
-        svc.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);
-        svc.setData(Uri.parse("farshad://widgetlist/" + widgetId));
-        rv.setRemoteAdapter(R.id.widget_list, svc);
-        rv.setEmptyView(R.id.widget_list, R.id.widget_empty);
+        // ---- size-adaptive sections + row count ----
+        Bundle opts = mgr.getAppWidgetOptions(widgetId);
+        int widthDp = opts != null
+                ? opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0) : 0;
+        int heightDp = opts != null
+                ? opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0) : 0;
+        if (widthDp <= 0) widthDp = 320;   // first placement: assume 4 cells
+        if (heightDp <= 0) heightDp = 240; // first placement: assume 3 cells
+        boolean narrow = widthDp < 250;    // 2 cells wide
+        if (narrow) rv.setTextViewText(R.id.widget_title, "ویجت فرشاد");
 
-        Intent tickTemplate = new Intent(context, FarshadWidgetProvider.class);
-        tickTemplate.setAction(ACTION_TICK);
-        tickTemplate.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);
-        tickTemplate.setData(Uri.parse("farshad://tick/" + widgetId));
-        rv.setPendingIntentTemplate(R.id.widget_list, PendingIntent.getBroadcast(
-                context, 2000 + widgetId, tickTemplate,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_MUTABLE));
+        // Rows first: guarantee a target number of tickable rows for the
+        // height, then add summary sections only while that target holds.
+        // (Summary sections together cost ~2 rows, so they must earn it.)
+        int targetRows = heightDp >= 330 ? 3 : heightDp >= 240 ? 2
+                : (narrow && heightDp >= 205) ? 2 : 1;
+        if (ordered.isEmpty()) targetRows = 0;
+        boolean showSubtitle = false, showCards = false;
+        boolean showGoal = false, showNext = false;
+        // Priority order differs by width: in 2x2 the "next service" line
+        // is the summary; in wide sizes the money cards + goal are.
+        int[] order = narrow
+                ? new int[]{H_NEXT, H_GOAL, H_CARDS, H_SUBTITLE}
+                : new int[]{H_CARDS, H_GOAL, H_NEXT, H_SUBTITLE};
+        for (int sectionH : order) {
+            if (sectionH == H_CARDS && narrow) continue;
+            // Subtitle only as a caption to the cards in tall sizes; never
+            // on its own in a short widget just because it is cheap.
+            if (sectionH == H_SUBTITLE && (narrow || !showCards || heightDp < 300)) continue;
+            if (sectionH == H_GOAL && !goalEnabled) continue;
+            int used = H_BASE
+                    + (showSubtitle ? H_SUBTITLE : 0)
+                    + (showCards ? H_CARDS : 0)
+                    + (showGoal ? H_GOAL : 0)
+                    + (showNext ? H_NEXT : 0)
+                    + sectionH;
+            if ((heightDp - used) / H_ROW >= targetRows) {
+                if (sectionH == H_SUBTITLE) showSubtitle = true;
+                else if (sectionH == H_CARDS) showCards = true;
+                else if (sectionH == H_GOAL) showGoal = true;
+                else showNext = true;
+            }
+        }
+        int usedFinal = H_BASE
+                + (showSubtitle ? H_SUBTITLE : 0)
+                + (showCards ? H_CARDS : 0)
+                + (showGoal ? H_GOAL : 0)
+                + (showNext ? H_NEXT : 0);
+        int rowsFit = Math.max(0, Math.min(MAX_ROWS, (heightDp - usedFinal) / H_ROW));
+        // Even at the 110dp minimum, show one row; the counter may clip on
+        // the very smallest launchers, the tick never does.
+        if (rowsFit < 1 && !ordered.isEmpty()) rowsFit = 1;
+
+        rv.setViewVisibility(R.id.widget_subtitle,
+                showSubtitle ? View.VISIBLE : View.GONE);
+        rv.setViewVisibility(R.id.widget_cards,
+                showCards ? View.VISIBLE : View.GONE);
+        rv.setViewVisibility(R.id.widget_goal_container,
+                showGoal ? View.VISIBLE : View.GONE);
+        rv.setViewVisibility(R.id.widget_next,
+                showNext ? View.VISIBLE : View.GONE);
+
+        // ---- static rows ----
+        int shown = Math.min(rowsFit, ordered.size());
+        for (int i = 0; i < shown; i++) {
+            rv.addView(R.id.widget_rows,
+                    rowViews(context, widgetId, ordered.get(i), narrow));
+        }
+        rv.setViewVisibility(R.id.widget_empty,
+                ordered.isEmpty() ? View.VISIBLE : View.GONE);
+        int hidden = ordered.size() - shown;
+        rv.setTextViewText(R.id.widget_counter,
+                "\u200F" + done + " از " + services.length() + " سرویس انجام شد"
+                        + (hidden > 0 ? " · +" + hidden + " دیگر" : "")
+                        + "\u200F");
 
         mgr.updateAppWidget(widgetId, rv);
-        mgr.notifyAppWidgetViewDataChanged(widgetId, R.id.widget_list);
+    }
+
+
+    private static RemoteViews rowViews(Context context, int widgetId,
+                                        JSONObject o, boolean narrow) {
+        // Narrow rows use their own layout: at 2-cell width the wide row's
+        // price column + centre zone would squeeze the name to nothing.
+        RemoteViews row = new RemoteViews(context.getPackageName(),
+                narrow ? R.layout.widget_row_narrow : R.layout.widget_row);
+        boolean done = o.optBoolean("done");
+        String id = o.optString("id");
+
+        row.setTextViewText(R.id.row_name, o.optString("customer"));
+        if (narrow) {
+            // Price under the name, in gold; no source/day/share lines.
+            row.setTextViewText(R.id.row_sub,
+                    WidgetStore.en(o.optLong("price")) + " تومان");
+        } else {
+            String sub = o.optString("source");
+            String day = o.optString("day");
+            row.setTextViewText(R.id.row_sub,
+                    (sub.isEmpty() ? "" : sub + " · ") + (day.isEmpty() ? "امروز" : day));
+            row.setTextViewText(R.id.row_price, WidgetStore.en(o.optLong("price")));
+            row.setTextViewText(R.id.row_share,
+                    WidgetStore.en(WidgetStore.shareOf(context, o.optLong("price"))));
+        }
+        row.setTextViewText(R.id.row_tick, done ? "✓" : "");
+        row.setInt(R.id.row_tick, "setBackgroundResource",
+                done ? R.drawable.widget_tick_done : R.drawable.widget_tick_empty);
+        row.setTextColor(R.id.row_name,
+                done ? Color.argb(140, 255, 255, 255) : Color.WHITE);
+
+        row.setOnClickPendingIntent(R.id.row_tick,
+                rowPendingIntent(context, widgetId, id, "tick"));
+        // Hidden centre touch zone -> edit/delete
+        row.setOnClickPendingIntent(R.id.row_centre,
+                rowPendingIntent(context, widgetId, id, "centre"));
+        return row;
+    }
+
+    private static PendingIntent rowPendingIntent(Context context, int widgetId,
+                                                  String serviceId, String action) {
+        Intent i = new Intent(context, FarshadWidgetProvider.class);
+        i.setAction(ACTION_TICK);
+        i.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);
+        i.putExtra("serviceId", serviceId);
+        i.putExtra("rowAction", action);
+        // Unique data per row/action so PendingIntents never collapse into
+        // each other (extras alone do not distinguish PendingIntents).
+        i.setData(Uri.parse("farshad://row/" + widgetId + "/"
+                + Uri.encode(serviceId) + "/" + action));
+        int requestCode = ("row" + widgetId + serviceId + action).hashCode();
+        return PendingIntent.getBroadcast(context, requestCode, i,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
     @Override

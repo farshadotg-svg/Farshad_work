@@ -9,6 +9,7 @@ import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -52,10 +53,17 @@ public class WidgetFormActivity extends Activity {
         customer = field(card, "نام مشتری را وارد کنید", false);
         source = field(card, "محل آب‌گیری را بنویس", false);
         price = field(card, "مبلغ را وارد کنید", true);
+        // Price digits read left-to-right with thousand separators, but the
+        // field itself aligns exactly like the others (start = right in RTL),
+        // so the whole form has one clean edge.
         price.setTextDirection(View.TEXT_DIRECTION_LTR);
-        price.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
         day = field(card, "روز را بنویس، مثلاً امروز یا فردا", false);
         description = field(card, "توضیحات را بنویس", false);
+        customer.setImeOptions(EditorInfo.IME_ACTION_NEXT);
+        source.setImeOptions(EditorInfo.IME_ACTION_NEXT);
+        price.setImeOptions(EditorInfo.IME_ACTION_NEXT);
+        day.setImeOptions(EditorInfo.IME_ACTION_NEXT);
+        description.setImeOptions(EditorInfo.IME_ACTION_DONE);
 
         price.addTextChangedListener(new TextWatcher() {
             private boolean busy;
@@ -64,12 +72,25 @@ public class WidgetFormActivity extends Activity {
             @Override public void afterTextChanged(Editable e) {
                 if (busy) return;
                 busy = true;
-                String digits = e.toString().replaceAll("[^0-9]", "");
+                String raw = e.toString();
+                int cursor = price.getSelectionStart();
+                String digits = digitsOnly(raw);
+                if (digits.length() > 12) digits = digits.substring(0, 12);
                 String out = digits.isEmpty() ? ""
                         : String.format(Locale.US, "%,d", Long.parseLong(digits));
-                if (!out.equals(e.toString())) {
+                if (!out.equals(raw)) {
+                    // Keep the cursor after the same number of digits it
+                    // was after before reformatting (separators shift it).
+                    int digitsBefore = digitsOnly(
+                            raw.substring(0, Math.max(0, Math.min(cursor, raw.length()))))
+                            .length();
                     price.setText(out);
-                    price.setSelection(out.length());
+                    int pos = 0, seen = 0;
+                    while (pos < out.length() && seen < digitsBefore) {
+                        if (Character.isDigit(out.charAt(pos))) seen++;
+                        pos++;
+                    }
+                    price.setSelection(pos);
                 }
                 busy = false;
             }
@@ -100,26 +121,40 @@ public class WidgetFormActivity extends Activity {
         e.setHint(hint);
         e.setHintTextColor(Color.argb(150, 255, 255, 255));
         e.setTextColor(Color.WHITE);
-        e.setTextSize(14);
+        e.setTextSize(15);
         e.setSingleLine(true);
         e.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        e.setTextDirection(View.TEXT_DIRECTION_RTL);
-        e.setPadding(WidgetUi.dp(this, 12), WidgetUi.dp(this, 9),
-                WidgetUi.dp(this, 12), WidgetUi.dp(this, 9));
+        e.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG_RTL);
+        e.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
+        e.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        e.setPadding(WidgetUi.dp(this, 14), 0, WidgetUi.dp(this, 14), 0);
         e.setBackground(WidgetUi.glass(this, Color.argb(90, 255, 255, 255), 14));
         if (numeric) e.setInputType(InputType.TYPE_CLASS_NUMBER);
+        // Fixed height: every field exactly the same, price included.
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                ViewGroup.LayoutParams.MATCH_PARENT, WidgetUi.dp(this, 52));
         lp.topMargin = WidgetUi.dp(this, 9);
         card.addView(e, lp);
         return e;
+    }
+
+    /** English digits only; Persian and Arabic-Indic digits converted. */
+    static String digitsOnly(String raw) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < raw.length(); i++) {
+            char c = raw.charAt(i);
+            if (c >= '0' && c <= '9') sb.append(c);
+            else if (c >= '\u06F0' && c <= '\u06F9') sb.append((char) ('0' + c - '\u06F0'));
+            else if (c >= '\u0660' && c <= '\u0669') sb.append((char) ('0' + c - '\u0660'));
+        }
+        return sb.toString();
     }
 
     private void save(JSONObject existing) {
         String name = customer.getText().toString().trim();
         long amount = 0;
         try {
-            amount = Long.parseLong(price.getText().toString().replaceAll("[^0-9]", ""));
+            amount = Long.parseLong(digitsOnly(price.getText().toString()));
         } catch (Exception ignored) {}
         if (name.isEmpty() || amount <= 0) {
             android.widget.Toast.makeText(this,

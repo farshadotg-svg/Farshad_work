@@ -1,15 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- previewLayout: Android 12+ picker shows the real dark violet/gold design.
+     previewImage: fallback for older launchers (same design, rendered PNG).
+     Default placement 4x3; user can shrink to 2x2 or grow to 4x4. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:minWidth="110dp"
     android:minResizeWidth="110dp"
     android:minHeight="110dp"
     android:minResizeHeight="110dp"
-    android:targetCellWidth="2"
-    android:targetCellHeight="2"
+    android:targetCellWidth="4"
+    android:targetCellHeight="3"
     android:maxResizeWidth="400dp"
     android:maxResizeHeight="640dp"
     android:updatePeriodMillis="1800000"
     android:initialLayout="@layout/widget_farshad"
+    android:previewLayout="@layout/widget_preview"
     android:resizeMode="horizontal|vertical"
     android:widgetCategory="home_screen"
     android:description="@string/widget_description" />

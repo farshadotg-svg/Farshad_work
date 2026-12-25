@@ -186,6 +186,7 @@ public class MainActivity extends FragmentActivity {
             " if(s.indexOf('pct:')===0)pct=Number(s.slice(4))||pct;" +
             " else if(s==='1/4')pct=25;else if(s==='1/2')pct=50;}catch(e){}" +
             "if(AndroidBridge.setWidgetState)AndroidBridge.setWidgetState(goal||0,pct);" +
+            "if(AndroidBridge.setDailyGoalEnabled)AndroidBridge.setDailyGoalEnabled(!(typeof featDailyGoalOn==='function')||featDailyGoalOn());" +
             "}catch(e){}})();";
         webView.post(() -> webView.evaluateJavascript(script, null));
     }
@@ -910,6 +911,13 @@ public class MainActivity extends FragmentActivity {
             WidgetStore.prefs(MainActivity.this).edit()
                     .putLong(WidgetStore.KEY_GOAL, goal)
                     .putFloat(WidgetStore.KEY_SHARE_PCT, (float) sharePct)
+                    .apply();
+            WidgetStore.refresh(MainActivity.this);
+        }
+
+        @JavascriptInterface public void setDailyGoalEnabled(boolean enabled) {
+            WidgetStore.prefs(MainActivity.this).edit()
+                    .putBoolean("farshad_goal_enabled", enabled)
                     .apply();
             WidgetStore.refresh(MainActivity.this);
         }

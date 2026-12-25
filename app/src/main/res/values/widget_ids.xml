@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Compat: WidgetStore.refresh() in the full repo still references
+         R.id.widget_list (old collection). Keeping the id defined lets that
+         code compile unchanged; the notify call is then a harmless no-op.
+         Remove both once WidgetStore.refresh() drops the notify line. -->
+    <item name="widget_list" type="id" />
+</resources>

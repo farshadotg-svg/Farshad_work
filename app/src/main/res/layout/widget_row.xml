@@ -1,22 +1,26 @@
 <?xml version="1.0" encoding="utf-8"?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- One static service row. Root paddingBottom gives the gap between rows
+     (margins on an added RemoteViews root are not reliable). -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="56dp"
-    android:background="@drawable/widget_card"
-    android:layoutDirection="rtl">
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingBottom="6dp">
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="48dp"
+        android:background="@drawable/widget_card"
         android:gravity="center_vertical"
+        android:layoutDirection="rtl"
         android:orientation="horizontal"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp">
+        android:paddingStart="10dp"
+        android:paddingEnd="10dp">
 
         <TextView
             android:id="@+id/row_tick"
-            android:layout_width="34dp"
-            android:layout_height="34dp"
+            android:layout_width="32dp"
+            android:layout_height="32dp"
             android:background="@drawable/widget_tick_empty"
             android:gravity="center"
             android:textColor="#241A45"
@@ -32,7 +36,7 @@
 
             <TextView
                 android:id="@+id/row_name"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
@@ -42,13 +46,21 @@
 
             <TextView
                 android:id="@+id/row_sub"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:ellipsize="end"
                 android:maxLines="1"
                 android:textColor="#B9B0D8"
                 android:textSize="11sp" />
         </LinearLayout>
+
+        <!-- Hidden centre touch zone: nothing drawn, in-flow so it can never
+             overlap the tick circle or the price at any widget width.
+             Tap -> edit/delete (WidgetActionActivity). -->
+        <View
+            android:id="@+id/row_centre"
+            android:layout_width="64dp"
+            android:layout_height="match_parent" />
 
         <LinearLayout
             android:layout_width="wrap_content"
@@ -72,11 +84,4 @@
                 android:textSize="11sp" />
         </LinearLayout>
     </LinearLayout>
-
-    <!-- Hidden centre touch zone (~2.5cm), nothing drawn -->
-    <View
-        android:id="@+id/row_centre"
-        android:layout_width="96dp"
-        android:layout_height="match_parent"
-        android:layout_gravity="center" />
-</FrameLayout>
+</LinearLayout>
