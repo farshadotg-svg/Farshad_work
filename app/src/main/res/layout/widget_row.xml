@@ -57,10 +57,12 @@
         <!-- Hidden centre touch zone: nothing drawn, in-flow so it can never
              overlap the tick circle or the price at any widget width.
              Tap -> edit/delete (WidgetActionActivity). -->
-        <View
+        <TextView
             android:id="@+id/row_centre"
             android:layout_width="64dp"
-            android:layout_height="match_parent" />
+            android:layout_height="match_parent"
+            android:background="@android:color/transparent"
+            android:text="" />
 
         <LinearLayout
             android:layout_width="wrap_content"

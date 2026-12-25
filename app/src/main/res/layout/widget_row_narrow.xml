@@ -30,10 +30,12 @@
             android:textStyle="bold" />
 
         <!-- Hidden centre touch zone (slim), nothing drawn -> edit/delete -->
-        <View
+        <TextView
             android:id="@+id/row_centre"
             android:layout_width="24dp"
-            android:layout_height="match_parent" />
+            android:layout_height="match_parent"
+            android:background="@android:color/transparent"
+            android:text="" />
 
         <LinearLayout
             android:layout_width="0dp"
