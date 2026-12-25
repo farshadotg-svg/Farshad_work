@@ -58,5 +58,23 @@
                     <action android:name="android.intent.action.BOOT_COMPLETED" />
                 </intent-filter>
             </receiver>
+        <receiver android:name=".FarshadWidgetProvider" android:exported="true"
+            android:label="سرویس‌های امروز فرشاد">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="ir.farshad.waterinvoice.WIDGET_TICK" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider"
+                android:resource="@xml/widget_farshad_info" />
+        </receiver>
+        <service android:name=".WidgetListService" android:exported="false"
+            android:permission="android.permission.BIND_REMOTEVIEWS" />
+        <activity android:name=".WidgetFormActivity" android:exported="false"
+            android:theme="@style/WidgetDialogTheme"
+            android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".WidgetConfirmActivity" android:exported="false"
+            android:theme="@style/WidgetDialogTheme" />
+        <activity android:name=".WidgetActionActivity" android:exported="false"
+            android:theme="@style/WidgetDialogTheme" />
     </application>
 </manifest>

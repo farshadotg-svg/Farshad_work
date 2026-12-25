@@ -152,6 +152,7 @@ public class MainActivity extends FragmentActivity {
     @Override protected void onResume() {
         super.onResume();
         notifyBackgroundSyncState();
+        mergeWidgetPending();
     }
 
     private void notifyBackgroundSyncState() {
@@ -160,6 +161,32 @@ public class MainActivity extends FragmentActivity {
         webView.post(() -> webView.evaluateJavascript(
                 "window.onBackgroundSyncState && window.onBackgroundSyncState("
                         + JSONObject.quote(state) + ");", null));
+    }
+
+    /** Merge widget tick operations into the app ledger and push goal/share to widget. */
+    private void mergeWidgetPending() {
+        if (webView == null) return;
+        String script =
+            "(function(){try{" +
+            "if(!window.AndroidBridge||!AndroidBridge.getWidgetPending)return;" +
+            "var ops=[];try{ops=JSON.parse(AndroidBridge.getWidgetPending()||'[]')}catch(e){}" +
+            "if(ops.length&&typeof records!=='undefined'){" +
+            " ops.forEach(function(op){" +
+            "  if(op.type==='remove'){records=records.filter(function(r){return r.id!==op.recordId})}" +
+            "  else{var item={classification:'دسته‌بندی نشده',id:op.recordId,customer:op.customer||'',phone:'',count:1,price:Number(op.price)||0,source:op.source||'',date:op.dateIso||localISO(),description:op.description||'',paid:false,ignored:false,createdAt:Date.now(),updatedAt:Date.now()};" +
+            "   var ix=records.findIndex(function(r){return r.id===op.recordId});" +
+            "   if(ix>=0){item.createdAt=records[ix].createdAt;item.paid=records[ix].paid;item.classification=records[ix].classification||item.classification;records[ix]=item}else records.push(item)}" +
+            " });" +
+            " if(typeof persist==='function')persist();else localStorage.setItem('waterServiceLedger_v1',JSON.stringify(records));" +
+            " AndroidBridge.clearWidgetPending();" +
+            "}" +
+            "var goal=(typeof dailyGoalVal==='function')?dailyGoalVal():0;" +
+            "var pct=33.3333;try{var s=(typeof shareSetting==='function')?shareSetting():'1/3';" +
+            " if(s.indexOf('pct:')===0)pct=Number(s.slice(4))||pct;" +
+            " else if(s==='1/4')pct=25;else if(s==='1/2')pct=50;}catch(e){}" +
+            "if(AndroidBridge.setWidgetState)AndroidBridge.setWidgetState(goal||0,pct);" +
+            "}catch(e){}})();";
+        webView.post(() -> webView.evaluateJavascript(script, null));
     }
 
     @Override protected void onUserLeaveHint() { super.onUserLeaveHint(); }
@@ -268,6 +295,7 @@ public class MainActivity extends FragmentActivity {
                 super.onPageFinished(view, url);
                 installNativeGoogleSignInOverride();
                 notifyBackgroundSyncState();
+                mergeWidgetPending();
             }
         });
         webView.loadUrl("file:///android_asset/index.html");
@@ -863,6 +891,22 @@ public class MainActivity extends FragmentActivity {
                     android.widget.Toast.makeText(MainActivity.this, "بازکردن دفترچه تلفن ناموفق بود: " + e.getMessage(), android.widget.Toast.LENGTH_LONG).show();
                 }
             });
+        }
+
+        @JavascriptInterface public String getWidgetPending() {
+            return WidgetStore.pendingJson(MainActivity.this);
+        }
+
+        @JavascriptInterface public void clearWidgetPending() {
+            WidgetStore.clearPending(MainActivity.this);
+        }
+
+        @JavascriptInterface public void setWidgetState(long goal, double sharePct) {
+            WidgetStore.prefs(MainActivity.this).edit()
+                    .putLong(WidgetStore.KEY_GOAL, goal)
+                    .putFloat(WidgetStore.KEY_SHARE_PCT, (float) sharePct)
+                    .apply();
+            WidgetStore.refresh(MainActivity.this);
         }
 
         @JavascriptInterface public void setInvoicePickerMode(String mode) {
