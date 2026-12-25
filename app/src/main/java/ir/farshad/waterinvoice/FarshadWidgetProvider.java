@@ -106,6 +106,8 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
 
         rv.setTextViewText(R.id.widget_gross, WidgetStore.en(gross));
         rv.setTextViewText(R.id.widget_share, WidgetStore.en(share));
+        rv.setTextViewText(R.id.widget_gross_narrow, WidgetStore.en(gross));
+        rv.setTextViewText(R.id.widget_share_narrow, WidgetStore.en(share));
         rv.setTextViewText(R.id.widget_goal_text,
                 "هدف سهم امروز " + WidgetStore.en(goal) + " تومان");
         rv.setTextViewText(R.id.widget_goal_pct, pct + "%");
@@ -158,7 +160,7 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
                 ? new int[]{H_NEXT, H_GOAL, H_CARDS, H_SUBTITLE}
                 : new int[]{H_CARDS, H_GOAL, H_NEXT, H_SUBTITLE};
         for (int sectionH : order) {
-            if (sectionH == H_CARDS && narrow) continue;
+            int secH = (sectionH == H_CARDS && narrow) ? 76 : sectionH;
             // Subtitle only as a caption to the cards in tall sizes; never
             // on its own in a short widget just because it is cheap.
             if (sectionH == H_SUBTITLE && (narrow || medium || !showCards || heightDp < 300)) continue;
@@ -168,7 +170,7 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
                     + (showCards ? H_CARDS : 0)
                     + (showGoal ? H_GOAL : 0)
                     + (showNext ? H_NEXT : 0)
-                    + sectionH;
+                    + secH;
             if ((heightDp - used) / H_ROW >= targetRows) {
                 if (sectionH == H_SUBTITLE) showSubtitle = true;
                 else if (sectionH == H_CARDS) showCards = true;
@@ -189,7 +191,9 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
         rv.setViewVisibility(R.id.widget_subtitle,
                 showSubtitle ? View.VISIBLE : View.GONE);
         rv.setViewVisibility(R.id.widget_cards,
-                showCards ? View.VISIBLE : View.GONE);
+                showCards && !narrow ? View.VISIBLE : View.GONE);
+        rv.setViewVisibility(R.id.widget_cards_stacked,
+                showCards && narrow ? View.VISIBLE : View.GONE);
         rv.setViewVisibility(R.id.widget_goal_container,
                 showGoal ? View.VISIBLE : View.GONE);
         rv.setViewVisibility(R.id.widget_next,
@@ -233,10 +237,17 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
         row.setTextViewText(R.id.row_name, o.optString("customer"));
         if (narrow || medium) {
             // Price under the name, in gold; medium also shows the share.
-            row.setTextViewText(R.id.row_sub, medium
-                    ? WidgetStore.en(o.optLong("price")) + " · "
-                            + WidgetStore.en(WidgetStore.shareOf(context, o.optLong("price")))
-                    : WidgetStore.en(o.optLong("price")) + " تومان");
+            if (medium) {
+                row.setTextViewText(R.id.row_sub,
+                        WidgetStore.en(o.optLong("price")) + " · "
+                                + WidgetStore.en(WidgetStore.shareOf(context, o.optLong("price"))));
+            } else {
+                String src = o.optString("source");
+                String d = o.optString("day");
+                row.setTextViewText(R.id.row_sub,
+                        (src.isEmpty() ? "" : src + " · ")
+                                + (d.isEmpty() ? "امروز" : d));
+            }
         } else {
             String sub = o.optString("source");
             String day = o.optString("day");

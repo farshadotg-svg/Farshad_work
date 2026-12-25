@@ -11,7 +11,9 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
+import android.widget.ArrayAdapter;
 import android.widget.LinearLayout;
+import android.widget.Spinner;
 import android.widget.TextView;
 
 import org.json.JSONObject;
@@ -20,7 +22,11 @@ import java.util.Locale;
 
 /** Typing form opened from the widget + (add) or edit icon. All fields typed. */
 public class WidgetFormActivity extends Activity {
-    private EditText customer, source, price, day, description;
+    private EditText customer, price, day, description;
+    private Spinner source;
+    // Exactly the app register-form options (index.html #source), so the
+    // value lands in the record's source field and classification matches.
+    static final String[] SOURCES = {"نیروگاه", "ملارد", "حامد", "حسین"};
     private String editId = "";
 
     @Override
@@ -51,7 +57,7 @@ public class WidgetFormActivity extends Activity {
         card.addView(head);
 
         customer = field(card, "نام مشتری را وارد کنید", false);
-        source = field(card, "محل آب‌گیری را بنویس", false);
+        source = sourceField(card);
         price = field(card, "مبلغ را وارد کنید", true);
         // Price digits read left-to-right with thousand separators, but the
         // field itself aligns exactly like the others (start = right in RTL),
@@ -60,7 +66,6 @@ public class WidgetFormActivity extends Activity {
         day = field(card, "روز را بنویس، مثلاً امروز یا فردا", false);
         description = field(card, "توضیحات را بنویس", false);
         customer.setImeOptions(EditorInfo.IME_ACTION_NEXT);
-        source.setImeOptions(EditorInfo.IME_ACTION_NEXT);
         price.setImeOptions(EditorInfo.IME_ACTION_NEXT);
         day.setImeOptions(EditorInfo.IME_ACTION_NEXT);
         description.setImeOptions(EditorInfo.IME_ACTION_DONE);
@@ -98,7 +103,7 @@ public class WidgetFormActivity extends Activity {
 
         if (existing != null) {
             customer.setText(existing.optString("customer"));
-            source.setText(existing.optString("source"));
+            selectSource(existing.optString("source"));
             long p = existing.optLong("price");
             price.setText(p > 0 ? String.format(Locale.US, "%,d", p) : "");
             day.setText(existing.optString("day"));
@@ -121,21 +126,67 @@ public class WidgetFormActivity extends Activity {
         e.setHint(hint);
         e.setHintTextColor(Color.argb(150, 255, 255, 255));
         e.setTextColor(Color.WHITE);
-        e.setTextSize(15);
+        e.setTextSize(14);
         e.setSingleLine(true);
         e.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         e.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG_RTL);
         e.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         e.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         e.setPadding(WidgetUi.dp(this, 14), 0, WidgetUi.dp(this, 14), 0);
-        e.setBackground(WidgetUi.glass(this, Color.argb(90, 255, 255, 255), 14));
+        e.setBackground(WidgetUi.glass(this, Color.argb(38, 255, 255, 255), 14));
         if (numeric) e.setInputType(InputType.TYPE_CLASS_NUMBER);
         // Fixed height: every field exactly the same, price included.
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, WidgetUi.dp(this, 52));
-        lp.topMargin = WidgetUi.dp(this, 9);
+                ViewGroup.LayoutParams.MATCH_PARENT, WidgetUi.dp(this, 44));
+        lp.topMargin = WidgetUi.dp(this, 8);
         card.addView(e, lp);
         return e;
+    }
+
+    private Spinner sourceField(LinearLayout card) {
+        Spinner sp = new Spinner(this);
+        ArrayAdapter<String> ad = new ArrayAdapter<>(this,
+                android.R.layout.simple_spinner_item, SOURCES) {
+            @Override public android.view.View getView(int pos,
+                    android.view.View cv, ViewGroup parent) {
+                TextView tv = (TextView) super.getView(pos, cv, parent);
+                style(tv); return tv;
+            }
+            @Override public android.view.View getDropDownView(int pos,
+                    android.view.View cv, ViewGroup parent) {
+                TextView tv = (TextView) super.getDropDownView(pos, cv, parent);
+                tv.setTextColor(Color.rgb(30, 24, 48));
+                tv.setTextSize(15);
+                tv.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+                tv.setPadding(WidgetUi.dp(WidgetFormActivity.this, 14),
+                        WidgetUi.dp(WidgetFormActivity.this, 10),
+                        WidgetUi.dp(WidgetFormActivity.this, 14),
+                        WidgetUi.dp(WidgetFormActivity.this, 10));
+                return tv;
+            }
+            private void style(TextView tv) {
+                tv.setTextColor(Color.WHITE);
+                tv.setTextSize(14);
+                tv.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+                tv.setPadding(WidgetUi.dp(WidgetFormActivity.this, 14), 0,
+                        WidgetUi.dp(WidgetFormActivity.this, 14), 0);
+            }
+        };
+        sp.setAdapter(ad);
+        sp.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        sp.setBackground(WidgetUi.glass(this, Color.argb(38, 255, 255, 255), 14));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, WidgetUi.dp(this, 44));
+        lp.topMargin = WidgetUi.dp(this, 8);
+        card.addView(sp, lp);
+        return sp;
+    }
+
+    private void selectSource(String value) {
+        for (int i = 0; i < SOURCES.length; i++) {
+            if (SOURCES[i].equals(value)) { source.setSelection(i); return; }
+        }
+        source.setSelection(0);
     }
 
     /** English digits only; Persian and Arabic-Indic digits converted. */
@@ -169,7 +220,7 @@ public class WidgetFormActivity extends Activity {
                 item.put("recordId", "");
             }
             item.put("customer", name);
-            item.put("source", source.getText().toString().trim());
+            item.put("source", SOURCES[source.getSelectedItemPosition()]);
             item.put("price", amount);
             item.put("day", day.getText().toString().trim());
             item.put("dateIso", WidgetStore.resolveDay(day.getText().toString()));

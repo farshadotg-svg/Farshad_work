@@ -6,6 +6,7 @@ import android.graphics.Color;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.widget.LinearLayout;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import org.json.JSONObject;
@@ -26,11 +27,11 @@ public class WidgetActionActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER);
-        row.setPadding(0, WidgetUi.dp(this, 14), 0, 0);
+        row.setPadding(0, WidgetUi.dp(this, 10), 0, 0);
         card.addView(row);
 
-        TextView edit = icon("✎", Color.WHITE);
-        TextView delete = icon("🗑", Color.rgb(255, 170, 180));
+        ImageView edit = icon(R.drawable.ic_widget_edit);
+        ImageView delete = icon(R.drawable.ic_widget_delete);
         row.addView(edit);
         row.addView(delete);
 
@@ -53,16 +54,17 @@ public class WidgetActionActivity extends Activity {
             finish();
         });
 
-        WidgetUi.wrap(this, card);
+        WidgetUi.wrap(this, card, 220);
     }
 
-    private TextView icon(String glyph, int color) {
-        TextView t = new TextView(this);
-        t.setText(glyph);
-        t.setTextColor(color);
-        t.setTextSize(18);
-        t.setGravity(Gravity.CENTER);
-        t.setBackground(WidgetUi.glass(this, Color.argb(120, 255, 255, 255), 20));
+    private ImageView icon(int drawable) {
+        ImageView t = new ImageView(this);
+        t.setImageResource(drawable);
+        t.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        int pad = WidgetUi.dp(this, 9);
+        t.setPadding(pad, pad, pad, pad);
+        // Glass circle like the approved preview: translucent, thin gold ring.
+        t.setBackground(WidgetUi.glass(this, Color.argb(46, 255, 255, 255), 20));
         int s = WidgetUi.dp(this, 40);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(s, s);
         lp.setMarginStart(WidgetUi.dp(this, 8));

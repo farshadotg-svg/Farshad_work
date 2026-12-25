@@ -87,8 +87,12 @@ public class WidgetListService extends RemoteViewsService {
                         WidgetStore.en(o.optLong("price")) + " · "
                                 + WidgetStore.en(WidgetStore.shareOf(context, o.optLong("price"))));
             } else {
+                // Narrow preview: prices hidden, name + source · day.
+                String src = o.optString("source");
+                String d = o.optString("day");
                 rv.setTextViewText(R.id.row_sub,
-                        WidgetStore.en(o.optLong("price")) + " تومان");
+                        (src.isEmpty() ? "" : src + " · ")
+                                + (d.isEmpty() ? "امروز" : d));
             }
             rv.setTextViewText(R.id.row_tick, done ? "✓" : "");
             rv.setInt(R.id.row_tick, "setBackgroundResource",

@@ -31,7 +31,7 @@ final class WidgetUi {
     static LinearLayout card(Activity a) {
         LinearLayout card = new LinearLayout(a);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(a, 18), dp(a, 16), dp(a, 18), dp(a, 16));
+        card.setPadding(dp(a, 14), dp(a, 12), dp(a, 14), dp(a, 12));
         card.setBackground(glass(a, Color.argb(242, 26, 20, 52), 22));
         card.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         return card;
@@ -61,13 +61,18 @@ final class WidgetUi {
         return b;
     }
 
-    static void wrap(Activity a, View card) {
+    static void wrap(Activity a, View card) { wrap(a, card, 320); }
+
+    /** Compact dialog centred over the home screen, never full-width. */
+    static void wrap(Activity a, View card, int maxWidthDp) {
         LinearLayout root = new LinearLayout(a);
         root.setGravity(Gravity.CENTER);
-        root.setPadding(dp(a, 22), dp(a, 22), dp(a, 22), dp(a, 22));
+        root.setPadding(dp(a, 18), dp(a, 18), dp(a, 18), dp(a, 18));
         root.setBackgroundColor(Color.argb(110, 5, 4, 16));
+        int screenW = a.getResources().getDisplayMetrics().widthPixels;
+        int w = Math.min(dp(a, maxWidthDp), screenW - dp(a, 36));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+                w, ViewGroup.LayoutParams.WRAP_CONTENT);
         root.addView(card, lp);
         root.setOnClickListener(v -> a.finish());
         card.setOnClickListener(v -> {});

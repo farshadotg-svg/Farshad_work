@@ -122,6 +122,87 @@
         </LinearLayout>
     </LinearLayout>
 
+
+    <!-- Narrow only: gross/share stacked full-width rows (approved width
+         preview), shown instead of the side-by-side cards. -->
+    <LinearLayout
+        android:id="@+id/widget_cards_stacked"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="6dp"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:background="@drawable/widget_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="7dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="کارکرد امروز"
+                android:textColor="#B9B0D8"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/widget_gross_narrow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0"
+                android:textColor="#E8C87A"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:text="تومان"
+                android:textColor="#B9B0D8"
+                android:textSize="10sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:background="@drawable/widget_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="7dp">
+
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="سهم یک‌سوم تو"
+                android:textColor="#B9B0D8"
+                android:textSize="11sp" />
+
+            <TextView
+                android:id="@+id/widget_share_narrow"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="0"
+                android:textColor="#E8C87A"
+                android:textSize="14sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="4dp"
+                android:text="تومان"
+                android:textColor="#B9B0D8"
+                android:textSize="10sp" />
+        </LinearLayout>
+    </LinearLayout>
+
     <!-- Goal bar + label + % : hidden as one block when goal toggle is off -->
     <LinearLayout
         android:id="@+id/widget_goal_container"
