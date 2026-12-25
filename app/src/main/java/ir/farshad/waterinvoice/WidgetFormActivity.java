@@ -52,6 +52,8 @@ public class WidgetFormActivity extends Activity {
         customer = field(card, "نام مشتری را وارد کنید", false);
         source = field(card, "محل آب‌گیری را بنویس", false);
         price = field(card, "مبلغ را وارد کنید", true);
+        price.setTextDirection(View.TEXT_DIRECTION_LTR);
+        price.setGravity(Gravity.END | Gravity.CENTER_VERTICAL);
         day = field(card, "روز را بنویس، مثلاً امروز یا فردا", false);
         description = field(card, "توضیحات را بنویس", false);
 
@@ -66,7 +68,8 @@ public class WidgetFormActivity extends Activity {
                 String out = digits.isEmpty() ? ""
                         : String.format(Locale.US, "%,d", Long.parseLong(digits));
                 if (!out.equals(e.toString())) {
-                    e.replace(0, e.length(), out);
+                    price.setText(out);
+                    price.setSelection(out.length());
                 }
                 busy = false;
             }

@@ -59,7 +59,7 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
         rv.setTextViewText(R.id.widget_next,
                 next.isEmpty() ? "سرویس بعدی: —" : "سرویس بعدی: " + next);
         rv.setTextViewText(R.id.widget_counter,
-                done + " از " + services.length() + " سرویس انجام شد");
+                "\u200F" + done + " از " + services.length() + " سرویس انجام شد\u200F");
 
         // + opens the typing form
         Intent add = new Intent(context, WidgetFormActivity.class);
@@ -78,7 +78,7 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
         // Scrollable service list
         Intent svc = new Intent(context, WidgetListService.class);
         svc.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);
-        svc.setData(Uri.parse(svc.toUri(Intent.URI_INTENT_SCHEME)));
+        svc.setData(Uri.parse("farshad://widgetlist/" + widgetId));
         rv.setRemoteAdapter(R.id.widget_list, svc);
         rv.setEmptyView(R.id.widget_list, R.id.widget_empty);
 

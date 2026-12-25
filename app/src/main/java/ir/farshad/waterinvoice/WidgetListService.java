@@ -25,12 +25,12 @@ public class WidgetListService extends RemoteViewsService {
         @Override public void onDataSetChanged() { reload(); }
         @Override public void onDestroy() {}
         @Override public int getCount() { return services.length(); }
-        @Override public RemoteViews getLoadingView() { return null; }
+        @Override public RemoteViews getLoadingView() { return new RemoteViews(context.getPackageName(), R.layout.widget_row); }
         @Override public int getViewTypeCount() { return 1; }
         @Override public long getItemId(int position) { return position; }
         @Override public boolean hasStableIds() { return false; }
 
-        private void reload() { services = WidgetStore.services(context); }
+        private void reload() { try { services = WidgetStore.services(context); } catch (Exception e) { services = new JSONArray(); } }
 
         @Override
         public RemoteViews getViewAt(int position) {
