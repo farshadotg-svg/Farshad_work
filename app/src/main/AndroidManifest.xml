@@ -70,11 +70,23 @@
         <service android:name=".WidgetListService" android:exported="false"
             android:permission="android.permission.BIND_REMOTEVIEWS" />
         <activity android:name=".WidgetFormActivity" android:exported="false"
+            android:launchMode="singleInstance"
+            android:taskAffinity="ir.farshad.waterinvoice.widgetdialog"
+            android:excludeFromRecents="true"
+            android:finishOnTaskLaunch="true"
             android:theme="@style/WidgetDialogTheme"
             android:windowSoftInputMode="adjustResize" />
         <activity android:name=".WidgetConfirmActivity" android:exported="false"
+            android:launchMode="singleInstance"
+            android:taskAffinity="ir.farshad.waterinvoice.widgetdialog"
+            android:excludeFromRecents="true"
+            android:finishOnTaskLaunch="true"
             android:theme="@style/WidgetDialogTheme" />
         <activity android:name=".WidgetActionActivity" android:exported="false"
+            android:launchMode="singleInstance"
+            android:taskAffinity="ir.farshad.waterinvoice.widgetdialog"
+            android:excludeFromRecents="true"
+            android:finishOnTaskLaunch="true"
             android:theme="@style/WidgetDialogTheme" />
     </application>
 </manifest>
