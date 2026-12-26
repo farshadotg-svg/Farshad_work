@@ -7,6 +7,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.PowerManager;
+import android.util.Log;
 import android.view.View;
 import android.widget.RemoteViews;
 
@@ -38,6 +40,7 @@ import java.util.Set;
  * never squeezed out by the summary.
  */
 public class FarshadWidgetProvider extends AppWidgetProvider {
+    private static final String TAG = "FarshadWidget";
     public static final String ACTION_TICK = "ir.farshad.waterinvoice.WIDGET_TICK";
     public static final String ACTION_CENTRE = "ir.farshad.waterinvoice.WIDGET_CENTRE";
     public static final String ACTION_EXPIRE = "ir.farshad.waterinvoice.WIDGET_EXPIRE";
@@ -67,6 +70,7 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
     }
 
     static void updateOne(Context context, AppWidgetManager mgr, int widgetId) {
+      try {
         RemoteViews rv = new RemoteViews(context.getPackageName(), R.layout.widget_farshad);
 
         WidgetStore.finalizeExpiredPending(context);
@@ -242,6 +246,11 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
                 "\u200F" + doneVisible + " از " + ordered.size() + " سرویس انجام شد\u200F");
 
         mgr.updateAppWidget(widgetId, rv);
+      } catch (Exception e) {
+        // Logged, not swallowed silently; a crashing provider can
+        // get the widget disabled by the launcher.
+        Log.e(TAG, "widget update failed", e);
+      }
     }
 
 
@@ -249,29 +258,55 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
     public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
         if (ACTION_EXPIRE.equals(intent.getAction())) {
-            // One short alarm broadcast per second (see WidgetStore):
-            // finalise what expired, repaint rows once with the new
-            // count/ring, and schedule the next boundary. No thread,
-            // no polling, no full rebuild while counting -- that is
-            // what froze/jumped the count and swallowed برگرد taps
-            // on Samsung in v115.
-            boolean removed = WidgetStore.finalizeExpiredPending(context);
-            if (WidgetStore.hasActivePending(context)) {
-                WidgetStore.notifyRows(context);
-                WidgetStore.schedulePendingTick(context);
-            } else {
-                WidgetStore.cancelPendingTick(context);
-                if (removed) WidgetStore.refresh(context);
-                else WidgetStore.notifyRows(context);
+            // One short alarm broadcast per 250ms ring step (see
+            // WidgetStore): finalise what expired, arm the next
+            // boundary FIRST (repaint latency must not delay the
+            // chain), then repaint rows once. A short partial
+            // wakelock stops the CPU sleeping mid-repaint when the
+            // alarm woke a frozen process -- a cause of the count
+            // sitting on 1 and then jumping.
+            PowerManager.WakeLock lock = null;
+            try {
+                PowerManager pm = (PowerManager)
+                        context.getSystemService(Context.POWER_SERVICE);
+                if (pm != null) {
+                    lock = pm.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,
+                            "farshad:pending-tick");
+                    lock.setReferenceCounted(false);
+                    lock.acquire(3000L);
+                }
+            } catch (Exception e) {
+                Log.w(TAG, "pending tick wakelock failed", e);
+            }
+            try {
+                boolean removed = WidgetStore.finalizeExpiredPending(context);
+                if (WidgetStore.hasActivePending(context)) {
+                    WidgetStore.schedulePendingTick(context);
+                    WidgetStore.notifyRows(context);
+                } else {
+                    WidgetStore.cancelPendingTick(context);
+                    if (removed) WidgetStore.refresh(context);
+                    else WidgetStore.notifyRows(context);
+                }
+            } catch (Exception e) {
+                Log.e(TAG, "pending tick handling failed", e);
+            } finally {
+                if (lock != null && lock.isHeld()) lock.release();
             }
             return;
         }
         if (!ACTION_TICK.equals(intent.getAction())) return;
         String id = intent.getStringExtra("serviceId");
         String action = intent.getStringExtra("rowAction");
-        if (id == null) return;
+        if (id == null) {
+            Log.w(TAG, "widget tap without service id");
+            return;
+        }
         JSONObject item = WidgetStore.find(context, id);
-        if (item == null) return;
+        if (item == null) {
+            Log.w(TAG, "widget tap for unknown service");
+            return;
+        }
 
         if ("undoPending".equals(action)) {
             WidgetStore.cancelPending(context, id);

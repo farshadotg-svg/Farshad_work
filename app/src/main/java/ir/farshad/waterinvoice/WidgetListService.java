@@ -8,6 +8,7 @@ import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.widget.RemoteViews;
+import android.util.Log;
 import android.widget.RemoteViewsService;
 
 import org.json.JSONArray;
@@ -25,6 +26,7 @@ import java.util.Set;
  * (0 narrow, 1 medium, 2 full) passed from the provider.
  */
 public class WidgetListService extends RemoteViewsService {
+    private static final String TAG = "FarshadWidget";
     @Override
     public RemoteViewsFactory onGetViewFactory(Intent intent) {
         int tier = intent != null ? intent.getIntExtra("tier", 2) : 2;
@@ -68,13 +70,16 @@ public class WidgetListService extends RemoteViewsService {
                         out.add(o);
                     }
                 }
-            } catch (Exception ignored) {}
+            } catch (Exception e) {
+                Log.e(TAG, "widget list reload failed", e);
+            }
             items = out;
         }
 
         @Override
         public RemoteViews getViewAt(int position) {
             if (position < 0 || position >= items.size()) {
+                Log.w(TAG, "widget row bind out of range");
                 // Dataset shrank (expiry) between count and bind:
                 // return a blank row instead of crashing the factory,
                 // which froze the whole list on the launcher.
@@ -144,6 +149,19 @@ public class WidgetListService extends RemoteViewsService {
             // would leak into the next row bound into that view.
             boolean pending = WidgetStore.isPending(o);
             int count = pending ? WidgetStore.pendingCount(o) : 1;
+            if (pending) {
+                // Clean opaque card: blank every underlying text so
+                // name/amount can never ghost through the overlay,
+                // whatever the launcher does with translucency.
+                // Restored on the next bind (set above every time).
+                rv.setTextViewText(R.id.row_name, "");
+                rv.setTextViewText(R.id.row_sub, "");
+                if (tier == 2) {
+                    rv.setTextViewText(R.id.row_price, "");
+                    rv.setTextViewText(R.id.row_share, "");
+                }
+                rv.setTextViewText(R.id.row_tick, "");
+            }
             // Hide the tick circle and centre zone under the pending
             // frame: the gold tick showed through the timer circle and
             // the centre zone could steal the برگرد tap.
@@ -158,14 +176,15 @@ public class WidgetListService extends RemoteViewsService {
             // would bloat each RemoteViews parcel (~83KB/row) and slow
             // the per-second repaint. A recycled normal row keeps the
             // old ring, but its overlay is GONE, so it never shows.
-            if (pending) rv.setImageViewBitmap(R.id.row_timer_ring, timerRing(count));
+            if (pending) rv.setImageViewBitmap(R.id.row_timer_ring,
+                    timerRing(WidgetStore.pendingFraction(o)));
             rv.setTextViewText(R.id.row_pending_text,
                     "delete".equals(o.optString("pendingAction"))
                             ? "سرویس در حال حذف کلی می باشد"
                             : "سرویس در حال حذف شدن از ویجت");
             rv.setTextViewTextSize(R.id.row_pending_text,
                     android.util.TypedValue.COMPLEX_UNIT_SP,
-                    tier == 0 ? 9f : tier == 1 ? 11f : 11.5f);
+                    tier == 0 ? 9f : tier == 1 ? 10.5f : 11.5f);
             Intent undo = new Intent();
             undo.putExtra("serviceId", id);
             undo.putExtra("rowAction", "undoPending");
@@ -173,26 +192,28 @@ public class WidgetListService extends RemoteViewsService {
             return rv;
         }
 
-        // Timer ring bitmaps, one per count 1..10, generated once.
-        // A generated bitmap is used instead of a ProgressBar/drawable
-        // because RemoteViews in the Samsung launcher does not animate
-        // or re-level a determinate circular ProgressBar reliably, and
-        // the old static oval never filled at all. The arc sweep is
-        // count * 36 degrees, so the ring visibly fills each second
-        // in step with the number in its centre.
-        private static final Bitmap[] RINGS = new Bitmap[11];
+        // Timer ring bitmaps, one per 250ms step (41 frames),
+        // generated once. A generated bitmap is used instead of a
+        // ProgressBar/drawable because RemoteViews in the Samsung
+        // launcher does not animate or re-level a determinate
+        // circular ProgressBar reliably. The arc sweep is the exact
+        // elapsed fraction, repainted every 250ms, so the ring
+        // moves smoothly while the number steps once a second.
+        // 96px is the 36dp timer at ~2.7x density; the old 144px
+        // bitmap bloated every repaint parcel for no visible gain.
+        private static final Bitmap[] RINGS = new Bitmap[41];
 
-        private static Bitmap timerRing(int count) {
-            int c = Math.max(1, Math.min(10, count));
-            Bitmap cached = RINGS[c];
+        private static Bitmap timerRing(float fraction) {
+            int step = Math.max(0, Math.min(40, Math.round(fraction * 40f)));
+            Bitmap cached = RINGS[step];
             if (cached != null) return cached;
-            int size = 144;
+            int size = 96;
             Bitmap bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
             Canvas canvas = new Canvas(bmp);
             Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
-            fill.setColor(Color.argb(230, 30, 20, 64));
-            canvas.drawCircle(size / 2f, size / 2f, size / 2f - 2f, fill);
-            float stroke = 11f;
+            fill.setColor(Color.argb(255, 30, 20, 64));
+            canvas.drawCircle(size / 2f, size / 2f, size / 2f - 1f, fill);
+            float stroke = 7f;
             RectF arc = new RectF(stroke, stroke, size - stroke, size - stroke);
             Paint track = new Paint(Paint.ANTI_ALIAS_FLAG);
             track.setStyle(Paint.Style.STROKE);
@@ -204,8 +225,8 @@ public class WidgetListService extends RemoteViewsService {
             progress.setStrokeWidth(stroke);
             progress.setStrokeCap(Paint.Cap.ROUND);
             progress.setColor(Color.rgb(232, 200, 122));
-            canvas.drawArc(arc, -90f, c * 36f, false, progress);
-            RINGS[c] = bmp;
+            canvas.drawArc(arc, -90f, step * 9f, false, progress);
+            RINGS[step] = bmp;
             return bmp;
         }
     }

@@ -7,6 +7,8 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
+import android.os.Build;
+import android.util.Log;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -18,6 +20,8 @@ import java.util.Locale;
 
 /** Shared storage for the home-screen widget (model 3, approved design). */
 public final class WidgetStore {
+    private static final String TAG = "FarshadWidget";
+    private static boolean loggedAlarmFallback;
     public static final String PREFS = "farshad_widget";
     public static final String KEY_SERVICES = "farshad_widget_services_v1";
     public static final String KEY_PENDING = "farshad_widget_pending_v1";
@@ -138,7 +142,9 @@ public final class WidgetStore {
                     }
                 }
             }
-        } catch (Exception ignored) {}
+        } catch (Exception e) {
+            Log.w(TAG, "water sources parse failed", e);
+        }
         return out;
     }
 
@@ -226,7 +232,7 @@ public final class WidgetStore {
         try {
             item.put("gross", gross);
             item.put("waterCost", cost);
-            item.put("price", Math.max(0, gross - cost));
+            item.put("price", WidgetLogic.net(gross, cost));
         } catch (Exception ignored) {}
         return cost;
     }
@@ -261,9 +267,16 @@ public final class WidgetStore {
 
     /** Repaint only the collection rows (no adapter rebind). */
     public static void notifyRows(Context c) {
-        AppWidgetManager mgr = AppWidgetManager.getInstance(c);
-        int[] ids = mgr.getAppWidgetIds(new ComponentName(c, FarshadWidgetProvider.class));
-        if (ids.length > 0) mgr.notifyAppWidgetViewDataChanged(ids, R.id.widget_list);
+        try {
+            AppWidgetManager mgr = AppWidgetManager.getInstance(c);
+            int[] ids = mgr.getAppWidgetIds(
+                    new ComponentName(c, FarshadWidgetProvider.class));
+            if (ids.length > 0) {
+                mgr.notifyAppWidgetViewDataChanged(ids, R.id.widget_list);
+            }
+        } catch (Exception e) {
+            Log.e(TAG, "widget row repaint failed", e);
+        }
     }
 
     public static JSONObject find(Context c, String id) {
@@ -305,7 +318,7 @@ public final class WidgetStore {
     // exists at any time. Every schedule call reuses the same
     // PendingIntent, so AlarmManager replaces the previous alarm
     // instead of adding another. Each alarm fires just after the next
-    // 1-second boundary of the earliest pending row, the receiver
+    // 250ms boundary (smooth ring; the number still steps each second) of the earliest pending row, the receiver
     // repaints the rows once and schedules the next boundary. There is
     // no goAsync thread: v115's 12s polling thread was frozen by
     // Samsung's app freezer / dropped past the broadcast window, so
@@ -326,8 +339,14 @@ public final class WidgetStore {
             item.put("pendingUntil", System.currentTimeMillis() + PENDING_MS);
         } catch (Exception ignored) {}
         upsert(c, item, false);
-        notifyRows(c);          // overlay + count 1 + full ring step 1
-        schedulePendingTick(c); // the one alarm, at the 1s boundary
+        schedulePendingTick(c); // arm first: repaint latency must not delay it
+        // One-off transition: rows + full refresh, so the overlay
+        // paints immediately instead of waiting on the launcher's
+        // coalesced collection rebind. Per-tick repaints stay
+        // notifyRows-only (a full rebuild every 250ms would reset
+        // the list and swallow برگرد taps).
+        notifyRows(c);
+        refresh(c);
     }
 
     public static void cancelPending(Context c, String id) {
@@ -336,10 +355,13 @@ public final class WidgetStore {
         item.remove("pendingAction");
         item.remove("pendingUntil");
         upsert(c, item, false);
-        notifyRows(c);
         // Another row may still be counting: keep its chain, else stop.
         if (hasActivePending(c)) schedulePendingTick(c);
         else cancelPendingTick(c);
+        // برگرد must feel instant at every size: same one-off
+        // rows + full refresh as startPending, not notify-only.
+        notifyRows(c);
+        refresh(c);
     }
 
     public static boolean isPending(JSONObject o) {
@@ -350,9 +372,15 @@ public final class WidgetStore {
     /** Seconds shown in the timer circle: 1 at start, +1 each second, 10 last. */
     public static int pendingCount(JSONObject o) {
         long start = o.optLong("pendingUntil", 0) - PENDING_MS;
-        long elapsed = System.currentTimeMillis() - start;
-        int count = (int) (elapsed / 1000L) + 1;
-        return Math.max(1, Math.min(10, count));
+        return WidgetLogic.pendingCount(
+                System.currentTimeMillis() - start, PENDING_MS);
+    }
+
+    /** Elapsed fraction 0..1 of the undo window, for the smooth ring. */
+    public static float pendingFraction(JSONObject o) {
+        long start = o.optLong("pendingUntil", 0) - PENDING_MS;
+        return WidgetLogic.pendingFraction(
+                System.currentTimeMillis() - start, PENDING_MS);
     }
 
     /** Any row still inside its 10s window. */
@@ -413,12 +441,16 @@ public final class WidgetStore {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
+    /** Ring repaint step: 4 per second so the arc moves smoothly. */
+    static final long PENDING_STEP_MS = 250L;
+
     /**
      * Schedule the single countdown alarm just after the next
-     * 1-second boundary (or expiry) of the earliest pending row.
-     * Boundaries are derived from pendingUntil, not "now + 1000", so
+     * 250ms boundary (or expiry) of the earliest pending row.
+     * Boundaries are derived from pendingUntil, not "now + step", so
      * the chain never drifts and the painted count is exact.
      */
+
     public static void schedulePendingTick(Context c) {
         long now = System.currentTimeMillis();
         long next = Long.MAX_VALUE;
@@ -428,22 +460,48 @@ public final class WidgetStore {
             if (o == null || !isPending(o)) continue;
             long until = o.optLong("pendingUntil", 0);
             long start = until - PENDING_MS;
-            long boundary = start + ((now - start) / 1000L + 1) * 1000L;
-            // +60ms: fire just past the boundary so pendingCount()
-            // already reads the new second when the row repaints.
-            next = Math.min(next, Math.min(boundary, until) + 60L);
+            long boundary = start
+                    + ((now - start) / PENDING_STEP_MS + 1) * PENDING_STEP_MS;
+            // +30ms: fire just past the boundary so the painted
+            // count/ring already read the new step. Boundaries are
+            // derived from pendingUntil, never "now + step", so a
+            // late alarm cannot drift the chain: the next boundary
+            // is still exact and the count is read from the clock.
+            next = Math.min(next, Math.min(boundary, until) + 30L);
         }
         if (next == Long.MAX_VALUE) { cancelPendingTick(c); return; }
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
-        if (am == null) return;
+        if (am == null) {
+            Log.e(TAG, "pending tick: no AlarmManager");
+            return;
+        }
         PendingIntent pi = pendingTickPendingIntent(c);
+        // Root cause of "stuck on 1, then 6": without the exact-alarm
+        // grant (Android 12+, denied by default for many installs)
+        // setExact* throws and the old fallback, setAndAllowWhileIdle,
+        // is inexact -- Samsung batches it seconds late. Check the
+        // grant first; without it use setAlarmClock, which is exact
+        // and exempt, instead of silently degrading to a batched alarm.
+        boolean exactAllowed = Build.VERSION.SDK_INT < 31
+                || am.canScheduleExactAlarms();
         try {
-            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi);
+            if (exactAllowed) {
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi);
+            } else {
+                if (!loggedAlarmFallback) {
+                    loggedAlarmFallback = true;
+                    Log.w(TAG, "pending tick: exact alarms not granted, "
+                            + "using alarm-clock delivery");
+                }
+                am.setAlarmClock(
+                        new AlarmManager.AlarmClockInfo(next, null), pi);
+            }
         } catch (Exception e) {
-            try { am.setExact(AlarmManager.RTC_WAKEUP, next, pi); }
-            catch (Exception e2) {
-                try { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi); }
-                catch (Exception ignored) {}
+            Log.e(TAG, "pending tick: exact/alarm-clock schedule failed", e);
+            try {
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi);
+            } catch (Exception e2) {
+                Log.e(TAG, "pending tick: fallback schedule failed", e2);
             }
         }
     }
@@ -508,13 +566,7 @@ public final class WidgetStore {
     }
 
     public static long shareOf(Context c, long amount) {
-        double pct = sharePct(c);
-        // Exact thirds: 33.3333% stored as float made 3,000,000/3 show
-        // 999,999. Recognise the common fractions and divide exactly.
-        if (Math.abs(pct - 100.0 / 3) < 0.01) return Math.round(amount / 3.0);
-        if (Math.abs(pct - 25.0) < 0.01) return Math.round(amount / 4.0);
-        if (Math.abs(pct - 50.0) < 0.01) return Math.round(amount / 2.0);
-        return Math.round(amount * pct / 100.0);
+        return WidgetLogic.share(amount, sharePct(c));
     }
 
     public static boolean timingEnabled(Context c) {
@@ -665,13 +717,18 @@ public final class WidgetStore {
     }
 
     public static void refresh(Context c) {
-        AppWidgetManager mgr = AppWidgetManager.getInstance(c);
-        int[] ids = mgr.getAppWidgetIds(new ComponentName(c, FarshadWidgetProvider.class));
-        if (ids.length == 0) return;
-        Intent i = new Intent(c, FarshadWidgetProvider.class);
-        i.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
-        i.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);
-        c.sendBroadcast(i);
-        mgr.notifyAppWidgetViewDataChanged(ids, R.id.widget_list);
+        try {
+            AppWidgetManager mgr = AppWidgetManager.getInstance(c);
+            int[] ids = mgr.getAppWidgetIds(
+                    new ComponentName(c, FarshadWidgetProvider.class));
+            if (ids.length == 0) return;
+            Intent i = new Intent(c, FarshadWidgetProvider.class);
+            i.setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE);
+            i.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids);
+            c.sendBroadcast(i);
+            mgr.notifyAppWidgetViewDataChanged(ids, R.id.widget_list);
+        } catch (Exception e) {
+            Log.e(TAG, "widget refresh failed", e);
+        }
     }
 }

@@ -2,43 +2,56 @@ package ir.farshad.waterinvoice;
 
 import android.app.Activity;
 import android.content.Intent;
-import android.graphics.Color;
+import android.content.res.ColorStateList;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.Gravity;
-import android.widget.LinearLayout;
+import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import org.json.JSONObject;
 
-/** Edit/delete icons over the card, opened from the hidden centre touch zone. */
+/** Edit/hide/delete over the card, opened from the hidden centre touch zone. */
 public class WidgetActionActivity extends Activity {
+    private static final String TAG = "FarshadWidget";
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         String id = getIntent().getStringExtra("serviceId");
         JSONObject item = id == null ? null : WidgetStore.find(this, id);
-        if (item == null) { finish(); return; }
+        if (item == null) {
+            Log.w(TAG, "action dialog: service not found");
+            finish();
+            return;
+        }
 
+        // Compact glass card, exactly the approved model: customer
+        // name, then uniform gold circles with a one-word label
+        // under each, order (RTL): ویرایش، پنهان، حذف. (برگرد lives
+        // on the card itself during the 10s pending window.)
         LinearLayout card = WidgetUi.card(this);
-        card.setGravity(Gravity.CENTER);
         card.addView(WidgetUi.title(this, item.optString("customer")));
 
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         row.setGravity(Gravity.CENTER);
-        row.setPadding(0, WidgetUi.dp(this, 10), 0, 0);
-        card.addView(row);
+        LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        rowLp.topMargin = WidgetUi.dp(this, 12);
+        card.addView(row, rowLp);
 
-        // Model 1 uniform gold: icon circle + one-word label under it,
-        // order (RTL): ویرایش، پنهان، حذف. (برگرد lives on the card
-        // itself during the 10s pending window, not in this dialog.)
-        ImageView edit = icon(R.drawable.ic_widget_edit);
-        ImageView hide = icon(R.drawable.ic_widget_hide);
-        ImageView delete = icon(R.drawable.ic_widget_delete);
-        row.addView(labeled(edit, "ویرایش"));
-        row.addView(labeled(hide, "پنهان"));
-        row.addView(labeled(delete, "حذف"));
+        LinearLayout edit = action(R.drawable.ic_widget_edit, "ویرایش");
+        LinearLayout hide = action(R.drawable.ic_widget_hide, "پنهان");
+        LinearLayout delete = action(R.drawable.ic_widget_delete, "حذف");
+        row.addView(edit, columnLp());
+        row.addView(hide, columnLp());
+        row.addView(delete, columnLp());
 
         edit.setOnClickListener(v -> {
             Intent i = new Intent(this, WidgetFormActivity.class);
@@ -49,52 +62,56 @@ public class WidgetActionActivity extends Activity {
         // Hide from the widget only: the app record stays exactly as
         // registered; nothing is queued to the ledger.
         hide.setOnClickListener(v -> {
-            // 10s undo on the card itself; app record stays either way.
             WidgetStore.startPending(this, id, "hide");
             finish();
         });
         delete.setOnClickListener(v -> {
-            // Deferred: the ledger record is removed only after the 10s
-            // undo window on the card runs out.
+            // Deferred: the ledger record is removed only after the
+            // 10s undo window on the card runs out.
             WidgetStore.startPending(this, id, "delete");
             finish();
         });
 
-        WidgetUi.wrap(this, card, 300);
+        WidgetUi.wrap(this, card, 276);
     }
 
-    private LinearLayout labeled(ImageView icon, String label) {
+    private LinearLayout.LayoutParams columnLp() {
+        return new LinearLayout.LayoutParams(0,
+                ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
+    }
+
+    /** Whole column (circle + label) is the tap target. */
+    private LinearLayout action(int drawable, String label) {
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.setGravity(Gravity.CENTER);
-        col.addView(icon);
+        col.setClickable(true);
+        col.setFocusable(true);
+        col.setContentDescription(label);
+
+        ImageView icon = new ImageView(this);
+        icon.setImageResource(drawable);
+        // Explicit gold tint: the vector stroke alone rendered grey
+        // on Samsung when the white-glass disc washed it out.
+        icon.setImageTintList(ColorStateList.valueOf(WidgetUi.GOLD));
+        icon.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        int pad = WidgetUi.dp(this, 11);
+        icon.setPadding(pad, pad, pad, pad);
+        icon.setBackground(WidgetUi.goldCircle(this));
+        int s = WidgetUi.dp(this, 48);
+        col.addView(icon, new LinearLayout.LayoutParams(s, s));
+
         TextView t = new TextView(this);
         t.setText(label);
         t.setTextColor(WidgetUi.GOLD);
-        t.setTextSize(11);
+        t.setTextSize(12);
+        t.setTypeface(null, android.graphics.Typeface.BOLD);
         t.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = WidgetUi.dp(this, 4);
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = WidgetUi.dp(this, 5);
         col.addView(t, lp);
         return col;
-    }
-
-    private ImageView icon(int drawable) {
-        ImageView t = new ImageView(this);
-        t.setImageResource(drawable);
-        t.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-        int pad = WidgetUi.dp(this, 9);
-        t.setPadding(pad, pad, pad, pad);
-        // Glass circle like the approved preview: translucent, thin gold ring.
-        t.setBackground(WidgetUi.glass(this, Color.argb(46, 255, 255, 255), 20));
-        int s = WidgetUi.dp(this, 40);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(s, s);
-        lp.setMarginStart(WidgetUi.dp(this, 8));
-        lp.setMarginEnd(WidgetUi.dp(this, 8));
-        t.setLayoutParams(lp);
-        t.setClickable(true);
-        return t;
     }
 }

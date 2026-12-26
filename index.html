@@ -304,7 +304,7 @@ input, button, select, textarea, option{font-family:"Vazirmatn", "B Yekan", "BYe
 nav.tabs{scrollbar-width:none !important; -ms-overflow-style:none !important}
 nav.tabs::-webkit-scrollbar{display:none !important; width:0 !important; height:0 !important}
 nav.tabs{overflow-x:auto !important; overscroll-behavior-x:contain}
-html,body{max-width:100% !important; overflow-x:hidden !important}
+html,body{max-width:100% !important; overflow-x:hidden !important; overflow-x:clip !important}
 main{min-height:0 !important}
 .page{min-height:0 !important}
 
@@ -3253,7 +3253,7 @@ html body.light #page-reports#page-reports #unpaidSection .up-chead.up-chead{bac
 html body.light #page-reports#page-reports #unpaidSection .up-actions button{background:linear-gradient(135deg,rgb(253,246,227),rgb(248,236,210))!important;background-image:linear-gradient(135deg,rgb(253,246,227),rgb(248,236,210))!important;color:rgb(38,55,71)!important}
 </style>
 </head>
-<body>
+<body class="">
 <div class="app-welcome-screen" id="appWelcomeScreen"><div class="welcome-glow welcome-glow-one"></div><div class="welcome-glow welcome-glow-two"></div><div class="welcome-content"><div class="welcome-emblem"><svg class="welcome-crown" viewBox="0 0 26 16" fill="#e8c77f"><path d="M1 13.5 2.5 4l5.5 4L13 2l5 6 5.5-4L25 13.5H1Zm2.5-1.5h21v2h-21v-2Z"/></svg><span>F</span></div><div class="welcome-kicker">FARSHAD SMART NOTEBOOK</div><h1>دفتر هوشمند فرشاد</h1><div class="welcome-divider"><span></span><b>✧</b><span></span></div><button class="welcome-enter" onclick="enterFarshadApp()" type="button"><span>ورود به برنامه</span><b>←</b></button></div></div>
 <div class="app">
 <header class="hero hero-banner hero-aurora">
@@ -4160,11 +4160,27 @@ function exportReportPDF(){
  if(!w){alert('اجازه بازشدن پنجره چاپ را بدهید.');return}
  w.document.open();w.document.write(html);w.document.close();w.onload=()=>w.print();
 }
+/* تنظیمات/تاگل‌ها/اطلاعیه‌ها هم جزو پشتیبان‌اند تا بازیابی چیزی را از دست ندهد.
+   فقط کلیدهای شناخته‌شده خوانده/نوشته می‌شوند؛ فایل قدیمی بدون این بخش دست‌نخورده می‌ماند. */
+const BACKUP_SETTING_KEYS=[...Object.values(FARSHAD_SETTINGS),'farshad_feat_unpaid_v1','farshad_unpaid_follow_v1','farshad_notices_v1'];
+function collectBackupSettings(){const out={};BACKUP_SETTING_KEYS.forEach(k=>{try{out[k]=localStorage.getItem(k)}catch(e){out[k]=null}});return out}
+function applyBackupSettings(obj){
+ if(!obj||typeof obj!=='object'||Array.isArray(obj))return;
+ BACKUP_SETTING_KEYS.forEach(k=>{
+  if(!(k in obj))return;
+  const v=obj[k];
+  try{if(v===null)localStorage.removeItem(k);else if(typeof v==='string')localStorage.setItem(k,v)}catch(e){}
+ });
+ if(typeof applySettings==='function')applySettings();
+ if(typeof loadSettingsPage==='function')loadSettingsPage();
+ if(typeof setToggleOn==='function'&&typeof featUnpaidOn==='function')setToggleOn('setFeatUnpaid',featUnpaidOn());
+ if(typeof renderUnpaid==='function')renderUnpaid();
+}
 async function backupData(){
  let invoicePhotos=[],photosOk=true;
  try{invoicePhotos=await invoicePhotoGetAll()}catch(photoErr){photosOk=false;invoicePhotos=[]}
  try{
-  const data=JSON.stringify({version:APP_DATA_VERSION,records,transactions:txLoad(),notes:noteLoad(),invoicePhotos,categories:classAllCategories().filter(c=>c!=='دسته‌بندی نشده'),categoryAliases:classAliases,customers:JSON.parse(localStorage.getItem('waterServiceCustomers_v1')||'[]'),customerPhones:customerPhones,waterSources:(typeof waterSources==='function'?waterSources():[]),waterSourceCosts:(typeof waterSourceCosts==='function'?waterSourceCosts():{}),featWaterCost:(typeof featWaterCostOn==='function'?featWaterCostOn():true)},null,2);
+  const data=JSON.stringify({version:APP_DATA_VERSION,records,transactions:txLoad(),notes:noteLoad(),invoicePhotos,categories:classAllCategories().filter(c=>c!=='دسته‌بندی نشده'),categoryAliases:classAliases,customers:JSON.parse(localStorage.getItem('waterServiceCustomers_v1')||'[]'),customerPhones:customerPhones,waterSources:(typeof waterSources==='function'?waterSources():[]),waterSourceCosts:(typeof waterSourceCosts==='function'?waterSourceCosts():{}),featWaterCost:(typeof featWaterCostOn==='function'?featWaterCostOn():true),settings:collectBackupSettings()},null,2);
   if(window.AndroidBridge&&typeof window.AndroidBridge.saveTextFile==='function'){window.AndroidBridge.saveTextFile('backup-hesab-ab.json',data,'application/json')}
   else if(window.AndroidBridge||/\bwv\b/i.test(navigator.userAgent||'')){alert('در این نسخه برنامه دانلود مستقیم فایل ممکن نیست؛ برای گرفتن فایل پشتیبان، همین صفحه را در مرورگر گوشی باز کن و دوباره تلاش کن.');return}
   else{downloadText('backup-hesab-ab.json',data)}
@@ -4196,14 +4212,14 @@ function restoreData(e){
    if(x&&x.categories!==undefined&&!Array.isArray(x.categories))throw new Error('categories');
    if(!await appConfirm('اطلاعات فعلی با فایل پشتیبان جایگزین شود؟'))return;
    window.cloudRestoreInProgress=true;
-   snapshot={records:records,photos:await invoicePhotoGetAll(),transactions:txLoad(),notes:noteLoad(),categories:classCategories.slice(),categoryAliases:Object.assign({},classAliases),customers:localStorage.getItem('waterServiceCustomers_v1'),customerPhones:Object.assign({},customerPhones),waterSources:(typeof waterSources==='function'?waterSources():[]),waterSourceCosts:(typeof waterSourceCosts==='function'?waterSourceCosts():{}),featWaterCost:(typeof featWaterCostOn==='function'?featWaterCostOn():true)};
+   snapshot={records:records,photos:await invoicePhotoGetAll(),transactions:txLoad(),notes:noteLoad(),categories:classCategories.slice(),categoryAliases:Object.assign({},classAliases),customers:localStorage.getItem('waterServiceCustomers_v1'),customerPhones:Object.assign({},customerPhones),waterSources:(typeof waterSources==='function'?waterSources():[]),waterSourceCosts:(typeof waterSourceCosts==='function'?waterSourceCosts():{}),featWaterCost:(typeof featWaterCostOn==='function'?featWaterCostOn():true),settings:collectBackupSettings()};
    records=arr;
    if(Array.isArray(x.transactions))txSave(x.transactions);
    if(Array.isArray(x.notes))noteSaveAll(x.notes);
    if(Array.isArray(x.categories)){classCategories=x.categories.filter(v=>typeof v==='string'&&v.trim());classSaveCategories()}
    if(x&&x.categoryAliases&&typeof x.categoryAliases==='object'&&!Array.isArray(x.categoryAliases)){classAliases=x.categoryAliases;classSaveAliases()}
    if(Array.isArray(x.customers))localStorage.setItem('waterServiceCustomers_v1',JSON.stringify(x.customers));
-   if(Array.isArray(x.waterSources)&&typeof setWaterSources==='function')setWaterSources(x.waterSources,false);if(typeof applyWaterCostSettings==='function')applyWaterCostSettings(x.waterSourceCosts,x.featWaterCost,false);
+   if(Array.isArray(x.waterSources)&&typeof setWaterSources==='function')setWaterSources(x.waterSources,false);if(typeof applyWaterCostSettings==='function')applyWaterCostSettings(x.waterSourceCosts,x.featWaterCost,false);applyBackupSettings(x.settings);
    if(x&&x.customerPhones&&typeof x.customerPhones==='object'&&!Array.isArray(x.customerPhones)){customerPhones=x.customerPhones;localStorage.setItem('waterServiceCustomerPhones_v1',JSON.stringify(customerPhones))}
    await invoicePhotoReplaceAll(photos);
    persist();
@@ -4217,7 +4233,7 @@ function restoreData(e){
      classCategories=snapshot.categories;classSaveCategories();
      classAliases=snapshot.categoryAliases;classSaveAliases();
      if(snapshot.customers===null)localStorage.removeItem('waterServiceCustomers_v1');else localStorage.setItem('waterServiceCustomers_v1',snapshot.customers);
-     customerPhones=snapshot.customerPhones;localStorage.setItem('waterServiceCustomerPhones_v1',JSON.stringify(customerPhones));if(Array.isArray(snapshot.waterSources)&&typeof setWaterSources==='function')setWaterSources(snapshot.waterSources,false);if(typeof applyWaterCostSettings==='function')applyWaterCostSettings(snapshot.waterSourceCosts,snapshot.featWaterCost,false);
+     customerPhones=snapshot.customerPhones;localStorage.setItem('waterServiceCustomerPhones_v1',JSON.stringify(customerPhones));if(Array.isArray(snapshot.waterSources)&&typeof setWaterSources==='function')setWaterSources(snapshot.waterSources,false);if(typeof applyWaterCostSettings==='function')applyWaterCostSettings(snapshot.waterSourceCosts,snapshot.featWaterCost,false);applyBackupSettings(snapshot.settings);
      persist();
     }catch(rbErr){}
    }
@@ -4460,7 +4476,7 @@ function initFirebase(c){
 }
 try{const saved=JSON.parse(localStorage.getItem('waterFirebaseConfig_v1')||'null');initFirebase(saved||DEFAULT_FIREBASE_CONFIG)}catch(e){initFirebase(DEFAULT_FIREBASE_CONFIG)}
 if(fbAuth&&typeof fbAuth.getRedirectResult==='function'){fbAuth.getRedirectResult().then(function(res){if(res&&res.user){/* ورود با redirect کامل شد؛ onAuthStateChanged ادامه کار را انجام می‌دهد. */}}).catch(function(e){if(e&&e.code&&e.code!=='auth/null-user')setCloudStatus('ورود با گوگل انجام نشد: '+googleSignInErrorFa(e));});}
-function cloudLocalSnapshot(){return {records:Array.isArray(records)?records:[],transactions:typeof txLoad==='function'?txLoad():[],notes:typeof noteLoad==='function'?noteLoad():[],categories:Array.isArray(classCategories)?classCategories:[],categoryAliases:classAliases&&typeof classAliases==='object'?classAliases:{},customers:JSON.parse(localStorage.getItem('waterServiceCustomers_v1')||'[]'),customerPhones:customerPhones&&typeof customerPhones==='object'?customerPhones:{},waterSources:typeof waterSources==='function'?waterSources():[],waterSourceCosts:typeof waterSourceCosts==='function'?waterSourceCosts():{},featWaterCost:typeof featWaterCostOn==='function'?featWaterCostOn():true}}
+function cloudLocalSnapshot(){return {records:Array.isArray(records)?records:[],transactions:typeof txLoad==='function'?txLoad():[],notes:typeof noteLoad==='function'?noteLoad():[],categories:Array.isArray(classCategories)?classCategories:[],categoryAliases:classAliases&&typeof classAliases==='object'?classAliases:{},customers:JSON.parse(localStorage.getItem('waterServiceCustomers_v1')||'[]'),customerPhones:customerPhones&&typeof customerPhones==='object'?customerPhones:{},waterSources:typeof waterSources==='function'?waterSources():[],waterSourceCosts:typeof waterSourceCosts==='function'?waterSourceCosts():{},featWaterCost:typeof featWaterCostOn==='function'?featWaterCostOn():true,settings:collectBackupSettings()}}
 function cloudSplitText(value,maxChars=140000){const out=[];for(let i=0;i<value.length;){let end=Math.min(value.length,i+maxChars);if(end<value.length&&/[\uD800-\uDBFF]/.test(value.charAt(end-1)))end--;out.push(value.slice(i,end));i=end}return out.length?out:['{}']}
 function cloudReadAsDataUrl(bytes,type='image/jpeg'){return new Promise((resolve,reject)=>{const blob=new Blob([bytes],{type});const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(reader.error||new Error('خواندن تصویر از فضای ابری ناموفق بود'));reader.readAsDataURL(blob)})}
 async function cloudUploadSnapshot(uid,expectedGeneration=null){
@@ -4549,14 +4565,14 @@ async function cloudApplySnapshot(data){
   if(Array.isArray(data.customers))localStorage.setItem('waterServiceCustomers_v1',JSON.stringify(data.customers));
   customerPhones=data.customerPhones&&typeof data.customerPhones==='object'&&!Array.isArray(data.customerPhones)?data.customerPhones:{};
   localStorage.setItem('waterServiceCustomerPhones_v1',JSON.stringify(customerPhones));
-  if(Array.isArray(data.waterSources)&&typeof setWaterSources==='function')setWaterSources(data.waterSources,false);if(typeof applyWaterCostSettings==='function')applyWaterCostSettings(data.waterSourceCosts,data.featWaterCost,false);
+  if(Array.isArray(data.waterSources)&&typeof setWaterSources==='function')setWaterSources(data.waterSources,false);if(typeof applyWaterCostSettings==='function')applyWaterCostSettings(data.waterSourceCosts,data.featWaterCost,false);applyBackupSettings(data.settings);
   render();if(typeof renderClassification==='function')renderClassification();
  }catch(applyError){
   try{
    await invoicePhotoReplaceAll(previous.invoicePhotos);records=previous.records;localStorage.setItem(STORE,JSON.stringify(previous.records));
    txSave(previous.transactions);noteSaveAll(previous.notes);classCategories=previous.categories;classSaveCategories();
    classAliases=previous.categoryAliases;classSaveAliases();localStorage.setItem('waterServiceCustomers_v1',JSON.stringify(previous.customers));
-   customerPhones=previous.customerPhones;localStorage.setItem('waterServiceCustomerPhones_v1',JSON.stringify(customerPhones));if(Array.isArray(previous.waterSources)&&typeof setWaterSources==='function')setWaterSources(previous.waterSources,false);if(typeof applyWaterCostSettings==='function')applyWaterCostSettings(previous.waterSourceCosts,previous.featWaterCost,false);render();
+   customerPhones=previous.customerPhones;localStorage.setItem('waterServiceCustomerPhones_v1',JSON.stringify(customerPhones));if(Array.isArray(previous.waterSources)&&typeof setWaterSources==='function')setWaterSources(previous.waterSources,false);if(typeof applyWaterCostSettings==='function')applyWaterCostSettings(previous.waterSourceCosts,previous.featWaterCost,false);applyBackupSettings(previous.settings);render();
   }catch(rollbackError){setCloudStatus('بازیابی با خطا روبه‌رو شد و بازگردانی کامل داده‌های محلی نیز ناموفق بود. لطفاً از فایل پشتیبان استفاده کن.')}
   throw applyError;
  }finally{window.cloudRestoreInProgress=false}
@@ -5583,8 +5599,7 @@ body.light #page-notes .note-checks{
 #page-notes .note-status-text{
   white-space:nowrap !important;
 }
-body:not(.light){background-attachment:fixed !important}
-body.light{background-attachment:fixed !important}
+/* پس‌زمینه ثابت روی لایه body::before است (پایین‌تر)؛ background-attachment:fixed هر فریم اسکرول repaint می‌ساخت */
 #page-notes .note-status-item{
   gap:5px !important; padding:7px 3px 6px !important;
 }
@@ -5789,14 +5804,16 @@ body.light{
   --ui-positive:#16834d !important; --ui-negative:#e5484d !important; --green:#16834d !important;
   --red:#e5484d !important;
   background-color:#eef2fb !important;
+}
+body:not(.light)::before,body.light::before{content:"" !important;position:fixed;inset:0;z-index:-1;pointer-events:none;background-repeat:no-repeat !important;background-size:auto !important;-webkit-mask-image:none !important;mask-image:none !important;animation:none !important}
+html body:not(.light),html body.light{background-image:none !important}
+body.light::before{
   background-image:
     radial-gradient(700px 320px at 50% -6%, rgba(251,191,36,.40), transparent 65%),
     radial-gradient(900px 520px at 10% 16%, rgba(196,181,253,.42), transparent 60%),
     radial-gradient(820px 480px at 90% 45%, rgba(125,211,252,.35), transparent 60%),
     radial-gradient(700px 420px at 60% 96%, rgba(147,197,253,.30), transparent 60%),
     linear-gradient(180deg,#fff7e8,#eef2fb 45%,#e3edfd) !important;
-  background-size:auto !important;
-  background-repeat:no-repeat !important;
 }
 #venenoStars{position:fixed; inset:0; z-index:0; pointer-events:none; overflow:hidden;}
 #venenoStars .vstar{position:absolute; border-radius:50%; pointer-events:none; animation:veneno-twinkle 3s ease-in-out infinite;}
@@ -5906,7 +5923,7 @@ body.light .class-smart-box, body.light .card{
   -webkit-backdrop-filter:blur(8px) !important; backdrop-filter:blur(8px) !important;
 }
 body.light #page-home .daydetails{background:rgba(244,240,251,.85) !important;}
-body:not(.light){
+body:not(.light)::before{
   background-image:
     radial-gradient(700px 340px at 50% -8%, rgba(232,195,122,.14), transparent 65%),
     radial-gradient(1100px 700px at 12% 18%, rgba(124,58,237,.22), transparent 65%),
@@ -9148,18 +9165,10 @@ html body #calcPreview .wc-val{direction:ltr!important;unicode-bidi:plaintext!im
 html body #calcPreview .wc-minus .wc-val{color:#f0a6a6!important}
 html body.light #calcPreview .wc-minus .wc-val{color:#b04a4a!important}
 html body #calcPreview .wc-total{font-size:15px!important}
-/* v116 scroll perf: اندازه ذاتی واقعی کارت‌ها (اندازه‌گیری 384px: روز بسته 97، سرویس 214، یادداشت 141، دسته 123).
-   کانتینر ماه دیگر content-visibility ندارد؛ ارتفاع بازش هزاران پیکسل است و 120px اسکرول‌بار را می‌پراند. */
-.day{content-visibility:auto;contain-intrinsic-size:auto 97px}
-.service{content-visibility:auto;contain-intrinsic-size:auto 210px}
-.note-card{content-visibility:auto;contain-intrinsic-size:auto 141px}
-.class-day{content-visibility:auto;contain-intrinsic-size:auto 97px}
-.class-category{content-visibility:auto;contain-intrinsic-size:auto 123px}
-.up-cust{content-visibility:auto;contain-intrinsic-size:auto 96px}
-.up-service{content-visibility:auto;contain-intrinsic-size:auto 160px}
-/* هنگام اسکرول: بلور پس‌زمینه و سایه کارت‌ها خاموش، ستاره‌ها متوقف؛ در حالت سکون ظاهر دقیقاً مثل قبل */
-body.scrolling .card,body.scrolling .day,body.scrolling .service,body.scrolling .v50-month,body.scrolling .note-card,body.scrolling .class-day,body.scrolling .class-category,body.scrolling .set-card,body.scrolling .up-cust,body.scrolling .up-service,body.scrolling .up-sum,body.scrolling section.stats .stat,body.scrolling .today-summary,body.scrolling .notice-box,body.scrolling header.hero,body.scrolling .tabs{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
-body.scrolling #venenoStars *,body.scrolling::before,body.scrolling::after{animation-play-state:paused!important}
+/* v118 scroll fix: content-visibility با ارتفاع حدسی حذف شد (ارتفاع واقعی کارت‌ها متغیر بود و
+   اسکرول‌بار/محتوا می‌پرید و جای خالی بنفش می‌ماند). کلاس body.scrolling هم حذف شد:
+   هر بار روشن/خاموش شدنش روی این استایل‌شیت بزرگ ۵۷۰ تا ۷۹۰ms recalc می‌ساخت.
+   کم‌کردن شیشه/سایه حین اسکرول حالا با استایل inline فقط روی کارت‌های دیده‌شده انجام می‌شود. */
 #venenoStars{contain:strict}
 </style>
 
@@ -9330,17 +9339,72 @@ saveCustomers=function(){
 };
 })();
 </script>
-<script id="v116-scroll-perf">
+<script id="v118-scroll-perf">
 (function(){
-/* body.scrolling فقط حین اسکرول: شنونده passive + rAF، حذف 140ms بعد از آخرین اسکرول */
-var timer=0,raf=0;
+/* شیشه (backdrop-filter) تو در تو روی صدها عنصر است و علت اصلی لگ اسکرول بود؛
+   تاگل کلاس روی body هم هر بار صدها میلی‌ثانیه style-recalc می‌ساخت.
+   اینجا با IntersectionObserver بلور فقط روی عنصرهای نزدیک viewport (۶۰۰px) و در حالت
+   سکون فعال است: عنصر دور از صفحه دیده نمی‌شود، پس بلورش خاموش می‌ماند و پیش از رسیدن
+   به صفحه برمی‌گردد؛ حین اسکرول هم بلور/سایه عنصرهای نزدیک موقتاً خاموش و ۱۶۰ms بعد از
+   پایان اسکرول برمی‌گردد. هیچ ارتفاعی عوض نمی‌شود، پس پرش/جای خالی ساخته نمی‌شود و
+   ظاهر هر چیزی که کاربر می‌بیند در حالت سکون دقیقاً مثل قبل است.
+   ستاره‌ها حین اسکرول با WAAPI متوقف/ادامه داده می‌شوند. */
+var SEL='.card,.day,.daydetails,.service,.v50-month,.v50-chev,.v51-pill,.num-chip,.note-card,.class-day,.class-category,.class-category-wrap,.class-smart-box,.set-card,.set-seg,.up-cust,.up-service,.up-sum,.stat,.today-summary,.notice-box,.notice-chip,header.hero,nav.tabs,.tab,.report-card,.rrow,.memory-range,.goal-bar,.daily-total,.preview,.fs-select-trigger,label.form-chip,button,input,select,textarea';
+var near=new Set(),treated=new Set(),active=false,timer=0,anims=[],seenCount=-1;
+function treat(e){
+ if(treated.has(e))return;
+ e.style.setProperty('backdrop-filter','none','important');
+ e.style.setProperty('-webkit-backdrop-filter','none','important');
+ e.style.setProperty('box-shadow','none','important');
+ treated.add(e);
+}
+function restore(e){
+ if(!treated.has(e))return;
+ e.style.removeProperty('backdrop-filter');
+ e.style.removeProperty('-webkit-backdrop-filter');
+ e.style.removeProperty('box-shadow');
+ treated.delete(e);
+}
+var io=('IntersectionObserver' in window)?new IntersectionObserver(function(entries){
+ for(var i=0;i<entries.length;i++){
+  var en=entries[i];
+  if(en.isIntersecting){near.add(en.target);if(!active)restore(en.target);else treat(en.target)}
+  else{near.delete(en.target);treat(en.target)}
+ }
+},{rootMargin:'600px 0px'}):null;
+function refresh(){
+ if(!io)return;
+ var n=document.querySelectorAll('*').length;
+ if(n===seenCount)return;seenCount=n;
+ io.disconnect();near.clear();
+ treated.forEach(function(e){if(!e.isConnected)treated.delete(e)});
+ var els=document.querySelectorAll(SEL);
+ for(var i=0;i<els.length;i++)io.observe(els[i]);
+}
+function start(){
+ if(active)return;active=true;
+ refresh();
+ near.forEach(treat);
+ var wrap=document.getElementById('venenoStars');
+ if(wrap&&wrap.getAnimations){
+  anims=wrap.getAnimations({subtree:true});
+  for(var i=0;i<anims.length;i++){try{anims[i].pause()}catch(e){}}
+ }
+}
+function stop(){
+ active=false;
+ near.forEach(restore);
+ for(var i=0;i<anims.length;i++){try{anims[i].play()}catch(e){}}
+ anims=[];
+}
 function onScroll(){
- if(!raf)raf=requestAnimationFrame(function(){raf=0;document.body.classList.add('scrolling')});
+ start();
  clearTimeout(timer);
- timer=setTimeout(function(){document.body.classList.remove('scrolling')},140);
+ timer=setTimeout(stop,160);
 }
 window.addEventListener('scroll',onScroll,{passive:true});
 document.addEventListener('scroll',onScroll,{passive:true,capture:true});
+if(window.requestIdleCallback)requestIdleCallback(refresh,{timeout:2000});else setTimeout(refresh,800);
 })();
 </script>
 </body>

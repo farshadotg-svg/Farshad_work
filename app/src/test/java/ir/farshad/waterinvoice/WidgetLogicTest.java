@@ -1,0 +1,76 @@
+package ir.farshad.waterinvoice;
+
+/**
+ * Regression checks for the pure widget arithmetic. No JUnit/Android
+ * dependency: run on any JVM with
+ *   javac WidgetLogic.java WidgetLogicTest.java
+ *   java ir.farshad.waterinvoice.WidgetLogicTest
+ * (also compiles under the Android unit-test source set as-is).
+ * Exits non-zero on the first failed check.
+ */
+public final class WidgetLogicTest {
+    private static int checks;
+
+    private static void eq(long expected, long actual, String what) {
+        checks++;
+        if (expected != actual) {
+            throw new AssertionError(what + ": expected " + expected
+                    + " but got " + actual);
+        }
+    }
+
+    private static void eq(String expected, String actual, String what) {
+        checks++;
+        if (!expected.equals(actual)) {
+            throw new AssertionError(what + ": expected " + expected
+                    + " but got " + actual);
+        }
+    }
+
+    private static void near(float expected, float actual, String what) {
+        checks++;
+        if (Math.abs(expected - actual) > 0.001f) {
+            throw new AssertionError(what + ": expected " + expected
+                    + " but got " + actual);
+        }
+    }
+
+    public static void main(String[] args) {
+        // Timer number: 1 at start, +1 each second, 10 last, clamped.
+        eq(1, WidgetLogic.pendingCount(0, 10000), "count at 0ms");
+        eq(1, WidgetLogic.pendingCount(999, 10000), "count at 999ms");
+        eq(2, WidgetLogic.pendingCount(1000, 10000), "count at 1s");
+        eq(6, WidgetLogic.pendingCount(5000, 10000), "count at 5s");
+        eq(10, WidgetLogic.pendingCount(9000, 10000), "count at 9s");
+        eq(10, WidgetLogic.pendingCount(99999, 10000), "count clamped");
+        eq(1, WidgetLogic.pendingCount(-500, 10000), "count negative");
+
+        // Smooth ring fraction at 250ms steps.
+        near(0f, WidgetLogic.pendingFraction(0, 10000), "ring at 0");
+        near(0.025f, WidgetLogic.pendingFraction(250, 10000), "ring 250ms");
+        near(0.5f, WidgetLogic.pendingFraction(5000, 10000), "ring half");
+        near(1f, WidgetLogic.pendingFraction(10000, 10000), "ring full");
+        near(1f, WidgetLogic.pendingFraction(20000, 10000), "ring clamped");
+
+        // Form summary example: حامد + 6,000,000, water cost 400,000.
+        eq(5600000L, WidgetLogic.net(6000000L, 400000L), "net example");
+        eq(1866667L, WidgetLogic.share(5600000L, 100.0 / 3), "share example");
+        eq(0L, WidgetLogic.net(100000L, 400000L), "net never negative");
+        eq(6000000L, WidgetLogic.net(6000000L, 0L), "net no cost");
+
+        // Exact fractions (float 33.3333% must not give 999,999).
+        eq(1000000L, WidgetLogic.share(3000000L, 33.3333), "exact third");
+        eq(750000L, WidgetLogic.share(3000000L, 25.0), "exact quarter");
+        eq(1500000L, WidgetLogic.share(3000000L, 50.0), "exact half");
+        eq(300000L, WidgetLogic.share(3000000L, 10.0), "custom pct");
+
+        // Digit normalisation for the amount field.
+        eq("6000000", WidgetLogic.digitsOnly("6,000,000"), "separators");
+        eq("6000000", WidgetLogic.digitsOnly("۶٬۰۰۰٬۰۰۰"), "persian digits");
+        eq("123", WidgetLogic.digitsOnly("١٢٣"), "arabic-indic digits");
+        eq("", WidgetLogic.digitsOnly(""), "empty");
+        eq("", WidgetLogic.digitsOnly(null), "null");
+
+        System.out.println("WidgetLogicTest: " + checks + " checks passed");
+    }
+}

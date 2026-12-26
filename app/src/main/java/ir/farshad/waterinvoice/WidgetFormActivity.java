@@ -1,10 +1,10 @@
 package ir.farshad.waterinvoice;
 
 import android.app.Activity;
-import android.app.Dialog;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
-import android.view.Window;
 import android.graphics.Color;
+import android.util.Log;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.InputType;
@@ -16,6 +16,8 @@ import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.PopupWindow;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import org.json.JSONObject;
@@ -24,8 +26,14 @@ import java.util.Locale;
 
 /** Typing form opened from the widget + (add) or edit icon. All fields typed. */
 public class WidgetFormActivity extends Activity {
+    private static final String TAG = "FarshadWidget";
     private EditText customer, price, day, description;
     private TextView sourceLabel;
+    private LinearLayout sourceTrigger;
+    private ImageView sourceChevron;
+    private PopupWindow sourcePopup;
+    private LinearLayout summaryBox;
+    private TextView sumGross, sumCost, sumNet, sumShare;
     private int selectedSource = 0;
     // Locations managed in app settings (model 2 tags), pushed to the
     // widget via AndroidBridge.setWaterSources; defaults match the app.
@@ -39,6 +47,9 @@ public class WidgetFormActivity extends Activity {
         editId = getIntent().getStringExtra("serviceId");
         if (editId == null) editId = "";
         JSONObject existing = editId.isEmpty() ? null : WidgetStore.find(this, editId);
+        if (!editId.isEmpty() && existing == null) {
+            Log.w(TAG, "form: edit service not found, opening as add");
+        }
 
         LinearLayout card = WidgetUi.card(this);
 
@@ -70,6 +81,7 @@ public class WidgetFormActivity extends Activity {
         // field itself aligns exactly like the others (start = right in RTL),
         // so the whole form has one clean edge.
         price.setTextDirection(View.TEXT_DIRECTION_LTR);
+        summaryField(card);
         day = field(card, "روز را بنویس، مثلاً امروز یا فردا", false);
         description = field(card, "توضیحات را بنویس", false);
         customer.setImeOptions(EditorInfo.IME_ACTION_NEXT);
@@ -105,6 +117,7 @@ public class WidgetFormActivity extends Activity {
                     price.setSelection(pos);
                 }
                 busy = false;
+                updateSummary();
             }
         });
 
@@ -117,6 +130,7 @@ public class WidgetFormActivity extends Activity {
             day.setText(existing.optString("day"));
             description.setText(existing.optString("description"));
         }
+        updateSummary();
 
         TextView save = WidgetUi.glassButton(this,
                 existing == null ? "افزودن به ویجت" : "ذخیره ویرایش", true);
@@ -165,6 +179,7 @@ public class WidgetFormActivity extends Activity {
      */
     private void sourceField(LinearLayout card) {
         LinearLayout trigger = new LinearLayout(this);
+        sourceTrigger = trigger;
         trigger.setOrientation(LinearLayout.HORIZONTAL);
         trigger.setGravity(Gravity.CENTER_VERTICAL);
         trigger.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
@@ -190,6 +205,7 @@ public class WidgetFormActivity extends Activity {
         // Drawn chevron (vector, same path as the app .v50-chev),
         // centred in the gold ring; the ⌄ glyph sat low and crude.
         ImageView chevron = new ImageView(this);
+        sourceChevron = chevron;
         chevron.setImageResource(R.drawable.ic_widget_chevron);
         chevron.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
         int vpad = WidgetUi.dp(this, 6);
@@ -210,71 +226,236 @@ public class WidgetFormActivity extends Activity {
         trigger.setOnClickListener(v -> showSourceMenu());
     }
 
+    /**
+     * Anchored dropdown, like the app's own: the menu drops from the
+     * trigger at the trigger's exact width (the old centred Dialog
+     * covered the notes, hid the chevron and read as a stock popup).
+     * The chevron stays visible and rotates up while open. Rows are
+     * a fixed compact 40dp; the selected row is clear gold glass
+     * with a check; the water cost is its own tidy RTL column on
+     * the same row (name right, "هزینه آب" + LTR amount left), so
+     * bidi never throws the number to the wrong side.
+     */
     private void showSourceMenu() {
-        Dialog dialog = new Dialog(this);
-        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
-
+        if (sources.length == 0) {
+            Log.w(TAG, "form: no water sources to show");
+            return;
+        }
+        if (sourcePopup != null && sourcePopup.isShowing()) {
+            sourcePopup.dismiss();
+            return;
+        }
         LinearLayout menu = new LinearLayout(this);
         menu.setOrientation(LinearLayout.VERTICAL);
         menu.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         int pad = WidgetUi.dp(this, 5);
         menu.setPadding(pad, pad, pad, pad);
-        // Exactly the app dropdown menu (#fsSelectMenu): solid
-        // #171d38, thin gold border, no translucent purple wash.
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(Color.rgb(23, 29, 56));
         bg.setCornerRadius(WidgetUi.dp(this, 13));
         bg.setStroke(Math.max(1, WidgetUi.dp(this, 1)),
-                Color.argb(140, 217, 181, 108));
+                Color.argb(160, 217, 181, 108));
         menu.setBackground(bg);
 
         for (int i = 0; i < sources.length; i++) {
             if (i > 0) {
-                TextView divider = new TextView(this);
+                View divider = new View(this);
                 divider.setBackgroundColor(Color.argb(20, 255, 255, 255));
-                menu.addView(divider, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
-                        Math.max(1, WidgetUi.dp(this, 1))));
+                        Math.max(1, WidgetUi.dp(this, 1)));
+                dlp.setMarginStart(WidgetUi.dp(this, 12));
+                dlp.setMarginEnd(WidgetUi.dp(this, 12));
+                menu.addView(divider, dlp);
             }
             final int index = i;
-            TextView option = new TextView(this);
+            boolean selected = i == selectedSource;
             long cost = WidgetStore.costForSource(this, sources[i]);
-            option.setText(cost > 0
-                    ? sources[i] + " · هزینه آب " + WidgetStore.en(cost)
-                    : sources[i]);
-            option.setTextSize(14);
-            option.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-            option.setPadding(WidgetUi.dp(this, 13), WidgetUi.dp(this, 10),
-                    WidgetUi.dp(this, 13), WidgetUi.dp(this, 10));
-            option.setMinHeight(WidgetUi.dp(this, 43));
-            if (i == selectedSource) {
-                option.setTextColor(Color.rgb(255, 227, 160));
-                option.setBackground(WidgetUi.glass(this,
-                        Color.argb(51, 217, 181, 108), 9));
-            } else {
-                option.setTextColor(Color.rgb(242, 245, 249));
+
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.setPadding(WidgetUi.dp(this, 10), 0, WidgetUi.dp(this, 12), 0);
+            row.setClickable(true);
+            row.setFocusable(true);
+            if (selected) {
+                row.setBackground(WidgetUi.glass(this,
+                        Color.argb(72, 217, 181, 108), 9));
             }
-            option.setClickable(true);
-            option.setOnClickListener(v -> {
+
+            TextView check = new TextView(this);
+            check.setText(selected ? "✓" : "");
+            check.setTextColor(WidgetUi.GOLD);
+            check.setTextSize(13);
+            check.setTypeface(null, android.graphics.Typeface.BOLD);
+            check.setGravity(Gravity.CENTER);
+            row.addView(check, new LinearLayout.LayoutParams(
+                    WidgetUi.dp(this, 20), ViewGroup.LayoutParams.MATCH_PARENT));
+
+            TextView name = new TextView(this);
+            name.setText(sources[i]);
+            name.setTextSize(14);
+            name.setMaxLines(1);
+            name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            name.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+            name.setTextColor(selected
+                    ? Color.rgb(255, 227, 160) : Color.rgb(242, 245, 249));
+            if (selected) name.setTypeface(null, android.graphics.Typeface.BOLD);
+            row.addView(name, new LinearLayout.LayoutParams(
+                    0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+
+            if (cost > 0) {
+                TextView costLabel = new TextView(this);
+                costLabel.setText("هزینه آب");
+                costLabel.setTextSize(11);
+                costLabel.setTextColor(Color.argb(190, 185, 176, 216));
+                costLabel.setGravity(Gravity.CENTER_VERTICAL);
+                row.addView(costLabel, new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.MATCH_PARENT));
+
+                TextView costValue = new TextView(this);
+                costValue.setText(WidgetStore.en(cost));
+                costValue.setTextDirection(View.TEXT_DIRECTION_LTR);
+                costValue.setTextSize(12);
+                costValue.setTextColor(selected
+                        ? Color.rgb(255, 227, 160) : WidgetUi.GOLD);
+                // Fixed-width, right-aligned amount column: every
+                // row's number lines up on the same edge.
+                costValue.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
+                LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                        WidgetUi.dp(this, 72), ViewGroup.LayoutParams.MATCH_PARENT);
+                clp.setMarginStart(WidgetUi.dp(this, 6));
+                row.addView(costValue, clp);
+            }
+
+            row.setOnClickListener(v -> {
                 selectedSource = index;
                 sourceLabel.setText(sources[index]);
-                dialog.dismiss();
+                if (sourcePopup != null) sourcePopup.dismiss();
+                updateSummary();
             });
-            menu.addView(option, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT));
+            menu.addView(row, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, WidgetUi.dp(this, 40)));
         }
 
-        dialog.setContentView(menu);
-        Window window = dialog.getWindow();
-        if (window != null) {
-            window.setBackgroundDrawableResource(android.R.color.transparent);
-            int screenW = getResources().getDisplayMetrics().widthPixels;
-            window.setLayout(Math.min(WidgetUi.dp(this, 292),
-                    screenW - WidgetUi.dp(this, 36)),
-                    ViewGroup.LayoutParams.WRAP_CONTENT);
+        ScrollView scroll = new ScrollView(this);
+        scroll.setVerticalScrollBarEnabled(false);
+        scroll.addView(menu, new ScrollView.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT));
+
+        int rowH = WidgetUi.dp(this, 40);
+        int contentH = pad * 2 + sources.length * rowH
+                + Math.max(0, sources.length - 1);
+        int maxH = pad * 2 + 5 * rowH + 4;
+        int width = sourceTrigger.getWidth() > 0
+                ? sourceTrigger.getWidth()
+                : Math.min(WidgetUi.dp(this, 292),
+                        getResources().getDisplayMetrics().widthPixels
+                                - WidgetUi.dp(this, 64));
+        sourcePopup = new PopupWindow(scroll, width,
+                Math.min(contentH, maxH), true);
+        sourcePopup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        sourcePopup.setOutsideTouchable(true);
+        sourcePopup.setElevation(WidgetUi.dp(this, 12));
+        sourcePopup.setOnDismissListener(() -> {
+            if (sourceChevron != null) sourceChevron.setRotation(0f);
+        });
+        if (sourceChevron != null) sourceChevron.setRotation(180f);
+        sourcePopup.showAsDropDown(sourceTrigger, 0, WidgetUi.dp(this, 4));
+    }
+
+    /**
+     * Live money lines under the amount, shown as soon as an amount
+     * is typed (e.g. حامد + 6,000,000):
+     *   مبلغ کل 6,000,000 / هزینه آب -400,000 /
+     *   مبلغ ثبت 5,600,000 / سهم تو 1,866,667
+     * Updated on every amount or source change; hidden at zero so
+     * the empty form stays compact.
+     */
+    private void summaryField(LinearLayout card) {
+        summaryBox = new LinearLayout(this);
+        summaryBox.setOrientation(LinearLayout.VERTICAL);
+        summaryBox.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        summaryBox.setPadding(WidgetUi.dp(this, 12), WidgetUi.dp(this, 7),
+                WidgetUi.dp(this, 12), WidgetUi.dp(this, 7));
+        summaryBox.setBackground(WidgetUi.glass(this,
+                Color.argb(30, 255, 255, 255), 14));
+        summaryBox.setVisibility(View.GONE);
+
+        sumGross = summaryRow("مبلغ کل", Color.WHITE, false);
+        sumCost = summaryRow("هزینه آب", Color.rgb(240, 180, 180), false);
+        View divider = new View(this);
+        divider.setBackgroundColor(Color.argb(46, 232, 200, 122));
+        LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                Math.max(1, WidgetUi.dp(this, 1)));
+        dlp.topMargin = WidgetUi.dp(this, 2);
+        dlp.bottomMargin = WidgetUi.dp(this, 2);
+        summaryBox.addView(divider, dlp);
+        sumNet = summaryRow("مبلغ ثبت", WidgetUi.GOLD, true);
+        sumShare = summaryRow("سهم تو", WidgetUi.GOLD, true);
+
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = WidgetUi.dp(this, 8);
+        card.addView(summaryBox, lp);
+    }
+
+    private TextView summaryRow(String label, int valueColor, boolean bold) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+
+        TextView name = new TextView(this);
+        name.setText(label);
+        name.setTextSize(12.5f);
+        name.setTextColor(Color.rgb(207, 198, 232));
+        name.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        row.addView(name, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+
+        TextView value = new TextView(this);
+        value.setTextDirection(View.TEXT_DIRECTION_LTR);
+        value.setTextSize(13);
+        value.setTextColor(valueColor);
+        if (bold) value.setTypeface(null, android.graphics.Typeface.BOLD);
+        value.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
+        row.addView(value, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+
+        summaryBox.addView(row, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, WidgetUi.dp(this, 20)));
+        return value;
+    }
+
+    private void updateSummary() {
+        if (summaryBox == null || price == null) return;
+        long gross = 0;
+        String digits = digitsOnly(price.getText().toString());
+        if (!digits.isEmpty()) {
+            try { gross = Long.parseLong(digits); }
+            catch (NumberFormatException e) {
+                Log.w(TAG, "form: amount parse failed", e);
+            }
         }
-        dialog.show();
+        if (gross <= 0) {
+            summaryBox.setVisibility(View.GONE);
+            return;
+        }
+        long cost = sources.length > 0
+                ? WidgetStore.costForSource(this, sources[selectedSource]) : 0;
+        long net = WidgetLogic.net(gross, cost);
+        sumGross.setText(WidgetStore.en(gross));
+        sumCost.setText(cost > 0 ? "-" + WidgetStore.en(cost) : "0");
+        sumNet.setText(WidgetStore.en(net));
+        sumShare.setText(WidgetStore.en(WidgetStore.shareOf(this, net)));
+        summaryBox.setVisibility(View.VISIBLE);
     }
 
     private void selectSource(String value) {
@@ -295,18 +476,20 @@ public class WidgetFormActivity extends Activity {
             if (sources[i].equals(value)) { selectedSource = i; break; }
         }
         if (sourceLabel != null) sourceLabel.setText(sources[selectedSource]);
+        updateSummary();
     }
 
     /** English digits only; Persian and Arabic-Indic digits converted. */
     static String digitsOnly(String raw) {
-        StringBuilder sb = new StringBuilder();
-        for (int i = 0; i < raw.length(); i++) {
-            char c = raw.charAt(i);
-            if (c >= '0' && c <= '9') sb.append(c);
-            else if (c >= '\u06F0' && c <= '\u06F9') sb.append((char) ('0' + c - '\u06F0'));
-            else if (c >= '\u0660' && c <= '\u0669') sb.append((char) ('0' + c - '\u0660'));
+        return WidgetLogic.digitsOnly(raw);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (sourcePopup != null && sourcePopup.isShowing()) {
+            sourcePopup.dismiss();
         }
-        return sb.toString();
+        super.onDestroy();
     }
 
     private void save(JSONObject existing) {
@@ -316,6 +499,7 @@ public class WidgetFormActivity extends Activity {
             amount = Long.parseLong(digitsOnly(price.getText().toString()));
         } catch (Exception ignored) {}
         if (name.isEmpty() || amount <= 0) {
+            Log.w(TAG, "form: save blocked, name or amount missing");
             android.widget.Toast.makeText(this,
                     "نام مشتری و مبلغ را کامل کن", android.widget.Toast.LENGTH_SHORT).show();
             return;
@@ -339,7 +523,9 @@ public class WidgetFormActivity extends Activity {
             item.put("day", day.getText().toString().trim());
             item.put("dateIso", WidgetStore.resolveDay(day.getText().toString()));
             item.put("description", description.getText().toString().trim());
-        } catch (Exception ignored) {}
+        } catch (Exception e) {
+            Log.e(TAG, "form: building service failed", e);
+        }
         WidgetStore.upsert(this, item);
         // Editing a ticked service also updates its ledger record.
         if (item.optBoolean("done") && !item.optString("recordId").isEmpty()) {
@@ -355,7 +541,9 @@ public class WidgetFormActivity extends Activity {
                 op.put("dateIso", item.optString("dateIso"));
                 op.put("description", item.optString("description"));
                 WidgetStore.queuePending(this, op);
-            } catch (Exception ignored) {}
+            } catch (Exception e) {
+                Log.e(TAG, "form: queueing ledger update failed", e);
+            }
         }
         finish();
     }

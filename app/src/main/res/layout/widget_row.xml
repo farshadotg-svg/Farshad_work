@@ -112,8 +112,8 @@
                 android:ellipsize="end"
                 android:gravity="center"
                 android:maxLines="1"
-                android:paddingStart="52dp"
-                android:paddingEnd="80dp"
+                android:paddingStart="78dp"
+                android:paddingEnd="78dp"
                 android:textColor="#E8C87A"
                 android:textSize="11.5sp"
                 android:textStyle="bold" />

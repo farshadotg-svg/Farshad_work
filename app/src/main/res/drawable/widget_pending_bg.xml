@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Opaque clean card over the service card: the old #D9 alpha let
+     the name/amount ghost through. Radius matches widget_card. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
-    <solid android:color="#D91E1440"/>
+    <solid android:color="#241A45"/>
     <corners android:radius="16dp"/>
-    <stroke android:width="1dp" android:color="#66E8C87A"/>
+    <stroke android:width="1dp" android:color="#80E8C87A"/>
 </shape>

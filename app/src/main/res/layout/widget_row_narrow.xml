@@ -83,8 +83,8 @@
                 android:ellipsize="end"
                 android:gravity="center"
                 android:maxLines="1"
-                android:paddingStart="44dp"
-                android:paddingEnd="70dp"
+                android:paddingStart="64dp"
+                android:paddingEnd="64dp"
                 android:textColor="#E8C87A"
                 android:textSize="11.5sp"
                 android:textStyle="bold" />
