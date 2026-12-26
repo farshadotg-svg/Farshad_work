@@ -142,11 +142,16 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
                 ? opts.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0) : 0;
         if (widthDp <= 0) widthDp = 320;   // first placement: assume 4 cells
         if (heightDp <= 0) heightDp = 240; // first placement: assume 3 cells
-        // Width tiers per approved preview: narrow <230, medium 230-309
-        // (share under price, no "هوشمند" label), full >=310.
+        // Width tiers per approved preview: narrow <285, medium 285-359
+        // (share under price, no "هوشمند" label), full >=360.
         boolean narrow = widthDp < 285;
         boolean medium = !narrow && widthDp < 360;
-        rv.setTextViewText(R.id.widget_title, "ویجت هوشمند فرشاد");
+        // Gold + stays beside the title at every size, narrow included.
+        rv.setViewVisibility(R.id.widget_plus, View.VISIBLE);
+        rv.setTextViewText(R.id.widget_title,
+                narrow ? "ویجت فرشاد" : "ویجت هوشمند فرشاد");
+        rv.setTextViewTextSize(R.id.widget_title,
+                android.util.TypedValue.COMPLEX_UNIT_SP, narrow ? 13 : 15);
 
         // Rows first: guarantee a target number of tickable rows for the
         // height, then add summary sections only while that target holds.
