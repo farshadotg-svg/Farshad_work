@@ -147,28 +147,46 @@ public final class WidgetStore {
         refresh(c);
     }
 
-    /** Remove widget rows older than the chosen timing; app records untouched. */
+    /**
+     * Timing cleanup, deliberately narrow (v109): it may only remove a
+     * service that is already ticked AND is not one of today's services.
+     * Unticked services and today's services are never auto-deleted;
+     * removing those from the widget is the user's own tap. App records
+     * are never touched here.
+     */
     public static void pruneExpired(Context c) {
         if (!timingEnabled(c)) return;
         long limit = timingHours(c) * 3600000L;
         long now = System.currentTimeMillis();
+        String today = todayIso();
         JSONArray a = services(c), out = new JSONArray();
         boolean changed = false;
         for (int i = 0; i < a.length(); i++) {
             JSONObject o = a.optJSONObject(i);
             if (o == null) { changed = true; continue; }
             long added = o.optLong("addedAt", 0);
-            if (added > 0 && now - added >= limit) { changed = true; continue; }
+            boolean removable = o.optBoolean("done")
+                    && !today.equals(o.optString("dateIso"))
+                    && added > 0 && now - added >= limit;
+            if (removable) { changed = true; continue; }
             out.put(o);
         }
         if (changed) prefs(c).edit().putString(KEY_SERVICES, out.toString()).apply();
     }
 
-    /** Done rows stay visible (faded, undoable) for 10s, then leave widget. */
+    /**
+     * A ticked service stays in the widget for the whole of its day, so
+     * today's work never vanishes on its own (the v107/v108 10-second
+     * auto-hide removed today's ticked rows and read as data loss).
+     * Legacy ticked rows without doneAt also stay visible. Only a ticked
+     * row from an earlier day leaves the list; its app record stays.
+     * Manual removal is via the centre dialog ("حذف از ویجت").
+     */
     public static boolean visibleInWidget(JSONObject o) {
         if (!o.optBoolean("done")) return true;
-        long at = o.optLong("doneAt", 0);
-        return at > 0 && System.currentTimeMillis() - at < 10000;
+        if (o.optLong("doneAt", 0) <= 0) return true;
+        String date = o.optString("dateIso");
+        return date.isEmpty() || todayIso().equals(date);
     }
 
     public static String todayIso() {

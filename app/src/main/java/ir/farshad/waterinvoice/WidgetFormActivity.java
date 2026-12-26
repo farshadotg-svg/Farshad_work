@@ -1,6 +1,9 @@
 package ir.farshad.waterinvoice;
 
 import android.app.Activity;
+import android.app.Dialog;
+import android.graphics.drawable.GradientDrawable;
+import android.view.Window;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.text.Editable;
@@ -11,9 +14,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
-import android.widget.ArrayAdapter;
 import android.widget.LinearLayout;
-import android.widget.Spinner;
 import android.widget.TextView;
 
 import org.json.JSONObject;
@@ -23,7 +24,8 @@ import java.util.Locale;
 /** Typing form opened from the widget + (add) or edit icon. All fields typed. */
 public class WidgetFormActivity extends Activity {
     private EditText customer, price, day, description;
-    private Spinner source;
+    private TextView sourceLabel;
+    private int selectedSource = 0;
     // Exactly the app register-form options (index.html #source), so the
     // value lands in the record's source field and classification matches.
     static final String[] SOURCES = {"نیروگاه", "ملارد", "حامد", "حسین"};
@@ -57,7 +59,7 @@ public class WidgetFormActivity extends Activity {
         card.addView(head);
 
         customer = field(card, "نام مشتری را وارد کنید", false);
-        source = sourceField(card);
+        sourceField(card);
         price = field(card, "مبلغ را وارد کنید", true);
         // Price digits read left-to-right with thousand separators, but the
         // field itself aligns exactly like the others (start = right in RTL),
@@ -147,54 +149,125 @@ public class WidgetFormActivity extends Activity {
         return e;
     }
 
-    private Spinner sourceField(LinearLayout card) {
-        Spinner sp = new Spinner(this);
-        ArrayAdapter<String> ad = new ArrayAdapter<String>(this,
-                android.R.layout.simple_spinner_item, SOURCES) {
-            @Override public android.view.View getView(int pos,
-                    android.view.View cv, ViewGroup parent) {
-                TextView tv = (TextView) super.getView(pos, cv, parent);
-                style(tv); return tv;
-            }
-            @Override public android.view.View getDropDownView(int pos,
-                    android.view.View cv, ViewGroup parent) {
-                TextView tv = (TextView) super.getDropDownView(pos, cv, parent);
-                // App theme dropdown: dark violet surface, white text.
-                tv.setTextColor(Color.WHITE);
-                tv.setBackgroundColor(Color.rgb(38, 30, 74));
-                tv.setTextSize(15);
-                tv.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-                tv.setPadding(WidgetUi.dp(WidgetFormActivity.this, 14),
-                        WidgetUi.dp(WidgetFormActivity.this, 10),
-                        WidgetUi.dp(WidgetFormActivity.this, 14),
-                        WidgetUi.dp(WidgetFormActivity.this, 10));
-                return tv;
-            }
-            private void style(TextView tv) {
-                tv.setTextColor(Color.WHITE);
-                tv.setTextSize(14);
-                tv.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
-                tv.setPadding(WidgetUi.dp(WidgetFormActivity.this, 14), 0,
-                        WidgetUi.dp(WidgetFormActivity.this, 14), 0);
-            }
-        };
-        sp.setAdapter(ad);
-        sp.setPopupBackgroundDrawable(WidgetUi.glass(this,
-                Color.rgb(38, 30, 74), 14));
-        sp.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        sp.setBackground(WidgetUi.glass(this, Color.argb(38, 255, 255, 255), 14));
+    /**
+     * Water-source dropdown styled exactly like the app's own dropdown
+     * (.fs-select-trigger / .fs-select-menu in index.html): translucent
+     * violet trigger with a gold chevron circle; menu is the app menu
+     * gradient with a thin gold border, 5dp padding, 43dp options,
+     * hairline dividers and the selected option in translucent gold
+     * with pale-gold text. A native Spinner popup cannot match that.
+     */
+    private void sourceField(LinearLayout card) {
+        LinearLayout trigger = new LinearLayout(this);
+        trigger.setOrientation(LinearLayout.HORIZONTAL);
+        trigger.setGravity(Gravity.CENTER_VERTICAL);
+        trigger.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        trigger.setPadding(WidgetUi.dp(this, 14), 0, WidgetUi.dp(this, 10), 0);
+        trigger.setBackground(WidgetUi.glass(this,
+                Color.argb(173, 35, 26, 58), 14));
+        trigger.setClickable(true);
+        trigger.setFocusable(true);
+
+        sourceLabel = new TextView(this);
+        sourceLabel.setText(SOURCES[selectedSource]);
+        sourceLabel.setTextColor(Color.rgb(242, 237, 255));
+        sourceLabel.setTextSize(14);
+        sourceLabel.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        trigger.addView(sourceLabel, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
+
+        TextView chevron = new TextView(this);
+        chevron.setText("\u2304");
+        chevron.setTextColor(Color.rgb(244, 212, 143));
+        chevron.setTextSize(13);
+        chevron.setGravity(Gravity.CENTER);
+        GradientDrawable ring = new GradientDrawable();
+        ring.setShape(GradientDrawable.OVAL);
+        ring.setColor(Color.TRANSPARENT);
+        ring.setStroke(Math.max(1, WidgetUi.dp(this, 1)),
+                Color.rgb(244, 212, 143));
+        chevron.setBackground(ring);
+        int cs = WidgetUi.dp(this, 22);
+        trigger.addView(chevron, new LinearLayout.LayoutParams(cs, cs));
+
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, WidgetUi.dp(this, 44));
         lp.topMargin = WidgetUi.dp(this, 8);
-        card.addView(sp, lp);
-        return sp;
+        card.addView(trigger, lp);
+        trigger.setOnClickListener(v -> showSourceMenu());
+    }
+
+    private void showSourceMenu() {
+        Dialog dialog = new Dialog(this);
+        dialog.requestWindowFeature(Window.FEATURE_NO_TITLE);
+
+        LinearLayout menu = new LinearLayout(this);
+        menu.setOrientation(LinearLayout.VERTICAL);
+        menu.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        int pad = WidgetUi.dp(this, 5);
+        menu.setPadding(pad, pad, pad, pad);
+        GradientDrawable bg = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{Color.argb(230, 64, 50, 116),
+                        Color.argb(240, 36, 30, 76),
+                        Color.argb(245, 24, 20, 56)});
+        bg.setCornerRadius(WidgetUi.dp(this, 13));
+        bg.setStroke(Math.max(1, WidgetUi.dp(this, 1)),
+                Color.argb(158, 217, 181, 108));
+        menu.setBackground(bg);
+
+        for (int i = 0; i < SOURCES.length; i++) {
+            if (i > 0) {
+                TextView divider = new TextView(this);
+                divider.setBackgroundColor(Color.argb(20, 255, 255, 255));
+                menu.addView(divider, new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
+                        Math.max(1, WidgetUi.dp(this, 1))));
+            }
+            final int index = i;
+            TextView option = new TextView(this);
+            option.setText(SOURCES[i]);
+            option.setTextSize(14);
+            option.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+            option.setPadding(WidgetUi.dp(this, 13), WidgetUi.dp(this, 10),
+                    WidgetUi.dp(this, 13), WidgetUi.dp(this, 10));
+            option.setMinHeight(WidgetUi.dp(this, 43));
+            if (i == selectedSource) {
+                option.setTextColor(Color.rgb(255, 227, 160));
+                option.setBackground(WidgetUi.glass(this,
+                        Color.argb(51, 217, 181, 108), 9));
+            } else {
+                option.setTextColor(Color.rgb(242, 245, 249));
+            }
+            option.setClickable(true);
+            option.setOnClickListener(v -> {
+                selectedSource = index;
+                sourceLabel.setText(SOURCES[index]);
+                dialog.dismiss();
+            });
+            menu.addView(option, new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+
+        dialog.setContentView(menu);
+        Window window = dialog.getWindow();
+        if (window != null) {
+            window.setBackgroundDrawableResource(android.R.color.transparent);
+            int screenW = getResources().getDisplayMetrics().widthPixels;
+            window.setLayout(Math.min(WidgetUi.dp(this, 292),
+                    screenW - WidgetUi.dp(this, 36)),
+                    ViewGroup.LayoutParams.WRAP_CONTENT);
+        }
+        dialog.show();
     }
 
     private void selectSource(String value) {
+        selectedSource = 0;
         for (int i = 0; i < SOURCES.length; i++) {
-            if (SOURCES[i].equals(value)) { source.setSelection(i); return; }
+            if (SOURCES[i].equals(value)) { selectedSource = i; break; }
         }
-        source.setSelection(0);
+        if (sourceLabel != null) sourceLabel.setText(SOURCES[selectedSource]);
     }
 
     /** English digits only; Persian and Arabic-Indic digits converted. */
@@ -229,7 +302,7 @@ public class WidgetFormActivity extends Activity {
                 item.put("addedAt", System.currentTimeMillis());
             }
             item.put("customer", name);
-            item.put("source", SOURCES[source.getSelectedItemPosition()]);
+            item.put("source", SOURCES[selectedSource]);
             item.put("price", amount);
             item.put("day", day.getText().toString().trim());
             item.put("dateIso", WidgetStore.resolveDay(day.getText().toString()));

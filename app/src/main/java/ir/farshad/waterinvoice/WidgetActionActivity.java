@@ -7,6 +7,7 @@ import android.os.Bundle;
 import android.view.Gravity;
 import android.widget.LinearLayout;
 import android.widget.ImageView;
+import android.widget.TextView;
 
 import org.json.JSONObject;
 
@@ -62,7 +63,23 @@ public class WidgetActionActivity extends Activity {
             finish();
         });
 
-        WidgetUi.wrap(this, card, 220);
+        // Remove from the widget only: the app record stays exactly as
+        // registered. This is the manual way a ticked service leaves
+        // the widget; nothing is queued to the ledger.
+        TextView removeFromWidget = WidgetUi.glassButton(
+                this, "حذف از ویجت (در برنامه می‌ماند)", false);
+        removeFromWidget.setTextColor(WidgetUi.GOLD);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        rlp.topMargin = WidgetUi.dp(this, 12);
+        card.addView(removeFromWidget, rlp);
+        removeFromWidget.setOnClickListener(v -> {
+            WidgetStore.remove(this, id);
+            finish();
+        });
+
+        WidgetUi.wrap(this, card, 260);
     }
 
     private ImageView icon(int drawable) {

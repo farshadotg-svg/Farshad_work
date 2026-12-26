@@ -75,6 +75,7 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
         String today = WidgetStore.todayIso();
         long gross = 0;
         int done = 0;
+        int doneVisible = 0;
         String next = "";
         // Undone first (stable within each group) so the tickable rows are
         // the ones that fit in small sizes; done rows follow.
@@ -85,6 +86,7 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
                 JSONObject o = services.optJSONObject(i);
                 if (o == null) continue;
                 if (o.optBoolean("done") != (pass == 1)) continue;
+                if (!WidgetStore.visibleInWidget(o)) continue;
                 String oid = o.optString("id");
                 if (!oid.isEmpty() && !seenIds.add(oid)) continue; // dedupe
                 ordered.add(o);
@@ -146,27 +148,10 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
         // (share under price, no "هوشمند" label), full >=360.
         boolean narrow = widthDp < 285;
         boolean medium = !narrow && widthDp < 360;
-        // Narrow: tap the F logo once to reveal the gold + beside the
-        // title, then tap + to add. Wider sizes always show +.
-        boolean plusRevealed = WidgetStore.prefs(context)
-                .getBoolean("plus_revealed_" + widgetId, false);
-        rv.setViewVisibility(R.id.widget_plus,
-                (!narrow || plusRevealed) ? View.VISIBLE : View.GONE);
-        if (narrow) {
-            Intent toggle = new Intent(context, FarshadWidgetProvider.class);
-            toggle.setAction(ACTION_TICK);
-            toggle.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);
-            toggle.putExtra("serviceId", "__toggle_plus__");
-            toggle.putExtra("rowAction", "togglePlus");
-            toggle.setData(Uri.parse("farshad://toggleplus/" + widgetId));
-            rv.setOnClickPendingIntent(R.id.widget_logo,
-                    PendingIntent.getBroadcast(context,
-                            ("toggleplus" + widgetId).hashCode(), toggle,
-                            PendingIntent.FLAG_UPDATE_CURRENT
-                                    | PendingIntent.FLAG_IMMUTABLE));
-        } else {
-            rv.setOnClickPendingIntent(R.id.widget_logo, openPi);
-        }
+        // The gold + is always visible, narrow included (the tap-F-to-
+        // reveal experiment was cancelled by the user in v109).
+        rv.setViewVisibility(R.id.widget_plus, View.VISIBLE);
+        rv.setOnClickPendingIntent(R.id.widget_logo, openPi);
         rv.setTextViewText(R.id.widget_title,
                 narrow ? "ویجت فرشاد" : "ویجت هوشمند فرشاد");
         rv.setTextViewTextSize(R.id.widget_title,
@@ -250,8 +235,9 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
                 PendingIntent.getBroadcast(context, 3000 + widgetId, tpl,
                         PendingIntent.FLAG_UPDATE_CURRENT
                                 | PendingIntent.FLAG_MUTABLE));
+        for (JSONObject o : ordered) if (o.optBoolean("done")) doneVisible++;
         rv.setTextViewText(R.id.widget_counter,
-                "\u200F" + done + " از " + ordered.size() + " سرویس انجام شد\u200F");
+                "\u200F" + doneVisible + " از " + ordered.size() + " سرویس انجام شد\u200F");
 
         mgr.updateAppWidget(widgetId, rv);
     }
@@ -329,15 +315,6 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
         if (!ACTION_TICK.equals(intent.getAction())) return;
         String id = intent.getStringExtra("serviceId");
         String action = intent.getStringExtra("rowAction");
-        if ("togglePlus".equals(action)) {
-            int wid = intent.getIntExtra(
-                    AppWidgetManager.EXTRA_APPWIDGET_ID, -1);
-            String key = "plus_revealed_" + wid;
-            boolean now = WidgetStore.prefs(context).getBoolean(key, false);
-            WidgetStore.prefs(context).edit().putBoolean(key, !now).apply();
-            WidgetStore.refresh(context);
-            return;
-        }
         if (id == null) return;
         JSONObject item = WidgetStore.find(context, id);
         if (item == null) return;
@@ -384,19 +361,7 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
             WidgetStore.queuePending(context, op);
         } catch (Exception ignored) {}
         WidgetStore.refresh(context);
-        if (done) {
-            // After 10s the ticked row leaves the widget (record stays).
-            try {
-                android.app.AlarmManager am = (android.app.AlarmManager)
-                        context.getSystemService(Context.ALARM_SERVICE);
-                Intent i = new Intent(context, FarshadWidgetProvider.class);
-                i.setAction(ACTION_EXPIRE);
-                PendingIntent pi = PendingIntent.getBroadcast(context, 7777, i,
-                        PendingIntent.FLAG_UPDATE_CURRENT
-                                | PendingIntent.FLAG_IMMUTABLE);
-                am.setAndAllowWhileIdle(android.app.AlarmManager.RTC,
-                        System.currentTimeMillis() + 10500, pi);
-            } catch (Exception ignored) {}
-        }
+        // No auto-hide timer: a ticked row stays for its day and leaves
+        // only by the user's own "حذف از ویجت" tap (record stays).
     }
 }
