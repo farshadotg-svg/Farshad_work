@@ -65,6 +65,9 @@ afterEvaluate {
 // v106 build trigger 2
 
 // v106 diagnostic: record build failure to repo for inspection
+ext.capturedOut = new ByteArrayOutputStream()
+logging.addStandardOutputListener({ ext.capturedOut.write(it.getBytes('UTF-8')) } as org.gradle.api.logging.StandardOutputListener)
+logging.addStandardErrorListener({ ext.capturedOut.write(it.getBytes('UTF-8')) } as org.gradle.api.logging.StandardOutputListener)
 gradle.buildFinished { result ->
     if (result.failure != null) {
         try {
@@ -75,13 +78,10 @@ gradle.buildFinished { result ->
             new File(System.getProperty('user.home'), '.gradle/daemon').eachFileRecurse { lf -> if (lf.name.endsWith('.log')) logs << lf }
             logs.sort { -it.lastModified() }
             def tail = logs ? logs[0].text.readLines().findAll { it.contains('error:') || it.contains('.java:') }.join('\n') : 'no daemon log'
-            f.text = captured.toString() + '\n' + tail + '\n' + sw.toString()
+            f.text = ext.capturedOut.toString() + '\n' + tail + '\n' + sw.toString()
             ['bash','-c','git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"; git add -f v106-build-error.txt; git commit -m "v106 build error diagnostic" || exit 0; git push origin HEAD:main'].execute(null, rootDir).waitFor()
         } catch (Exception ignored) {}
     }
 }
 
 
-def captured = new ByteArrayOutputStream()
-logging.addStandardOutputListener({ captured.write(it.getBytes('UTF-8')) } as org.gradle.api.logging.StandardOutputListener)
-logging.addStandardErrorListener({ captured.write(it.getBytes('UTF-8')) } as org.gradle.api.logging.StandardOutputListener)
