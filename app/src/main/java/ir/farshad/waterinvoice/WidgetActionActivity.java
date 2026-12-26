@@ -30,24 +30,34 @@ public class WidgetActionActivity extends Activity {
         row.setPadding(0, WidgetUi.dp(this, 10), 0, 0);
         card.addView(row);
 
+        // Model 1 uniform gold: icon circle + one-word label under it,
+        // order (RTL): ویرایش، پنهان، برگرد، حذف.
         ImageView edit = icon(R.drawable.ic_widget_edit);
+        ImageView hide = icon(R.drawable.ic_widget_hide);
         ImageView delete = icon(R.drawable.ic_widget_delete);
-        row.addView(edit);
-        row.addView(delete);
+        row.addView(labeled(edit, "ویرایش"));
+        row.addView(labeled(hide, "پنهان"));
         if (item.optBoolean("done")) {
             ImageView undo = icon(R.drawable.ic_widget_undo);
             undo.setContentDescription("برگرداندن تیک");
-            row.addView(undo);
+            row.addView(labeled(undo, "برگرد"));
             undo.setOnClickListener(v -> {
                 FarshadWidgetProvider.tick(this, item, false);
                 finish();
             });
         }
+        row.addView(labeled(delete, "حذف"));
 
         edit.setOnClickListener(v -> {
             Intent i = new Intent(this, WidgetFormActivity.class);
             i.putExtra("serviceId", id);
             startActivity(i);
+            finish();
+        });
+        // Hide from the widget only: the app record stays exactly as
+        // registered; nothing is queued to the ledger.
+        hide.setOnClickListener(v -> {
+            WidgetStore.remove(this, id);
             finish();
         });
         delete.setOnClickListener(v -> {
@@ -63,23 +73,25 @@ public class WidgetActionActivity extends Activity {
             finish();
         });
 
-        // Remove from the widget only: the app record stays exactly as
-        // registered. This is the manual way a ticked service leaves
-        // the widget; nothing is queued to the ledger.
-        TextView removeFromWidget = WidgetUi.glassButton(
-                this, "حذف از ویجت (در برنامه می‌ماند)", false);
-        removeFromWidget.setTextColor(WidgetUi.GOLD);
-        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT);
-        rlp.topMargin = WidgetUi.dp(this, 12);
-        card.addView(removeFromWidget, rlp);
-        removeFromWidget.setOnClickListener(v -> {
-            WidgetStore.remove(this, id);
-            finish();
-        });
+        WidgetUi.wrap(this, card, 300);
+    }
 
-        WidgetUi.wrap(this, card, 260);
+    private LinearLayout labeled(ImageView icon, String label) {
+        LinearLayout col = new LinearLayout(this);
+        col.setOrientation(LinearLayout.VERTICAL);
+        col.setGravity(Gravity.CENTER);
+        col.addView(icon);
+        TextView t = new TextView(this);
+        t.setText(label);
+        t.setTextColor(WidgetUi.GOLD);
+        t.setTextSize(11);
+        t.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = WidgetUi.dp(this, 4);
+        col.addView(t, lp);
+        return col;
     }
 
     private ImageView icon(int drawable) {
