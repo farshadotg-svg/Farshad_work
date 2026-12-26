@@ -145,7 +145,7 @@ public class WidgetFormActivity extends Activity {
 
     private Spinner sourceField(LinearLayout card) {
         Spinner sp = new Spinner(this);
-        ArrayAdapter<String> ad = new ArrayAdapter<>(this,
+        ArrayAdapter<String> ad = new ArrayAdapter<String>(this,
                 android.R.layout.simple_spinner_item, SOURCES) {
             @Override public android.view.View getView(int pos,
                     android.view.View cv, ViewGroup parent) {
