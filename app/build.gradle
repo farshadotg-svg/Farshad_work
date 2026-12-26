@@ -10,8 +10,8 @@ android {
         applicationId 'ir.farshad.waterinvoice'
         minSdk 23
         targetSdk 28
-        versionCode 106
-        versionName '10.6'
+        versionCode 107
+        versionName '10.7'
     }
 }
 

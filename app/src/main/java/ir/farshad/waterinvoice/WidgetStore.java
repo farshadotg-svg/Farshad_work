@@ -105,7 +105,20 @@ public final class WidgetStore {
     }
 
     public static long shareOf(Context c, long amount) {
-        return (long) Math.floor(amount * sharePct(c) / 100.0);
+        double pct = sharePct(c);
+        // Exact thirds: 33.3333% stored as float made 3,000,000/3 show
+        // 999,999. Recognise the common fractions and divide exactly.
+        if (Math.abs(pct - 100.0 / 3) < 0.01) return Math.round(amount / 3.0);
+        if (Math.abs(pct - 25.0) < 0.01) return Math.round(amount / 4.0);
+        if (Math.abs(pct - 50.0) < 0.01) return Math.round(amount / 2.0);
+        return Math.round(amount * pct / 100.0);
+    }
+
+    /** Done rows stay visible (faded, undoable) for 10s, then leave widget. */
+    public static boolean visibleInWidget(JSONObject o) {
+        if (!o.optBoolean("done")) return true;
+        long at = o.optLong("doneAt", 0);
+        return at > 0 && System.currentTimeMillis() - at < 10000;
     }
 
     public static String todayIso() {

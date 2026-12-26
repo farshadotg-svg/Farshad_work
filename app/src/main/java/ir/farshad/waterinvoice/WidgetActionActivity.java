@@ -34,6 +34,15 @@ public class WidgetActionActivity extends Activity {
         ImageView delete = icon(R.drawable.ic_widget_delete);
         row.addView(edit);
         row.addView(delete);
+        if (item.optBoolean("done")) {
+            ImageView undo = icon(R.drawable.ic_widget_undo);
+            undo.setContentDescription("برگرداندن تیک");
+            row.addView(undo);
+            undo.setOnClickListener(v -> {
+                FarshadWidgetProvider.tick(this, item, false);
+                finish();
+            });
+        }
 
         edit.setOnClickListener(v -> {
             Intent i = new Intent(this, WidgetFormActivity.class);

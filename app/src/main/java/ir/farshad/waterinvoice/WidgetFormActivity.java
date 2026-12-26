@@ -112,6 +112,10 @@ public class WidgetFormActivity extends Activity {
 
         TextView save = WidgetUi.glassButton(this,
                 existing == null ? "افزودن به ویجت" : "ذخیره ویرایش", true);
+        // Gold button like the app primary actions.
+        save.setBackground(WidgetUi.glass(this, Color.rgb(217, 181, 108), 18));
+        save.setTextColor(Color.rgb(42, 31, 8));
+        save.setTypeface(null, android.graphics.Typeface.BOLD);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         lp.topMargin = WidgetUi.dp(this, 12);
@@ -155,7 +159,9 @@ public class WidgetFormActivity extends Activity {
             @Override public android.view.View getDropDownView(int pos,
                     android.view.View cv, ViewGroup parent) {
                 TextView tv = (TextView) super.getDropDownView(pos, cv, parent);
-                tv.setTextColor(Color.rgb(30, 24, 48));
+                // App theme dropdown: dark violet surface, white text.
+                tv.setTextColor(Color.WHITE);
+                tv.setBackgroundColor(Color.rgb(38, 30, 74));
                 tv.setTextSize(15);
                 tv.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
                 tv.setPadding(WidgetUi.dp(WidgetFormActivity.this, 14),
@@ -173,6 +179,8 @@ public class WidgetFormActivity extends Activity {
             }
         };
         sp.setAdapter(ad);
+        sp.setPopupBackgroundDrawable(WidgetUi.glass(this,
+                Color.rgb(38, 30, 74), 14));
         sp.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         sp.setBackground(WidgetUi.glass(this, Color.argb(38, 255, 255, 255), 14));
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(

@@ -41,6 +41,7 @@ import java.util.Set;
 public class FarshadWidgetProvider extends AppWidgetProvider {
     public static final String ACTION_TICK = "ir.farshad.waterinvoice.WIDGET_TICK";
     public static final String ACTION_CENTRE = "ir.farshad.waterinvoice.WIDGET_CENTRE";
+    public static final String ACTION_EXPIRE = "ir.farshad.waterinvoice.WIDGET_EXPIRE";
 
     /** Shared-prefs key (in WidgetStore.PREFS) for the daily-goal toggle. */
     public static final String KEY_GOAL_ENABLED = "farshad_goal_enabled";
@@ -142,9 +143,9 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
         if (heightDp <= 0) heightDp = 240; // first placement: assume 3 cells
         // Width tiers per approved preview: narrow <230, medium 230-309
         // (share under price, no "هوشمند" label), full >=310.
-        boolean narrow = widthDp < 230;
-        boolean medium = !narrow && widthDp < 310;
-        if (narrow || medium) rv.setTextViewText(R.id.widget_title, "ویجت فرشاد");
+        boolean narrow = widthDp < 285;
+        boolean medium = !narrow && widthDp < 360;
+        rv.setTextViewText(R.id.widget_title, "ویجت هوشمند فرشاد");
 
         // Rows first: guarantee a target number of tickable rows for the
         // height, then add summary sections only while that target holds.
@@ -188,6 +189,12 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
         // the very smallest launchers, the tick never does.
         if (rowsFit < 1 && !ordered.isEmpty()) rowsFit = 1;
 
+        if (narrow) {
+            showSubtitle = false;
+            showCards = true;
+            showNext = true;
+            if (goalEnabled) showGoal = true;
+        }
         rv.setViewVisibility(R.id.widget_subtitle,
                 showSubtitle ? View.VISIBLE : View.GONE);
         rv.setViewVisibility(R.id.widget_cards,
@@ -290,6 +297,10 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
     @Override
     public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
+        if (ACTION_EXPIRE.equals(intent.getAction())) {
+            WidgetStore.refresh(context);
+            return;
+        }
         if (!ACTION_TICK.equals(intent.getAction())) return;
         String id = intent.getStringExtra("serviceId");
         String action = intent.getStringExtra("rowAction");
@@ -319,6 +330,8 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
     static void tick(Context context, JSONObject item, boolean done) {
         try {
             item.put("done", done);
+            if (done) item.put("doneAt", System.currentTimeMillis());
+            else item.remove("doneAt");
             if (done && item.optString("recordId").isEmpty()) {
                 item.put("recordId", "w" + System.currentTimeMillis()
                         + Integer.toHexString((int) (Math.random() * 0xffffff)));
@@ -337,5 +350,19 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
             WidgetStore.queuePending(context, op);
         } catch (Exception ignored) {}
         WidgetStore.refresh(context);
+        if (done) {
+            // After 10s the ticked row leaves the widget (record stays).
+            try {
+                android.app.AlarmManager am = (android.app.AlarmManager)
+                        context.getSystemService(Context.ALARM_SERVICE);
+                Intent i = new Intent(context, FarshadWidgetProvider.class);
+                i.setAction(ACTION_EXPIRE);
+                PendingIntent pi = PendingIntent.getBroadcast(context, 7777, i,
+                        PendingIntent.FLAG_UPDATE_CURRENT
+                                | PendingIntent.FLAG_IMMUTABLE);
+                am.setAndAllowWhileIdle(android.app.AlarmManager.RTC,
+                        System.currentTimeMillis() + 10500, pi);
+            } catch (Exception ignored) {}
+        }
     }
 }

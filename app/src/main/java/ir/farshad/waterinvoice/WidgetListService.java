@@ -55,6 +55,7 @@ public class WidgetListService extends RemoteViewsService {
                         JSONObject o = services.optJSONObject(i);
                         if (o == null) continue;
                         if (o.optBoolean("done") != (pass == 1)) continue;
+                        if (!WidgetStore.visibleInWidget(o)) continue;
                         String id = o.optString("id");
                         if (!id.isEmpty() && !seen.add(id)) continue;
                         out.add(o);
@@ -97,8 +98,17 @@ public class WidgetListService extends RemoteViewsService {
             rv.setTextViewText(R.id.row_tick, done ? "✓" : "");
             rv.setInt(R.id.row_tick, "setBackgroundResource",
                     done ? R.drawable.widget_tick_done : R.drawable.widget_tick_empty);
+            // 10s grace: card faded (blur-like) with undo in centre dialog.
             rv.setTextColor(R.id.row_name,
-                    done ? Color.argb(140, 255, 255, 255) : Color.WHITE);
+                    done ? Color.argb(110, 255, 255, 255) : Color.WHITE);
+            rv.setTextColor(R.id.row_sub,
+                    done ? Color.argb(90, 185, 176, 216) : Color.rgb(185, 176, 216));
+            if (tier == 2) {
+                rv.setTextColor(R.id.row_price,
+                        done ? Color.argb(110, 232, 200, 122) : Color.rgb(232, 200, 122));
+                rv.setTextColor(R.id.row_share,
+                        done ? Color.argb(90, 185, 176, 216) : Color.rgb(185, 176, 216));
+            }
 
             Intent tick = new Intent();
             tick.putExtra("serviceId", id);
