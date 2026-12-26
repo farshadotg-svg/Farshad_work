@@ -171,7 +171,7 @@ public class MainActivity extends FragmentActivity {
             "if(ops.length&&typeof records!=='undefined'){" +
             " ops.forEach(function(op){" +
             "  if(op.type==='remove'){records=records.filter(function(r){return r.id!==op.recordId})}" +
-            "  else{var item={classification:'دسته‌بندی نشده',id:op.recordId,customer:op.customer||'',phone:'',count:1,price:Number(op.price)||0,source:op.source||'',date:op.dateIso||localISO(),description:op.description||'',paid:false,ignored:false,createdAt:Date.now(),updatedAt:Date.now()};" +
+            "  else{var item={classification:'دسته‌بندی نشده',id:op.recordId,customer:op.customer||'',phone:'',count:1,price:Number(op.price)||0,gross:(op.gross!=null?Number(op.gross)||0:Number(op.price)||0),grossPrice:(op.gross!=null?Number(op.gross)||0:Number(op.price)||0),waterCost:Number(op.waterCost)||0,source:op.source||'',date:op.dateIso||localISO(),description:op.description||'',paid:false,ignored:false,createdAt:Date.now(),updatedAt:Date.now()};" +
             "   var ix=records.findIndex(function(r){return r.id===op.recordId});" +
             "   if(ix>=0){item.createdAt=records[ix].createdAt;item.paid=records[ix].paid;item.classification=records[ix].classification||item.classification;records[ix]=item}else records.push(item)}" +
             " });" +

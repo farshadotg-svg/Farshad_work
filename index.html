@@ -3199,7 +3199,7 @@ html body .ws-add{display:flex!important;gap:8px!important;align-items:stretch!i
 html body .ws-add .set-input{flex:1!important;min-width:0!important}
 html body .ws-add .set-btn{flex:none!important}
 
-html body #unpaidSection{margin-bottom:14px}
+html body #unpaidSection{margin:14px 0}
 html body #unpaidSection .up-head{display:flex;align-items:center;gap:8px;margin:2px 2px 10px;color:rgb(232,199,127);font-size:17px;font-weight:800}
 html body.light #unpaidSection .up-head{color:rgb(140,104,43)}
 html body #unpaidSection .up-summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
@@ -3324,7 +3324,7 @@ html body.light #page-reports#page-reports #unpaidSection .up-actions button{bac
 </form></div>
 </section>
 <section class="page" id="page-memory"><div class="memory-range card"><div class="v50-head"><h3>خروجی بازه تاریخی</h3><span class="v50-dia"></span><span class="v50-line"></span></div><div class="fieldgrid"><div class="field"><label for="memoryStart">از تاریخ</label><input aria-label="تاریخ شروع شمسی" autocomplete="off" dir="rtl" id="memoryStart" lang="fa-IR" placeholder="بزن تا انتخاب کنی" type="text"/></div><div class="field"><label for="memoryEnd">تا تاریخ</label><input aria-label="تاریخ پایان شمسی" autocomplete="off" dir="rtl" id="memoryEnd" lang="fa-IR" placeholder="بزن تا انتخاب کنی" type="text"/></div></div><div class="mem-date-hint">روی هر فیلد بزن تا تقویم شمسی باز شود.</div><div class="v50-btn-grid"><button onclick="exportMemoryRange()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h5M10 17h5"/></svg>خروجی متن کل بازه</button><button onclick="shareMemoryRange()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>اشتراک متن کل بازه</button><button onclick="printMemoryRange()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>فاکتور PDF کل بازه</button><button onclick="shareMemoryRangeImage()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 3 3 4-4 4 4"/></svg>ذخیره تصویر بازه</button><button class="wide" onclick="showMemoryRangeSummary()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>جزئیات کلی</button></div></div></section>
-<section class="page" id="page-reports"><div id="unpaidSection"></div><div class="card"><div class="v50-head"><h2>گزارش درآمد</h2><span class="v50-dia"></span><span class="v50-line"></span></div><div class="stats"><div class="stat"><span>تعداد سرویس‌ها</span><strong id="allCount">۰</strong></div><div class="stat"><span>کل درآمد</span><strong id="allTotal">۰</strong></div><div class="stat stat-share"><span>سهم فرشاد</span><strong id="allShare">۰</strong></div></div><div class="class-filter-row"><div class="field"><label for="reportPeriod">بازه گزارش</label><select id="reportPeriod" onchange="renderReports(true)"><option value="day">روزانه</option><option value="week">هفتگی</option><option selected="" value="month">ماهانه</option><option value="year">سالانه</option></select></div><div class="field"><label for="reportMonth">انتخاب بازه</label><select id="reportMonth" onchange="renderReports(false)"></select></div></div><div class="preview" id="monthReport"></div><div class="v50-btn-grid"><button onclick="exportReportImage()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 3 3 4-4 4 4"/></svg>خروجی تصویر گزارش</button><button onclick="exportReportPDF()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>خروجی PDF گزارش</button><button class="wide" onclick="exportAllText()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>کپی گزارش متنی</button></div><div class="toolbar" hidden><input accept="application/json" class="hidden" id="restoreFile" type="file"/></div></div></section>
+<section class="page" id="page-reports"><div class="card"><div class="v50-head"><h2>گزارش درآمد</h2><span class="v50-dia"></span><span class="v50-line"></span></div><div class="stats"><div class="stat"><span>تعداد سرویس‌ها</span><strong id="allCount">۰</strong></div><div class="stat"><span>کل درآمد</span><strong id="allTotal">۰</strong></div><div class="stat stat-share"><span>سهم فرشاد</span><strong id="allShare">۰</strong></div></div><div class="class-filter-row"><div class="field"><label for="reportPeriod">بازه گزارش</label><select id="reportPeriod" onchange="renderReports(true)"><option value="day">روزانه</option><option value="week">هفتگی</option><option selected="" value="month">ماهانه</option><option value="year">سالانه</option></select></div><div class="field"><label for="reportMonth">انتخاب بازه</label><select id="reportMonth" onchange="renderReports(false)"></select></div></div><div class="preview" id="monthReport"></div><div class="v50-btn-grid"><button onclick="exportReportImage()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 3 3 4-4 4 4"/></svg>خروجی تصویر گزارش</button><button onclick="exportReportPDF()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>خروجی PDF گزارش</button><button class="wide" onclick="exportAllText()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>کپی گزارش متنی</button></div><div class="toolbar" hidden><input accept="application/json" class="hidden" id="restoreFile" type="file"/></div></div><div id="unpaidSection"></div></section>
 <section class="page" id="page-notes">
 <div class="notes-wrap">
 <div class="notes-top"><div class="v50-head"><h2>دفتر یادداشت‌ها</h2><span class="v50-dia"></span><span class="v50-line"></span></div><button class="notes-add" onclick="noteNew()" type="button">＋ یادداشت جدید</button></div>
@@ -3457,14 +3457,16 @@ html body.light #page-reports#page-reports #unpaidSection .up-actions button{bac
 <p class="set-gsub">هر قابلیت را خواستی روشن یا خاموش کن.</p>
 <div class="set-row"><span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><div class="set-txt"><b>خلاصه امروز</b><small>خلاصه کار امروز در خانه</small></div><button aria-label="خلاصه امروز" class="set-sw" id="setFeatTodaySummary" onclick="toggleFeature('todaySummary')" type="button"></button></div>
 <div class="set-row"><span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg></span><div class="set-txt"><b>هدف روزانه</b><small>نمایش هدف روزانه در خانه و ویجت</small></div><button aria-label="هدف روزانه" class="set-sw" id="setFeatDailyGoal" onclick="toggleFeature('dailyGoal')" type="button"></button></div>
+<div class="set-row"><span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.5 4.2 6 7.6 6 11a6 6 0 1 1-12 0c0-3.4 2.5-6.8 6-11z"/></svg></span><div class="set-txt"><b>هزینه آب محل‌ها</b><small>کم‌کردن خودکار هزینه آب از مبلغ سرویس</small></div><button aria-label="هزینه آب محل‌ها" class="set-sw" id="setFeatWaterCost" onclick="toggleFeature('waterCost')" type="button"></button></div>
+<div class="set-row"><span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span><div class="set-txt"><b>پرداخت‌نشده‌ها</b><small>لیست طلب مشتری‌ها در گزارش‌ها</small></div><button aria-label="پرداخت‌نشده‌ها" class="set-sw" id="setFeatUnpaid" onclick="toggleUnpaidFeature()" type="button"></button></div>
 <div class="set-row"><span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><div class="set-txt"><b>زمان‌بندی ویجت</b><small>پاک شدن خودکار سرویس از ویجت</small></div><button aria-label="زمان‌بندی ویجت" class="set-sw" id="setWidgetTiming" onclick="toggleWidgetTiming()" type="button"></button></div>
 <div class="set-seg" id="setSegWidgetTiming"><button data-v="12" onclick="setWidgetTimingHours(12)" type="button"><b>12 ساعت</b></button><button data-v="24" onclick="setWidgetTimingHours(24)" type="button"><b>24 ساعت</b></button><button data-v="48" onclick="setWidgetTimingHours(48)" type="button"><b>48 ساعت</b></button><button data-v="72" onclick="setWidgetTimingHours(72)" type="button"><b>72 ساعت</b></button></div>
-<div class="set-row"><span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span><div class="set-txt"><b>پرداخت‌نشده‌ها</b><small>لیست طلب مشتری‌ها در گزارش‌ها</small></div><button aria-label="پرداخت‌نشده‌ها" class="set-sw" id="setFeatUnpaid" onclick="toggleUnpaidFeature()" type="button"></button></div>
 </div>
 <div class="set-card" id="waterSourcesPanel">
 <div class="set-ghead"><span class="set-gico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.5 4.2 6 7.6 6 11a6 6 0 1 1-12 0c0-3.4 2.5-6.8 6-11z"/></svg></span><h3>محل‌های آب‌گیری</h3></div>
-<p class="set-gsub">روی ضربدر هر محل بزن تا حذف شود؛ محل‌های اینجا در ثبت سرویس و ویجت دیده می‌شوند.</p>
+<p class="set-gsub">روی هر محل بزن تا هزینه آبش را وارد کنی؛ ضربدر حذفش می‌کند. محل‌های اینجا در ثبت سرویس و ویجت دیده می‌شوند.</p>
 <div class="ws-chips" id="waterSourceChips"></div>
+<div class="ws-cost-editor" id="waterCostEditor"><label for="waterCostInput">هزینه آب «<span id="waterCostName"></span>» (تومان)</label><div class="ws-add"><input class="set-input ws-cost-input" id="waterCostInput" inputmode="numeric" autocomplete="off" placeholder="مثلاً 600,000" type="text" oninput="formatWaterCostInput(this)"><button class="set-btn primary" onclick="saveWaterSourceCost()" type="button">ذخیره هزینه</button></div><p class="ws-cost-status" id="waterCostStatus"></p></div>
 <div class="ws-add"><input class="set-input" id="waterSourceInput" maxlength="40" placeholder="محل جدید" type="text"><button class="set-btn primary" onclick="addWaterSource()" type="button">+ افزودن</button></div>
 </div>
 
@@ -3537,12 +3539,13 @@ async function pickCustomerContact(){if(window.AndroidBridge&&typeof window.Andr
 function persist(){localStorage.setItem(STORE,JSON.stringify(records));render();if(window.cloudReady) scheduleCloudSync()}
 function pad(n){return String(n).padStart(2,'0')}
 function localISO(d=new Date()){return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`}
-function toJalali(s){if(!s)return '';let d=new Date(s+'T12:00:00');let p=new Intl.DateTimeFormat('en-US-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d);let v={};p.forEach(x=>{if(['year','month','day'].includes(x.type))v[x.type]=x.value});v.year=String(v.year).replace(/,/g,'');return `${v.year}/${v.month}/${v.day}`}
+const _jalaliFmt=new Intl.DateTimeFormat('en-US-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit'}),_weekdayFmt=new Intl.DateTimeFormat('fa-IR',{weekday:'long'}),_faNumFmt=new Intl.NumberFormat('fa-IR'),_enNumFmt=new Intl.NumberFormat('en-US',{maximumFractionDigits:0}),_jalaliCache={},_faDateCache={};
+function toJalali(s){if(!s)return '';if(_jalaliCache[s])return _jalaliCache[s];let d=new Date(s+'T12:00:00');let p=_jalaliFmt.formatToParts(d);let v={};p.forEach(x=>{if(['year','month','day'].includes(x.type))v[x.type]=x.value});v.year=String(v.year).replace(/,/g,'');const out=`${v.year}/${v.month}/${v.day}`;if(Object.keys(_jalaliCache).length>3000)for(const k in _jalaliCache)delete _jalaliCache[k];_jalaliCache[s]=out;return out}
 function jalaliToGregorian(jy,jm,jd){jy+=1595;let days=-355668+365*jy+Math.floor(jy/33)*8+Math.floor((jy%33+3)/4)+jd+(jm<7?(jm-1)*31:(jm-7)*30+186);let gy=400*Math.floor(days/146097);days%=146097;if(days>36524){gy+=100*Math.floor(--days/36524);days%=36524;if(days>=365)days++}gy+=4*Math.floor(days/1461);days%=1461;if(days>365){gy+=Math.floor((days-1)/365);days=(days-1)%365}let gd=days+1,leap=(gy%4===0&&gy%100!==0)||gy%400===0,ml=[0,31,leap?29:28,31,30,31,30,31,31,30,31,30,31],gm=1;while(gm<=12&&gd>ml[gm]){gd-=ml[gm];gm++}return `${gy}-${pad(gm)}-${pad(gd)}`}
 function parseServiceDate(v){let x=String(v||'').trim().replace(/[۰-۹]/g,c=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(c)).replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c));let m=x.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/);if(!m)return '';let y=+m[1],mo=+m[2],d=+m[3];if(mo<1||mo>12||d<1||d>(mo<=6?31:mo<=11?30:30))return '';let g=jalaliToGregorian(y,mo,d),dt=new Date(g+'T12:00:00Z');if(Number.isNaN(dt.getTime()))return '';let parts=new Intl.DateTimeFormat('en-US-u-ca-persian',{timeZone:'UTC',year:'numeric',month:'numeric',day:'numeric'}).formatToParts(dt),actual={};parts.forEach(p=>{if(p.type==='year'||p.type==='month'||p.type==='day')actual[p.type]=Number(String(p.value).replace(/,/g,''))});if(actual.year!==y||actual.month!==mo||actual.day!==d)return '';return g}
-function faDate(s){if(!s)return '';const d=new Date(s+'T12:00:00');const p=new Intl.DateTimeFormat('en-US-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(d);const v={};p.forEach(x=>{if(['year','month','day'].includes(x.type))v[x.type]=x.value});v.year=String(v.year).replace(/,/g,'');const weekday=new Intl.DateTimeFormat('fa-IR',{weekday:'long'}).format(d);return `${weekday} ${v.year}/${v.month}/${v.day}`} 
-function faNum(n){return new Intl.NumberFormat('fa-IR').format(Math.round(n||0))}
-function enNum(n){return new Intl.NumberFormat('en-US',{maximumFractionDigits:0}).format(Math.round(n||0))}
+function faDate(s){if(!s)return '';if(_faDateCache[s])return _faDateCache[s];const d=new Date(s+'T12:00:00');const p=_jalaliFmt.formatToParts(d);const v={};p.forEach(x=>{if(['year','month','day'].includes(x.type))v[x.type]=x.value});v.year=String(v.year).replace(/,/g,'');const weekday=_weekdayFmt.format(d);const out=`${weekday} ${v.year}/${v.month}/${v.day}`;if(Object.keys(_faDateCache).length>3000)for(const k in _faDateCache)delete _faDateCache[k];_faDateCache[s]=out;return out} 
+function faNum(n){return _faNumFmt.format(Math.round(n||0))}
+function enNum(n){return _enNumFmt.format(Math.round(n||0))}
 function toman(n){return enNum(n)+' تومان'}
 function num(v){return Number(String(v||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\d]/g,''))||0}
 function dayRecords(day){return records.filter(r=>r.date===day).sort((a,b)=>b.createdAt-a.createdAt)}
@@ -3631,13 +3634,13 @@ $('restoreFile').addEventListener('change',restoreData);
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
 applySettings();loadSettingsPage();resetForm();render()}
 const _clockFaParts=new Intl.DateTimeFormat('en-US-u-ca-persian',{year:'numeric',month:'2-digit',day:'2-digit'});const _clockFaWeekday=new Intl.DateTimeFormat('fa-IR',{weekday:'long'});function updateClock(){let d=new Date();const jp=_clockFaParts.formatToParts(d),jv={};jp.forEach(x=>{if(['year','month','day'].includes(x.type))jv[x.type]=x.value});jv.year=String(jv.year).replace(/,/g,'');$('liveDate').textContent=_clockFaWeekday.format(d)+' '+jv.year+'/'+jv.month+'/'+jv.day;$('liveTime').textContent=d.toLocaleTimeString('en-GB',{hour12:false})}
-function updatePreview(){let n=Number($('count').value||1),p=num($('price').value);$('calcPreview').textContent=`مبلغ کل: ${toman(n*p)}`+(showShare()?`  |  سهم فرشاد: ${toman(shareOf(n*p))}`:'')+( $('customer').value.trim()?`  |  ${$('count').value} سرویس ${$('customer').value.trim()} از ${$('source').value}`:'')}
+function updatePreview(){let n=Number($('count').value||1),p=num($('price').value);const src=$('source').value;const wc=(typeof featWaterCostOn==='function'&&featWaterCostOn()&&typeof waterCostOf==='function')?waterCostOf(src):0;const box=$('calcPreview');if(wc>0){const gross=n*p,cost=n*wc,net=gross-cost;box.classList.add('wc-mode');box.innerHTML='<div class="wc-row"><span>مبلغ کل</span><span class="wc-val">'+enNum(gross)+'</span></div><div class="wc-row wc-minus"><span>هزینه آب '+esc(src)+'</span><span class="wc-val">-'+enNum(cost)+'</span></div><div class="wc-row wc-total"><span>مبلغ ثبت در دفتر</span><span class="wc-val">'+enNum(net)+'</span></div>'+(showShare()?'<div class="wc-row"><span>سهم فرشاد</span><span class="wc-val">'+enNum(shareOf(net))+'</span></div>':'');return}box.classList.remove('wc-mode');box.textContent=`مبلغ کل: ${toman(n*p)}`+(showShare()?`  |  سهم فرشاد: ${toman(shareOf(n*p))}`:'')+( $('customer').value.trim()?`  |  ${$('count').value} سرویس ${$('customer').value.trim()} از ${$('source').value}`:'')}
 
 
 /* ۵-۳۰) تنظیمات برنامه — ۲۰۲۶-۱۲-۱۱.
    همه تنظیمات در localStorage ذخیره می‌شوند. پیش‌فرض هر تنظیم دقیقاً رفتار فعلی برنامه است،
    پس تا وقتی تنظیمی عوض نشده هیچ چیز تغییر نمی‌کند. */
-const FARSHAD_SETTINGS={share:'farshad_share_v1',showShare:'farshad_show_share_v1',invoicePhone:'farshad_invoice_phone_v1',defaultPrice:'farshad_default_price_v1',defaultSource:'farshad_default_source_v1',defaultCount:'farshad_default_count_v1',defaultPaid:'farshad_default_paid_v1',dailyGoal:'farshad_daily_goal_v1',stars:'farshad_stars_v1',fontLarge:'farshad_font_large_v1',smart:'farshad_smart_v1',canon:'farshad_canon_v1',autoCat:'farshad_autocat_v1',privacy:'farshad_privacy_v1',autoSync:'farshad_autosync_v1',featTodaySummary:'farshad_feat_today_summary_v1',featDailyGoal:'farshad_feat_daily_goal_v1',widgetTiming:'farshad_widget_timing_v1',widgetTimingHours:'farshad_widget_timing_hours_v1'};
+const FARSHAD_SETTINGS={share:'farshad_share_v1',showShare:'farshad_show_share_v1',invoicePhone:'farshad_invoice_phone_v1',defaultPrice:'farshad_default_price_v1',defaultSource:'farshad_default_source_v1',defaultCount:'farshad_default_count_v1',defaultPaid:'farshad_default_paid_v1',dailyGoal:'farshad_daily_goal_v1',stars:'farshad_stars_v1',fontLarge:'farshad_font_large_v1',smart:'farshad_smart_v1',canon:'farshad_canon_v1',autoCat:'farshad_autocat_v1',privacy:'farshad_privacy_v1',autoSync:'farshad_autosync_v1',featTodaySummary:'farshad_feat_today_summary_v1',featDailyGoal:'farshad_feat_daily_goal_v1',widgetTiming:'farshad_widget_timing_v1',widgetTimingHours:'farshad_widget_timing_hours_v1',featWaterCost:'farshad_feat_water_cost_v1'};
 function getSetting(key,def){try{const v=localStorage.getItem(key);return v===null||v===undefined?def:v}catch(e){return def}}
 function setSetting(key,val){try{localStorage.setItem(key,val)}catch(e){}}
 function shareSetting(){return String(getSetting(FARSHAD_SETTINGS.share,'1/3')||'1/3')}
@@ -3658,6 +3661,7 @@ function privacyOn(){return getSetting(FARSHAD_SETTINGS.privacy,'0')==='1'}
 function featTodaySummaryOn(){return getSetting(FARSHAD_SETTINGS.featTodaySummary,'1')==='1'}
 function featDailyGoalOn(){return getSetting(FARSHAD_SETTINGS.featDailyGoal,'1')==='1'}
 function widgetTimingOn(){return getSetting(FARSHAD_SETTINGS.widgetTiming,'0')==='1'}
+function featWaterCostOn(){return getSetting(FARSHAD_SETTINGS.featWaterCost,'1')==='1'}
 function widgetTimingHours(){const h=Number(getSetting(FARSHAD_SETTINGS.widgetTimingHours,'24'));return [12,24,48,72].includes(h)?h:24}
 function notifyWidgetTiming(){const key=(widgetTimingOn()?'1':'0')+':'+widgetTimingHours();if(window.__farshadWidgetTimingNotified===key)return;window.__farshadWidgetTimingNotified=key;try{if(window.AndroidBridge&&typeof window.AndroidBridge.setWidgetTiming==='function')window.AndroidBridge.setWidgetTiming(widgetTimingOn(),widgetTimingHours())}catch(e){}}
 function toggleWidgetTiming(){setSetting(FARSHAD_SETTINGS.widgetTiming,widgetTimingOn()?'0':'1');setToggleOn('setWidgetTiming',widgetTimingOn());notifyWidgetTiming()}
@@ -3669,7 +3673,7 @@ function autoSyncOn(){return getSetting(FARSHAD_SETTINGS.autoSync,'1')==='1'}
 function updateAutoSyncSettingUI(signedIn){const btn=document.getElementById('setAutoSync');if(!btn)return;const row=btn.closest('.set-row'),small=row?row.querySelector('small'):null;const isIn=typeof signedIn==='boolean'?signedIn:!!window.cloudSignedIn;const on=isIn&&autoSyncOn();btn.disabled=!isIn;btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',String(on));if(small){small.classList.add('autosync-note');small.textContent=isIn?(autoSyncOn()?'وارد شده‌ای؛ هر ۲۴ ساعت با حساب گوگل همگام می‌شود.':'وارد شده‌ای؛ همگام‌سازی خودکار خاموش است.'):'حساب گوگل وارد نشده؛ اول از بخش اتصال گوگل وارد شو.'}}
 function updateAutoCatHint(){const el=$('autoCategoryHint');if(!el)return;el.textContent=''}
 function updateDailyGoalBar(){const bar=$('dailyGoalBar');notifyDailyGoalWidget(featDailyGoalOn());notifyGoalAmountWidget();if(!bar)return;const goal=dailyGoalVal();if(!featDailyGoalOn()||!goal||goal<=0){bar.hidden=true;return}let today=0;try{today=total(dayRecords(localISO()))}catch(e){today=0}const share=shareOf(today);const pct=Math.min(100,Math.round(share/goal*100));bar.hidden=false;const fill=$('dailyGoalFill'),txt=$('dailyGoalText');if(fill)fill.style.width=pct+'%';if(txt)txt.textContent='هدف امروز: '+enNum(goal)+' — سهم تو: '+enNum(share)+' (٪'+faNum(pct)+')'}
-function toggleFeature(key){const map={todaySummary:{get:featTodaySummaryOn,set:v=>setSetting(FARSHAD_SETTINGS.featTodaySummary,v?'1':'0'),btn:'setFeatTodaySummary'},dailyGoal:{get:featDailyGoalOn,set:v=>setSetting(FARSHAD_SETTINGS.featDailyGoal,v?'1':'0'),btn:'setFeatDailyGoal'}};const f=map[key];if(!f)return;const on=!f.get();f.set(on);setToggleOn(f.btn,on);renderTodaySummary();updateDailyGoalBar()}
+function toggleFeature(key){const map={todaySummary:{get:featTodaySummaryOn,set:v=>setSetting(FARSHAD_SETTINGS.featTodaySummary,v?'1':'0'),btn:'setFeatTodaySummary'},dailyGoal:{get:featDailyGoalOn,set:v=>setSetting(FARSHAD_SETTINGS.featDailyGoal,v?'1':'0'),btn:'setFeatDailyGoal'},waterCost:{get:featWaterCostOn,set:v=>setSetting(FARSHAD_SETTINGS.featWaterCost,v?'1':'0'),btn:'setFeatWaterCost'}};const f=map[key];if(!f)return;const on=!f.get();f.set(on);setToggleOn(f.btn,on);renderTodaySummary();updateDailyGoalBar();if(key==='waterCost'&&typeof window.__waterCostToggled==='function')window.__waterCostToggled();if(typeof updatePreview==='function')updatePreview()}
 function renderTodaySummary(){const card=document.getElementById('todaySummaryCard');if(!card)return;if(!featTodaySummaryOn()){card.hidden=true;return}card.hidden=false;let list=[];try{list=financialRecords(dayRecords(localISO()))}catch(e){}const gross=total(list),share=shareOf(gross),unpaid=list.filter(r=>!r.paid).reduce((a,r)=>a+r.count*r.price,0);const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v};set('tsCount',faNum(countTrips(list))+' سرویس');set('tsGross',enNum(gross));set('tsShare',enNum(share));set('tsUnpaid',enNum(unpaid));}
 function applySettings(){document.body.classList.toggle('hide-share',!showShare());document.body.classList.toggle('no-stars',!starsOn());document.body.classList.toggle('font-large',fontLargeOn());document.body.classList.toggle('privacy-mode',privacyOn());updateAutoCatHint();updateDailyGoalBar();renderTodaySummary()}
 function setSegOn(segId,val){const seg=document.getElementById(segId);if(!seg)return;seg.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===val))}
@@ -3685,7 +3689,7 @@ function saveInvoicePhone(el){setSetting(FARSHAD_SETTINGS.invoicePhone,String(el
 
 function saveCustomPct(el){const p=Math.min(100,Math.max(1,Number(el.value)||40));el.value=p;setSetting(FARSHAD_SETTINGS.share,'pct:'+p);notifyGoalAmountWidget();render()}
 function loadSettingsPage(){
-  setToggleOn('setStars',starsOn());setToggleOn('setShowShare',showShare());setToggleOn('setSmart',smartOn());setToggleOn('setCanon',canonOn());setToggleOn('setAutoCat',autoCatOn());setToggleOn('setPrivacy',privacyOn());setToggleOn('setFeatTodaySummary',featTodaySummaryOn());setToggleOn('setFeatDailyGoal',featDailyGoalOn());setToggleOn('setWidgetTiming',widgetTimingOn());setSegOn('setSegWidgetTiming',String(widgetTimingHours()));notifyWidgetTiming();updateAutoSyncSettingUI();
+  setToggleOn('setStars',starsOn());setToggleOn('setShowShare',showShare());setToggleOn('setSmart',smartOn());setToggleOn('setCanon',canonOn());setToggleOn('setAutoCat',autoCatOn());setToggleOn('setPrivacy',privacyOn());setToggleOn('setFeatTodaySummary',featTodaySummaryOn());setToggleOn('setFeatDailyGoal',featDailyGoalOn());setToggleOn('setWidgetTiming',widgetTimingOn());setSegOn('setSegWidgetTiming',String(widgetTimingHours()));notifyWidgetTiming();setToggleOn('setFeatWaterCost',featWaterCostOn());updateAutoSyncSettingUI();
   setSegOn('setSegFont',fontLargeOn()?'large':'normal');setSegOn('setSegCount',String(defaultCountVal()));setSegOn('setSegPaid',defaultPaidVal()?'paid':'unpaid');
   const sh=shareSetting();const sv=sh.indexOf('pct:')===0?'custom':sh;setSegOn('setSegShare',sv);
   const cp=document.getElementById('setCustomPct');if(cp)cp.style.display=sv==='custom'?'flex':'none';
@@ -3711,7 +3715,7 @@ if(!customer||!price||!date){alert('نام مشتری و قیمت را کامل 
 let old=id?records.find(r=>r.id===id):null;
 const phone=$('customerPhone').value.trim()||lookupCustomerPhone(customer);
 let category=(old&&old.customer===customer&&old.classification)?old.classification:(autoCatOn()?await classResolveCategory(customer):'دسته‌بندی نشده');
-let item={classification:category,id:id||String(Date.now())+Math.random().toString(16).slice(2),customer,phone:phone||'',count,price,source:$('source').value,date,description:$('description').value.trim(),paid:$('paid').checked,ignored:$('ignored').checked,createdAt:old?old.createdAt:Date.now(),updatedAt:Date.now()};
+const _src=$('source').value;const _wc=(typeof featWaterCostOn==='function'&&featWaterCostOn()&&typeof waterCostOf==='function')?waterCostOf(_src):0;if(_wc>0&&_wc>=price){alert('هزینه آب «'+_src+'» از مبلغ هر سرویس بیشتر است؛ اول هزینه آب را در تنظیمات درست کن.');return}let item={classification:category,id:id||String(Date.now())+Math.random().toString(16).slice(2),customer,phone:phone||'',count,price:price-_wc,...(_wc>0?{grossPrice:price,waterCost:_wc}:{}),source:_src,date,description:$('description').value.trim(),paid:$('paid').checked,ignored:$('ignored').checked,createdAt:old?old.createdAt:Date.now(),updatedAt:Date.now()};
 try{if(Array.isArray(invoicePhotoDraft)&&invoicePhotoDraft.length>0)await invoicePhotoPut(item.id,invoicePhotoDraft);else if(invoicePhotoRemoveRequested&&old)await invoicePhotoDelete(item.id)}catch(err){alert('ذخیره عکس فاکتور انجام نشد. فضای ذخیره‌سازی گوشی را بررسی کن و دوباره تلاش کن.');return}if(phone)rememberCustomerPhone(customer,phone);
 if(old)records=records.map(r=>r.id===id?item:r);
 else records.push(item);
@@ -4160,7 +4164,7 @@ async function backupData(){
  let invoicePhotos=[],photosOk=true;
  try{invoicePhotos=await invoicePhotoGetAll()}catch(photoErr){photosOk=false;invoicePhotos=[]}
  try{
-  const data=JSON.stringify({version:APP_DATA_VERSION,records,transactions:txLoad(),notes:noteLoad(),invoicePhotos,categories:classAllCategories().filter(c=>c!=='دسته‌بندی نشده'),categoryAliases:classAliases,customers:JSON.parse(localStorage.getItem('waterServiceCustomers_v1')||'[]'),customerPhones:customerPhones,waterSources:(typeof waterSources==='function'?waterSources():[])},null,2);
+  const data=JSON.stringify({version:APP_DATA_VERSION,records,transactions:txLoad(),notes:noteLoad(),invoicePhotos,categories:classAllCategories().filter(c=>c!=='دسته‌بندی نشده'),categoryAliases:classAliases,customers:JSON.parse(localStorage.getItem('waterServiceCustomers_v1')||'[]'),customerPhones:customerPhones,waterSources:(typeof waterSources==='function'?waterSources():[]),waterSourceCosts:(typeof waterSourceCosts==='function'?waterSourceCosts():{}),featWaterCost:(typeof featWaterCostOn==='function'?featWaterCostOn():true)},null,2);
   if(window.AndroidBridge&&typeof window.AndroidBridge.saveTextFile==='function'){window.AndroidBridge.saveTextFile('backup-hesab-ab.json',data,'application/json')}
   else if(window.AndroidBridge||/\bwv\b/i.test(navigator.userAgent||'')){alert('در این نسخه برنامه دانلود مستقیم فایل ممکن نیست؛ برای گرفتن فایل پشتیبان، همین صفحه را در مرورگر گوشی باز کن و دوباره تلاش کن.');return}
   else{downloadText('backup-hesab-ab.json',data)}
@@ -4192,14 +4196,14 @@ function restoreData(e){
    if(x&&x.categories!==undefined&&!Array.isArray(x.categories))throw new Error('categories');
    if(!await appConfirm('اطلاعات فعلی با فایل پشتیبان جایگزین شود؟'))return;
    window.cloudRestoreInProgress=true;
-   snapshot={records:records,photos:await invoicePhotoGetAll(),transactions:txLoad(),notes:noteLoad(),categories:classCategories.slice(),categoryAliases:Object.assign({},classAliases),customers:localStorage.getItem('waterServiceCustomers_v1'),customerPhones:Object.assign({},customerPhones)};
+   snapshot={records:records,photos:await invoicePhotoGetAll(),transactions:txLoad(),notes:noteLoad(),categories:classCategories.slice(),categoryAliases:Object.assign({},classAliases),customers:localStorage.getItem('waterServiceCustomers_v1'),customerPhones:Object.assign({},customerPhones),waterSources:(typeof waterSources==='function'?waterSources():[]),waterSourceCosts:(typeof waterSourceCosts==='function'?waterSourceCosts():{}),featWaterCost:(typeof featWaterCostOn==='function'?featWaterCostOn():true)};
    records=arr;
    if(Array.isArray(x.transactions))txSave(x.transactions);
    if(Array.isArray(x.notes))noteSaveAll(x.notes);
    if(Array.isArray(x.categories)){classCategories=x.categories.filter(v=>typeof v==='string'&&v.trim());classSaveCategories()}
    if(x&&x.categoryAliases&&typeof x.categoryAliases==='object'&&!Array.isArray(x.categoryAliases)){classAliases=x.categoryAliases;classSaveAliases()}
    if(Array.isArray(x.customers))localStorage.setItem('waterServiceCustomers_v1',JSON.stringify(x.customers));
-   if(Array.isArray(x.waterSources)&&typeof setWaterSources==='function')setWaterSources(x.waterSources,false);
+   if(Array.isArray(x.waterSources)&&typeof setWaterSources==='function')setWaterSources(x.waterSources,false);if(typeof applyWaterCostSettings==='function')applyWaterCostSettings(x.waterSourceCosts,x.featWaterCost,false);
    if(x&&x.customerPhones&&typeof x.customerPhones==='object'&&!Array.isArray(x.customerPhones)){customerPhones=x.customerPhones;localStorage.setItem('waterServiceCustomerPhones_v1',JSON.stringify(customerPhones))}
    await invoicePhotoReplaceAll(photos);
    persist();
@@ -4213,7 +4217,7 @@ function restoreData(e){
      classCategories=snapshot.categories;classSaveCategories();
      classAliases=snapshot.categoryAliases;classSaveAliases();
      if(snapshot.customers===null)localStorage.removeItem('waterServiceCustomers_v1');else localStorage.setItem('waterServiceCustomers_v1',snapshot.customers);
-     customerPhones=snapshot.customerPhones;localStorage.setItem('waterServiceCustomerPhones_v1',JSON.stringify(customerPhones));
+     customerPhones=snapshot.customerPhones;localStorage.setItem('waterServiceCustomerPhones_v1',JSON.stringify(customerPhones));if(Array.isArray(snapshot.waterSources)&&typeof setWaterSources==='function')setWaterSources(snapshot.waterSources,false);if(typeof applyWaterCostSettings==='function')applyWaterCostSettings(snapshot.waterSourceCosts,snapshot.featWaterCost,false);
      persist();
     }catch(rbErr){}
    }
@@ -4456,7 +4460,7 @@ function initFirebase(c){
 }
 try{const saved=JSON.parse(localStorage.getItem('waterFirebaseConfig_v1')||'null');initFirebase(saved||DEFAULT_FIREBASE_CONFIG)}catch(e){initFirebase(DEFAULT_FIREBASE_CONFIG)}
 if(fbAuth&&typeof fbAuth.getRedirectResult==='function'){fbAuth.getRedirectResult().then(function(res){if(res&&res.user){/* ورود با redirect کامل شد؛ onAuthStateChanged ادامه کار را انجام می‌دهد. */}}).catch(function(e){if(e&&e.code&&e.code!=='auth/null-user')setCloudStatus('ورود با گوگل انجام نشد: '+googleSignInErrorFa(e));});}
-function cloudLocalSnapshot(){return {records:Array.isArray(records)?records:[],transactions:typeof txLoad==='function'?txLoad():[],notes:typeof noteLoad==='function'?noteLoad():[],categories:Array.isArray(classCategories)?classCategories:[],categoryAliases:classAliases&&typeof classAliases==='object'?classAliases:{},customers:JSON.parse(localStorage.getItem('waterServiceCustomers_v1')||'[]'),customerPhones:customerPhones&&typeof customerPhones==='object'?customerPhones:{},waterSources:typeof waterSources==='function'?waterSources():[]}}
+function cloudLocalSnapshot(){return {records:Array.isArray(records)?records:[],transactions:typeof txLoad==='function'?txLoad():[],notes:typeof noteLoad==='function'?noteLoad():[],categories:Array.isArray(classCategories)?classCategories:[],categoryAliases:classAliases&&typeof classAliases==='object'?classAliases:{},customers:JSON.parse(localStorage.getItem('waterServiceCustomers_v1')||'[]'),customerPhones:customerPhones&&typeof customerPhones==='object'?customerPhones:{},waterSources:typeof waterSources==='function'?waterSources():[],waterSourceCosts:typeof waterSourceCosts==='function'?waterSourceCosts():{},featWaterCost:typeof featWaterCostOn==='function'?featWaterCostOn():true}}
 function cloudSplitText(value,maxChars=140000){const out=[];for(let i=0;i<value.length;){let end=Math.min(value.length,i+maxChars);if(end<value.length&&/[\uD800-\uDBFF]/.test(value.charAt(end-1)))end--;out.push(value.slice(i,end));i=end}return out.length?out:['{}']}
 function cloudReadAsDataUrl(bytes,type='image/jpeg'){return new Promise((resolve,reject)=>{const blob=new Blob([bytes],{type});const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(reader.error||new Error('خواندن تصویر از فضای ابری ناموفق بود'));reader.readAsDataURL(blob)})}
 async function cloudUploadSnapshot(uid,expectedGeneration=null){
@@ -4545,14 +4549,14 @@ async function cloudApplySnapshot(data){
   if(Array.isArray(data.customers))localStorage.setItem('waterServiceCustomers_v1',JSON.stringify(data.customers));
   customerPhones=data.customerPhones&&typeof data.customerPhones==='object'&&!Array.isArray(data.customerPhones)?data.customerPhones:{};
   localStorage.setItem('waterServiceCustomerPhones_v1',JSON.stringify(customerPhones));
-  if(Array.isArray(data.waterSources)&&typeof setWaterSources==='function')setWaterSources(data.waterSources,false);
+  if(Array.isArray(data.waterSources)&&typeof setWaterSources==='function')setWaterSources(data.waterSources,false);if(typeof applyWaterCostSettings==='function')applyWaterCostSettings(data.waterSourceCosts,data.featWaterCost,false);
   render();if(typeof renderClassification==='function')renderClassification();
  }catch(applyError){
   try{
    await invoicePhotoReplaceAll(previous.invoicePhotos);records=previous.records;localStorage.setItem(STORE,JSON.stringify(previous.records));
    txSave(previous.transactions);noteSaveAll(previous.notes);classCategories=previous.categories;classSaveCategories();
    classAliases=previous.categoryAliases;classSaveAliases();localStorage.setItem('waterServiceCustomers_v1',JSON.stringify(previous.customers));
-   customerPhones=previous.customerPhones;localStorage.setItem('waterServiceCustomerPhones_v1',JSON.stringify(customerPhones));if(Array.isArray(previous.waterSources)&&typeof setWaterSources==='function')setWaterSources(previous.waterSources,false);render();
+   customerPhones=previous.customerPhones;localStorage.setItem('waterServiceCustomerPhones_v1',JSON.stringify(customerPhones));if(Array.isArray(previous.waterSources)&&typeof setWaterSources==='function')setWaterSources(previous.waterSources,false);if(typeof applyWaterCostSettings==='function')applyWaterCostSettings(previous.waterSourceCosts,previous.featWaterCost,false);render();
   }catch(rollbackError){setCloudStatus('بازیابی با خطا روبه‌رو شد و بازگردانی کامل داده‌های محلی نیز ناموفق بود. لطفاً از فایل پشتیبان استفاده کن.')}
   throw applyError;
  }finally{window.cloudRestoreInProgress=false}
@@ -4926,7 +4930,7 @@ loadTimer=setTimeout(()=>{if(done)return;alert('بارگذاری عکس طول �
  $('invoiceCropConfirm').onclick=finish;$('invoiceCropCancel').onclick=()=>close(null);
  });}
 async function invoicePhotoSelected(e){const files=Array.from(e.target.files||[]);if(!files.length)return;const token=++invoicePhotoLoadToken;invoicePhotoBusy=true;$('saveBtn').disabled=true;invoicePhotoStatus('عکس را برش بده و تأیید کن...');let added=0;try{for(const file of files){const cropped=await invoicePhotoCropFile(file);if(token!==invoicePhotoLoadToken)return;if(!cropped)continue;if(!Array.isArray(invoicePhotoDraft))invoicePhotoDraft=[];invoicePhotoDraft.push(cropped);added++}invoicePhotoRender();invoicePhotoRemoveRequested=false;invoicePhotoStatus(added?faNum(added)+' عکس برش خورد و اضافه شد؛ برای ثبت نهایی ذخیره سرویس را بزن.':'انتخاب عکس لغو شد.')}catch(err){if(token===invoicePhotoLoadToken){invoicePhotoRender();alert('آماده‌سازی یا برش عکس ممکن نشد. عکس‌های قبلی حفظ شدند؛ دوباره تلاش کن.');invoicePhotoStatus('تعداد عکس‌های آماده: '+faNum((invoicePhotoDraft||[]).length))}}finally{if(token===invoicePhotoLoadToken){invoicePhotoBusy=false;$('saveBtn').disabled=false}e.target.value=''}}
-async function editService(id){let r=records.find(x=>x.id===id);if(!r)return;invoicePhotoReset();const token=++invoicePhotoLoadToken;$('editId').value=r.id;$('customer').value=r.customer;$('customerPhone').value=r.phone||lookupCustomerPhone(r.customer);delete $('customerPhone').dataset.edited;$('count').value=r.count;$('price').value=enNum(r.price);$('source').value=r.source;if($('serviceCategory'))$('serviceCategory').value=r.classification||'';if(typeof classRefreshFormCategories==='function')classRefreshFormCategories();$('serviceDate').value=toJalali(r.date);$('description').value=r.description||'';$('paid').checked=r.paid;$('ignored').checked=!!r.ignored;$('formTitle').textContent='ویرایش سرویس';$('saveBtn').textContent='ذخیره تغییرات';$('count').dispatchEvent(new Event('change',{bubbles:true}));$('source').dispatchEvent(new Event('change',{bubbles:true}));updatePreview();showPage('add');try{const photos=await invoicePhotoGetForService(r.id);if(token!==invoicePhotoLoadToken)return;invoicePhotoDraft=photos.map(p=>p.dataUrl);invoicePhotoRender();invoicePhotoStatus(photos.length?'عکس‌های قبلی حفظ شده‌اند؛ می‌توانی عکس جدید اضافه یا هرکدام را حذف کنی.':'برای این سرویس عکسی ثبت نشده است.')}catch(err){invoicePhotoStatus('خواندن عکس‌های قبلی ممکن نشد.')}}
+async function editService(id){let r=records.find(x=>x.id===id);if(!r)return;invoicePhotoReset();const token=++invoicePhotoLoadToken;$('editId').value=r.id;$('customer').value=r.customer;$('customerPhone').value=r.phone||lookupCustomerPhone(r.customer);delete $('customerPhone').dataset.edited;$('count').value=r.count;$('price').value=enNum(Number(r.grossPrice)>0?r.grossPrice:(Number(r.gross)>0?r.gross:r.price));$('source').value=r.source;if($('serviceCategory'))$('serviceCategory').value=r.classification||'';if(typeof classRefreshFormCategories==='function')classRefreshFormCategories();$('serviceDate').value=toJalali(r.date);$('description').value=r.description||'';$('paid').checked=r.paid;$('ignored').checked=!!r.ignored;$('formTitle').textContent='ویرایش سرویس';$('saveBtn').textContent='ذخیره تغییرات';$('count').dispatchEvent(new Event('change',{bubbles:true}));$('source').dispatchEvent(new Event('change',{bubbles:true}));updatePreview();showPage('add');try{const photos=await invoicePhotoGetForService(r.id);if(token!==invoicePhotoLoadToken)return;invoicePhotoDraft=photos.map(p=>p.dataUrl);invoicePhotoRender();invoicePhotoStatus(photos.length?'عکس‌های قبلی حفظ شده‌اند؛ می‌توانی عکس جدید اضافه یا هرکدام را حذف کنی.':'برای این سرویس عکسی ثبت نشده است.')}catch(err){invoicePhotoStatus('خواندن عکس‌های قبلی ممکن نشد.')}}
 async function showServiceDetails(id){const r=records.find(x=>String(x.id)===String(id));
 if(!r)return;
 const amount=Number(r.count)*Number(r.price);
@@ -9124,22 +9128,71 @@ html body.light[class][class][class][class][class][class][class][class][class][c
 html body[class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class] #noticeList#noticeList#noticeList#noticeList#noticeList#noticeList#noticeList#noticeList .notice-box.v59-pop-open{overflow:visible!important;border-radius:18px!important}
 html body[class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class] #noticeList#noticeList#noticeList#noticeList#noticeList#noticeList#noticeList#noticeList .v59-notice-pop{border-radius:18px!important;box-sizing:border-box!important}
 html body[class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class] #noticeList#noticeList#noticeList#noticeList#noticeList#noticeList#noticeList#noticeList .notice-box:not(.v59-pop-open){overflow:visible!important}
-</style><style>/* v115 scroll perf: off-screen cards skip layout/paint */.v50-month,.day,.note-card,.class-day,.class-category{content-visibility:auto;contain-intrinsic-size:auto 120px}.service{content-visibility:auto;contain-intrinsic-size:auto 150px}</style>
+</style><style id="v116-water-cost-perf">
+/* هزینه آب محل‌ها (مدل ۱) */
+html body .ws-chip{cursor:pointer!important}
+html body .ws-chip.sel{outline:2px solid rgba(217,181,108,.8)!important;outline-offset:1px!important}
+html body .ws-chip .ws-cost{color:#e8c77f!important;font-size:12.5px!important;font-weight:700!important;white-space:nowrap!important}
+html body.light .ws-chip .ws-cost{color:#8c682b!important}
+html body .ws-chip .ws-cost-num{direction:ltr!important;unicode-bidi:plaintext!important}
+html body .ws-cost-editor{margin:2px 0 12px!important}
+html body .ws-cost-editor label{display:block!important;font-size:12.5px!important;opacity:.88!important;margin:0 2px 7px!important}
+html body .ws-cost-input{direction:ltr!important;text-align:left!important}
+html body .ws-cost-status{min-height:18px!important;margin:6px 2px 0!important;font-size:12px!important;color:#e8c77f!important}
+html body.light .ws-cost-status{color:#8c682b!important}
+/* پیش‌نمایش ثبت با هزینه آب */
+html body[class] #page-add#page-add #calcPreview.wc-mode{display:block!important;text-align:right!important}
+html body #calcPreview .wc-row{display:flex!important;justify-content:space-between!important;align-items:center!important;gap:12px!important;padding:5px 2px!important;border-bottom:1px solid rgba(217,181,108,.18)!important}
+html body #calcPreview .wc-row:last-child{border-bottom:0!important}
+html body #calcPreview .wc-val{direction:ltr!important;unicode-bidi:plaintext!important;font-weight:800!important;white-space:nowrap!important}
+html body #calcPreview .wc-minus .wc-val{color:#f0a6a6!important}
+html body.light #calcPreview .wc-minus .wc-val{color:#b04a4a!important}
+html body #calcPreview .wc-total{font-size:15px!important}
+/* v116 scroll perf: اندازه ذاتی واقعی کارت‌ها (اندازه‌گیری 384px: روز بسته 97، سرویس 214، یادداشت 141، دسته 123).
+   کانتینر ماه دیگر content-visibility ندارد؛ ارتفاع بازش هزاران پیکسل است و 120px اسکرول‌بار را می‌پراند. */
+.day{content-visibility:auto;contain-intrinsic-size:auto 97px}
+.service{content-visibility:auto;contain-intrinsic-size:auto 210px}
+.note-card{content-visibility:auto;contain-intrinsic-size:auto 141px}
+.class-day{content-visibility:auto;contain-intrinsic-size:auto 97px}
+.class-category{content-visibility:auto;contain-intrinsic-size:auto 123px}
+.up-cust{content-visibility:auto;contain-intrinsic-size:auto 96px}
+.up-service{content-visibility:auto;contain-intrinsic-size:auto 160px}
+/* هنگام اسکرول: بلور پس‌زمینه و سایه کارت‌ها خاموش، ستاره‌ها متوقف؛ در حالت سکون ظاهر دقیقاً مثل قبل */
+body.scrolling .card,body.scrolling .day,body.scrolling .service,body.scrolling .v50-month,body.scrolling .note-card,body.scrolling .class-day,body.scrolling .class-category,body.scrolling .set-card,body.scrolling .up-cust,body.scrolling .up-service,body.scrolling .up-sum,body.scrolling section.stats .stat,body.scrolling .today-summary,body.scrolling .notice-box,body.scrolling header.hero,body.scrolling .tabs{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+body.scrolling #venenoStars *,body.scrolling::before,body.scrolling::after{animation-play-state:paused!important}
+#venenoStars{contain:strict}
+</style>
 
 
 <script id="v113-unpaid-sources-script">
 (function(){
-var SRC_KEY='farshad_water_sources_v1', FEAT_KEY='farshad_feat_unpaid_v1', FOLLOW_KEY='farshad_unpaid_follow_v1';
+var SRC_KEY='farshad_water_sources_v1', COST_KEY='farshad_water_source_costs_v1', FEAT_KEY='farshad_feat_unpaid_v1', FOLLOW_KEY='farshad_unpaid_follow_v1';
 var DEFAULT_SOURCES=['نیروگاه','ملارد','حامد','حسین'];
 function cleanSources(a){var out=[];(Array.isArray(a)?a:[]).forEach(function(x){x=String(x||'').trim().replace(/\s+/g,' ');if(x&&out.indexOf(x)<0)out.push(x)});return out}
 window.waterSources=function(){try{var a=cleanSources(JSON.parse(localStorage.getItem(SRC_KEY)||'null'));return a.length?a:DEFAULT_SOURCES.slice()}catch(e){return DEFAULT_SOURCES.slice()}};
-function notifySources(){try{if(window.AndroidBridge&&typeof window.AndroidBridge.setWaterSources==='function')window.AndroidBridge.setWaterSources(JSON.stringify(waterSources()))}catch(e){}}
+/* هزینه آب هر محل (مدل ۱): {نام محل: هزینه هر سرویس}؛ صفر یعنی بدون هزینه */
+function cleanCosts(o,list){var out={};if(o&&typeof o==='object'&&!Array.isArray(o)){(list||waterSources()).forEach(function(name){var v=Math.round(Number(o[name])||0);if(isFinite(v)&&v>0)out[name]=v})}return out}
+window.waterSourceCosts=function(){try{return cleanCosts(JSON.parse(localStorage.getItem(COST_KEY)||'null'))}catch(e){return {}}};
+window.waterCostOf=function(name){var c=waterSourceCosts()[String(name||'')];return c>0?c:0};
+function storeCosts(map){try{localStorage.setItem(COST_KEY,JSON.stringify(cleanCosts(map)))}catch(e){}}
+function waterCostEnabled(){return typeof featWaterCostOn==='function'?featWaterCostOn():true}
+function notifySources(){try{if(window.AndroidBridge&&typeof window.AndroidBridge.setWaterSources==='function'){var costs=waterSourceCosts(),en=waterCostEnabled();window.AndroidBridge.setWaterSources(JSON.stringify(waterSources().map(function(name){return {name:name,cost:costs[name]||0,enabled:en}})))}}catch(e){}}
+window.__waterCostToggled=function(){notifySources();if(window.cloudReady&&typeof scheduleCloudSync==='function')scheduleCloudSync()};
+window.setWaterSourceCosts=function(map,sync){storeCosts(map);renderSourceChips();notifySources();if(typeof updatePreview==='function')updatePreview();if(sync!==false&&window.cloudReady&&typeof scheduleCloudSync==='function')scheduleCloudSync();return waterSourceCosts()};
+/* بازیابی پشتیبان/ابر: فقط اگر فیلدها باشند اعمال می‌شوند تا فایل‌های قدیمی چیزی را پاک نکنند */
+window.applyWaterCostSettings=function(costs,feat,sync){var changed=false;if(costs&&typeof costs==='object'&&!Array.isArray(costs)){storeCosts(costs);changed=true}if(typeof feat==='boolean'){try{localStorage.setItem('farshad_feat_water_cost_v1',feat?'1':'0')}catch(e){}if(typeof setToggleOn==='function')setToggleOn('setFeatWaterCost',feat);changed=true}if(changed){renderSourceChips();notifySources();if(typeof updatePreview==='function')updatePreview();if(sync!==false&&window.cloudReady&&typeof scheduleCloudSync==='function')scheduleCloudSync()}};
 window.setWaterSources=function(a,sync){var list=cleanSources(a);if(!list.length)list=DEFAULT_SOURCES.slice();try{localStorage.setItem(SRC_KEY,JSON.stringify(list))}catch(e){}applySourcesToForm();renderSourceChips();notifySources();if(sync!==false&&window.cloudReady&&typeof scheduleCloudSync==='function')scheduleCloudSync();return list};
 function applySourcesToForm(){var sel=document.getElementById('source');if(!sel)return;var cur=sel.value,list=waterSources();sel.innerHTML='';list.forEach(function(x){var o=document.createElement('option');o.textContent=x;o.value=x;sel.appendChild(o)});sel.value=list.indexOf(cur)>=0?cur:(typeof defaultSourceVal==='function'&&list.indexOf(defaultSourceVal())>=0?defaultSourceVal():list[0]);sel.dispatchEvent(new Event('change',{bubbles:true}));if(window.refreshFarshadDropdowns)refreshFarshadDropdowns()}
-function renderSourceChips(){var box=document.getElementById('waterSourceChips');if(!box)return;box.innerHTML=waterSources().map(function(x,i){return '<span class="ws-chip">'+esc(x)+'<button type="button" aria-label="حذف '+esc(x)+'" onclick="deleteWaterSource('+i+')">×</button></span>'}).join('')}
-window.deleteWaterSource=function(i){var list=waterSources();if(list.length<=1){alert('حداقل یک محل باید بماند');return}list.splice(i,1);setWaterSources(list)};
-window.addWaterSource=function(){var inp=document.getElementById('waterSourceInput');if(!inp)return;var v=inp.value.trim().replace(/\s+/g,' ');if(!v)return;var list=waterSources();if(list.indexOf(v)>=0){alert('این محل از قبل هست');return}list.push(v);inp.value='';setWaterSources(list)};
+var selSourceIdx=-1;
+function renderCostEditor(forceInput){var list=waterSources();if(selSourceIdx<0||selSourceIdx>=list.length){selSourceIdx=0;for(var i=0;i<list.length;i++){if(waterCostOf(list[i])>0){selSourceIdx=i;break}}}var name=list[selSourceIdx],nm=document.getElementById('waterCostName'),inp=document.getElementById('waterCostInput');if(nm)nm.textContent=name;if(inp&&forceInput){var c=waterCostOf(name);inp.value=c?enNum(c):''}}
+function renderSourceChips(){var box=document.getElementById('waterSourceChips');if(!box)return;renderCostEditor(false);var costs=waterSourceCosts();box.innerHTML=waterSources().map(function(x,i){var c=costs[x]||0;return '<span class="ws-chip'+(i===selSourceIdx?' sel':'')+'" role="button" tabindex="0" aria-label="هزینه آب '+esc(x)+'" onclick="selectWaterSource('+i+')"><span class="ws-name">'+esc(x)+'</span>'+(c>0?'<span class="ws-cost ws-cost-num">'+enNum(c)+'</span>':'<span class="ws-cost">بدون هزینه</span>')+'<button type="button" aria-label="حذف '+esc(x)+'" onclick="event.stopPropagation();deleteWaterSource('+i+')">×</button></span>'}).join('')}
+window.selectWaterSource=function(i){selSourceIdx=i;renderSourceChips();renderCostEditor(true);var st=document.getElementById('waterCostStatus');if(st)st.textContent='';var inp=document.getElementById('waterCostInput');if(inp){inp.focus();try{inp.setSelectionRange(inp.value.length,inp.value.length)}catch(e){}}};
+window.formatWaterCostInput=function(el){var d=String(el.value||'').replace(/[۰-۹]/g,function(x){return '۰۱۲۳۴۵۶۷۸۹'.indexOf(x)}).replace(/[٠-٩]/g,function(x){return '٠١٢٣٤٥٦٧٨٩'.indexOf(x)}).replace(/[^\d]/g,'').slice(0,15);var f=d?Number(d).toLocaleString('en-US'):'';if(el.value!==f){var pos=el.selectionStart,before=el.value.length;el.value=f;if(pos!=null){var n=Math.max(0,pos+(f.length-before));try{el.setSelectionRange(n,n)}catch(e){}}}};
+window.saveWaterSourceCost=function(){var list=waterSources(),name=list[selSourceIdx];if(!name)return;var inp=document.getElementById('waterCostInput'),v=inp?num(inp.value):0,map=waterSourceCosts();if(v>0)map[name]=v;else delete map[name];setWaterSourceCosts(map);renderCostEditor(true);var st=document.getElementById('waterCostStatus');if(st)st.textContent=v>0?'هزینه آب «'+name+'» ذخیره شد ✓':'«'+name+'» بدون هزینه شد ✓'};
+window.deleteWaterSource=function(i){var list=waterSources();if(list.length<=1){alert('حداقل یک محل باید بماند');return}var removed=list.splice(i,1)[0],map=waterSourceCosts();delete map[removed];storeCosts(map);if(selSourceIdx>=list.length)selSourceIdx=list.length-1;setWaterSources(list)};
+window.addWaterSource=function(){var inp=document.getElementById('waterSourceInput');if(!inp)return;var v=inp.value.trim().replace(/\s+/g,' ');if(!v)return;var list=waterSources();if(list.indexOf(v)>=0){alert('این محل از قبل هست');return}list.push(v);inp.value='';selSourceIdx=list.length-1;setWaterSources(list);renderCostEditor(true)};
 var inp=document.getElementById('waterSourceInput');if(inp)inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addWaterSource()}});
+var cinp=document.getElementById('waterCostInput');if(cinp)cinp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();saveWaterSourceCost()}});
 
 /* unpaid */
 window.featUnpaidOn=function(){try{return localStorage.getItem(FEAT_KEY)!=='0'}catch(e){return true}};
@@ -9151,7 +9204,7 @@ window.unpaidPay=function(id){var item=records.find(function(r){return String(r.
 window.unpaidFollow=function(id,btn){var a=followed();if(a.indexOf(String(id))<0){a.push(String(id));try{localStorage.setItem(FOLLOW_KEY,JSON.stringify(a))}catch(e){}}var svc=btn.closest('.up-service');if(svc){var f=svc.querySelector('.up-follow');if(f)f.style.display='block'}btn.textContent='نشد ـ پیگیری شد'};
 window.renderUnpaid=function(){
  var box=document.getElementById('unpaidSection');if(!box)return;
- if(!featUnpaidOn()){box.innerHTML='';box.style.display='none';return}
+ if(!featUnpaidOn()){box.__lastHtml='';box.innerHTML='';box.style.display='none';return}
  box.style.display='';
  var list=(typeof records!=='undefined'?records:[]).filter(function(r){return r&&!r.paid&&!r.ignored});
  var groups={},order=[];
@@ -9161,7 +9214,7 @@ window.renderUnpaid=function(){
  var fol=followed();
  var html='<div class="up-head"><span>◆</span><span>پرداخت‌نشده‌ها</span></div>'
   +'<div class="up-summary"><div class="up-sum"><b>'+enNum(totalAmt)+'</b><span>جمع طلب</span></div><div class="up-sum"><b>'+enNum(order.length)+'</b><span>مشتری</span></div><div class="up-sum"><b>'+enNum(servCount)+'</b><span>سرویس</span></div></div>';
- if(!order.length){html+='<div class="up-empty">همه پرداخت شده‌اند ✓</div>';box.innerHTML=html;return}
+ if(!order.length){html+='<div class="up-empty">همه پرداخت شده‌اند ✓</div>';if(box.__lastHtml!==html){box.__lastHtml=html;box.innerHTML=html}return}
  html+=order.map(function(name,ci){
   var rows=groups[name],t=rows.reduce(function(a,r){return a+(Number(r.count)||0)*(Number(r.price)||0)},0);
   var open=(name in openCust)?openCust[name]:(ci===0);
@@ -9178,13 +9231,13 @@ window.renderUnpaid=function(){
     }).join('')+'</div></article>';
  }).join('');
  html+='<div class="up-note">«پرداخت شد» همان سرویس را در دفتر پرداخت‌شده می‌کند و از این لیست برمی‌دارد. «نشد» یعنی هنوز پرداخت نشده؛ سرویس می‌ماند و برچسب «پیگیری شد» می‌گیرد تا معلوم باشد سراغش رفته‌ای.</div>';
- box.innerHTML=html;
+ if(box.__lastHtml!==html){box.__lastHtml=html;box.innerHTML=html}
 };
 /* hooks */
 if(typeof renderReports==='function'){var _rr=renderReports;renderReports=function(){var r=_rr.apply(this,arguments);renderUnpaid();return r}}
-if(typeof loadSettingsPage==='function'){var _ls=loadSettingsPage;loadSettingsPage=function(){var r=_ls.apply(this,arguments);if(typeof setToggleOn==='function')setToggleOn('setFeatUnpaid',featUnpaidOn());renderSourceChips();return r}}
-applySourcesToForm();renderSourceChips();notifySources();
-if(typeof setToggleOn==='function')setToggleOn('setFeatUnpaid',featUnpaidOn());
+if(typeof loadSettingsPage==='function'){var _ls=loadSettingsPage;loadSettingsPage=function(){var r=_ls.apply(this,arguments);if(typeof setToggleOn==='function'){setToggleOn('setFeatUnpaid',featUnpaidOn());setToggleOn('setFeatWaterCost',waterCostEnabled())}renderSourceChips();renderCostEditor(true);return r}}
+applySourcesToForm();renderSourceChips();renderCostEditor(true);notifySources();
+if(typeof setToggleOn==='function'){setToggleOn('setFeatUnpaid',featUnpaidOn());setToggleOn('setFeatWaterCost',waterCostEnabled())}
 renderUnpaid();
 })();
 </script>
@@ -9222,7 +9275,7 @@ renderDays=function(target,showTodayEmpty){
   seen[mk].days.push(day);
   if(window.__v50OpenMonths&&window.__v50OpenMonths.has(target+':'+mk))seen[mk].html.push(card);
  });
- el.innerHTML=groups.map(function(g){
+ var __html=groups.map(function(g){
   var parts=g.key.split('/');
   var mName=(typeof jalaliMonths!=='undefined'?jalaliMonths[+parts[1]-1]:parts[1])+' '+String(parts[0]).replace(/\d/g,function(c){return '۰۱۲۳۴۵۶۷۸۹'[c]});
   var mSum=0,mDays=0,mTrips=0;
@@ -9230,6 +9283,7 @@ renderDays=function(target,showTodayEmpty){
   var openMonth=window.__v50OpenMonths&&window.__v50OpenMonths.has(target+':'+g.key);
   return '<div class="v50-month'+(openMonth?' open':'')+'"><div class="v50-month-head" onclick="v50ToggleMonth(this,'+jsArg(target+':'+g.key)+')"><span class="v50-dia"></span><span class="t">'+esc(mName)+'</span><span class="sum"><span class="v58-sum">جمع ماه: <b>'+enNum(mSum)+' تومان</b></span><span class="v56-month-count">'+faNum(mDays)+' روز و '+faNum(mTrips)+' سرویس ثبت‌شده</span></span><span class="v50-chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></div><div class="v50-month-days">'+(openMonth?g.html.join(''):'')+'</div></div>';
  }).join('');
+ if(el.__lastHtml!==__html){el.__lastHtml=__html;el.innerHTML=__html}
  if(typeof refreshInvoiceIndicators==='function')refreshInvoiceIndicators();
 };
 var _toggleDay=toggleDay;
@@ -9274,6 +9328,19 @@ saveCustomers=function(){
  if(names===lastNames)return;
  lastNames=names;_saveCustomers();
 };
+})();
+</script>
+<script id="v116-scroll-perf">
+(function(){
+/* body.scrolling فقط حین اسکرول: شنونده passive + rAF، حذف 140ms بعد از آخرین اسکرول */
+var timer=0,raf=0;
+function onScroll(){
+ if(!raf)raf=requestAnimationFrame(function(){raf=0;document.body.classList.add('scrolling')});
+ clearTimeout(timer);
+ timer=setTimeout(function(){document.body.classList.remove('scrolling')},140);
+}
+window.addEventListener('scroll',onScroll,{passive:true});
+document.addEventListener('scroll',onScroll,{passive:true,capture:true});
 })();
 </script>
 </body>

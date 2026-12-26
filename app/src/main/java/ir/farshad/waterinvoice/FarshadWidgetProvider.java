@@ -5,7 +5,6 @@ import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
@@ -22,11 +21,11 @@ import java.util.Set;
 /**
  * Home-screen widget, model 3 (smart): gross/share/goal/next + tick rows.
  *
- * v103: rows are STATIC RemoteViews added directly to the widget layout.
- * The old RemoteViews collection (ListView + WidgetListService) could sit on
- * "Loading..." forever when the launcher never bound the service; static
- * rows render with the widget itself, so there is no loading state at all.
- * Each row carries its own tick / hidden-centre PendingIntent.
+ * Rows are a scrollable RemoteViews collection (ListView +
+ * WidgetListService, declared with BIND_REMOTEVIEWS); each row fills
+ * serviceId/rowAction into the one mutable PendingIntent template.
+ * Pending delete/hide overlays repaint via notifyRows only, driven by
+ * WidgetStore's single exact-alarm chain (see there).
  *
  * Sizes: one layout, sections shown/hidden by the real widget size from
  * AppWidgetManager options, and as many rows as fit are added:
@@ -71,6 +70,12 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
         RemoteViews rv = new RemoteViews(context.getPackageName(), R.layout.widget_farshad);
 
         WidgetStore.finalizeExpiredPending(context);
+        // Re-arm the single countdown alarm if a pending row exists
+        // (e.g. after reboot/app update killed the chain). Same
+        // PendingIntent, so this replaces, never duplicates.
+        if (WidgetStore.hasActivePending(context)) {
+            WidgetStore.schedulePendingTick(context);
+        }
         WidgetStore.pruneExpired(context);
         JSONArray services = WidgetStore.services(context);
         String today = WidgetStore.todayIso();
@@ -195,10 +200,6 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
                 + (showCards ? H_CARDS : 0)
                 + (showGoal ? H_GOAL : 0)
                 + (showNext ? H_NEXT : 0);
-        int rowsFit = Math.max(0, Math.min(MAX_ROWS, (heightDp - usedFinal) / H_ROW));
-        // Even at the 110dp minimum, show one row; the counter may clip on
-        // the very smallest launchers, the tick never does.
-        if (rowsFit < 1 && !ordered.isEmpty()) rowsFit = 1;
 
         if (narrow) {
             showSubtitle = false;
@@ -244,110 +245,25 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
     }
 
 
-    private static RemoteViews rowViews(Context context, int widgetId,
-                                        JSONObject o, boolean narrow, boolean medium) {
-        // Narrow rows use their own layout: at 2-cell width the wide row's
-        // price column + centre zone would squeeze the name to nothing.
-        RemoteViews row = new RemoteViews(context.getPackageName(),
-                (narrow || medium) ? R.layout.widget_row_narrow : R.layout.widget_row);
-        boolean done = o.optBoolean("done");
-        String id = o.optString("id");
-
-        row.setTextViewText(R.id.row_name, o.optString("customer"));
-        if (narrow || medium) {
-            // Price under the name, in gold; medium also shows the share.
-            if (medium) {
-                row.setTextViewText(R.id.row_sub,
-                        WidgetStore.en(o.optLong("price")) + " · "
-                                + WidgetStore.en(WidgetStore.shareOf(context, o.optLong("price"))));
-            } else {
-                String src = o.optString("source");
-                String d = o.optString("day");
-                row.setTextViewText(R.id.row_sub,
-                        (src.isEmpty() ? "" : src + " · ")
-                                + (d.isEmpty() ? "امروز" : d));
-            }
-        } else {
-            String sub = o.optString("source");
-            String day = o.optString("day");
-            row.setTextViewText(R.id.row_sub,
-                    (sub.isEmpty() ? "" : sub + " · ") + (day.isEmpty() ? "امروز" : day));
-            row.setTextViewText(R.id.row_price, WidgetStore.en(o.optLong("price")));
-            row.setTextViewText(R.id.row_share,
-                    WidgetStore.en(WidgetStore.shareOf(context, o.optLong("price"))));
-        }
-        row.setTextViewText(R.id.row_tick, done ? "✓" : "");
-        row.setInt(R.id.row_tick, "setBackgroundResource",
-                done ? R.drawable.widget_tick_done : R.drawable.widget_tick_empty);
-        row.setTextColor(R.id.row_name,
-                done ? Color.argb(140, 255, 255, 255) : Color.WHITE);
-
-        row.setOnClickPendingIntent(R.id.row_tick,
-                rowPendingIntent(context, widgetId, id, "tick"));
-        // Hidden centre touch zone -> edit/delete
-        row.setOnClickPendingIntent(R.id.row_centre,
-                rowPendingIntent(context, widgetId, id, "centre"));
-        return row;
-    }
-
-    private static PendingIntent rowPendingIntent(Context context, int widgetId,
-                                                  String serviceId, String action) {
-        Intent i = new Intent(context, FarshadWidgetProvider.class);
-        i.setAction(ACTION_TICK);
-        i.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);
-        i.putExtra("serviceId", serviceId);
-        i.putExtra("rowAction", action);
-        // Unique data per row/action so PendingIntents never collapse into
-        // each other (extras alone do not distinguish PendingIntents).
-        i.setData(Uri.parse("farshad://row/" + widgetId + "/"
-                + Uri.encode(serviceId) + "/" + action));
-        int requestCode = ("row" + widgetId + serviceId + action).hashCode();
-        return PendingIntent.getBroadcast(context, requestCode, i,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-    }
-
     @Override
     public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
         if (ACTION_EXPIRE.equals(intent.getAction())) {
-            // Keep the process alive with goAsync and repaint the row
-            // every second ourselves: relying on a fresh alarm broadcast
-            // each second left the timer circle frozen on the launcher.
-            final PendingResult result = goAsync();
-            final Context app = context.getApplicationContext();
-            new Thread(() -> {
-                try {
-                    // Repaint only the list rows each second. A full
-                    // updateOne() rebuild every second reset the
-                    // ListView, swallowed برگرد taps and made the
-                    // 1..10 count jump (1, then 6, then 10).
-                    AppWidgetManager mgr = AppWidgetManager.getInstance(app);
-                    int[] ids = mgr.getAppWidgetIds(new android.content.ComponentName(
-                            app, FarshadWidgetProvider.class));
-                    long deadline = System.currentTimeMillis() + 12000L;
-                    int lastCount = -1;
-                    while (System.currentTimeMillis() < deadline) {
-                        WidgetStore.finalizeExpiredPending(app);
-                        if (!WidgetStore.hasPending(app)) break;
-                        int count = WidgetStore.maxPendingCount(app);
-                        if (count != lastCount) {
-                            lastCount = count;
-                            if (ids.length > 0) {
-                                mgr.notifyAppWidgetViewDataChanged(ids, R.id.widget_list);
-                            }
-                        }
-                        Thread.sleep(200L);
-                    }
-                    for (int wid : ids) updateOne(app, mgr, wid);
-                    if (ids.length > 0) {
-                        mgr.notifyAppWidgetViewDataChanged(ids, R.id.widget_list);
-                    }
-                } catch (Exception ignored) {
-                } finally {
-                    WidgetStore.schedulePendingTick(app);
-                    result.finish();
-                }
-            }).start();
+            // One short alarm broadcast per second (see WidgetStore):
+            // finalise what expired, repaint rows once with the new
+            // count/ring, and schedule the next boundary. No thread,
+            // no polling, no full rebuild while counting -- that is
+            // what froze/jumped the count and swallowed برگرد taps
+            // on Samsung in v115.
+            boolean removed = WidgetStore.finalizeExpiredPending(context);
+            if (WidgetStore.hasActivePending(context)) {
+                WidgetStore.notifyRows(context);
+                WidgetStore.schedulePendingTick(context);
+            } else {
+                WidgetStore.cancelPendingTick(context);
+                if (removed) WidgetStore.refresh(context);
+                else WidgetStore.notifyRows(context);
+            }
             return;
         }
         if (!ACTION_TICK.equals(intent.getAction())) return;
@@ -389,6 +305,11 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
             if (current.optBoolean("done") == done) return;
             item = current;
         }
+        // Model 1: registering deducts the source's water cost from
+        // the entered gross; price becomes net. Derived from gross
+        // every time, so re-tick/edit never deducts twice. Un-tick
+        // leaves the amounts untouched.
+        if (done) WidgetStore.applyWaterCost(context, item);
         try {
             item.put("done", done);
             if (done) item.put("doneAt", System.currentTimeMillis());
@@ -407,7 +328,9 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
             op.put("recordId", item.optString("recordId"));
             op.put("customer", item.optString("customer"));
             op.put("source", item.optString("source"));
-            op.put("price", item.optLong("price"));
+            op.put("price", item.optLong("price")); // net of water cost
+            op.put("gross", item.optLong("gross", item.optLong("price")));
+            op.put("waterCost", item.optLong("waterCost"));
             op.put("dateIso", item.optString("dateIso", WidgetStore.todayIso()));
             op.put("description", item.optString("description"));
             WidgetStore.queuePending(context, op);

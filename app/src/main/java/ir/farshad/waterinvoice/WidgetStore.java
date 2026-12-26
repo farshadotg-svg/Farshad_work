@@ -30,32 +30,205 @@ public final class WidgetStore {
 
     private WidgetStore() {}
 
-    /** Water-pickup locations, managed in app settings (model 2 tags)
-     *  and pushed here via AndroidBridge.setWaterSources. */
-    public static String[] sources(Context c) {
-        try {
-            JSONArray a = new JSONArray(prefs(c).getString(KEY_SOURCES, "[]"));
-            java.util.List<String> out = new java.util.ArrayList<>();
-            for (int i = 0; i < a.length(); i++) {
-                String v = a.optString(i).trim();
-                if (!v.isEmpty() && !out.contains(v)) out.add(v);
+    /**
+     * Water-pickup locations + water cost (model 1), managed in app
+     * settings and pushed here via AndroidBridge.setWaterSources(json).
+     *
+     * Canonical format the app should send (v116):
+     *   [{"name":"نیروگاه","cost":500000,"enabled":true}, ...]
+     * cost is tomans deducted from the entered (gross) price when the
+     * service is registered/ticked, so the ledger price is net.
+     * Backward compatible input also accepted:
+     *   ["نیروگاه", ...]                          (legacy, cost 0)
+     *   {"sources":[ ...either form above... ]}
+     *   {"نیروگاه":500000, "ملارد":{"cost":0,"enabled":true}}
+     * Object aliases: name/title/label/source, cost/waterCost/price/
+     * amount/fee (number or digit string), enabled/active/on.
+     * Stored normalised as the canonical array of {name,cost,enabled}.
+     */
+    public static final class WaterSource {
+        public final String name;
+        public final long cost;
+        public final boolean enabled;
+        WaterSource(String name, long cost, boolean enabled) {
+            this.name = name; this.cost = cost; this.enabled = enabled;
+        }
+    }
+
+    private static long parseCost(Object v) {
+        if (v instanceof Number) return Math.max(0, ((Number) v).longValue());
+        if (v == null) return 0;
+        StringBuilder digits = new StringBuilder();
+        for (char ch : String.valueOf(v).toCharArray()) {
+            if (ch >= '0' && ch <= '9') digits.append(ch);
+            else if (ch >= '۰' && ch <= '۹') digits.append((char) ('0' + ch - '۰'));
+            else if (ch >= '٠' && ch <= '٩') digits.append((char) ('0' + ch - '٠'));
+        }
+        try { return digits.length() == 0 ? 0 : Long.parseLong(digits.toString()); }
+        catch (Exception e) { return 0; }
+    }
+
+    private static void addSource(java.util.List<WaterSource> out,
+                                  String name, long cost, boolean enabled) {
+        String n = name == null ? "" : name.trim();
+        if (n.isEmpty()) return;
+        for (int i = 0; i < out.size(); i++) {
+            if (out.get(i).name.equals(n)) {
+                out.set(i, new WaterSource(n, cost, enabled));
+                return;
             }
-            if (!out.isEmpty()) return out.toArray(new String[0]);
+        }
+        out.add(new WaterSource(n, Math.max(0, cost), enabled));
+    }
+
+    private static void parseSourceArray(JSONArray a,
+                                         java.util.List<WaterSource> out) {
+        if (a == null) return;
+        for (int i = 0; i < a.length(); i++) {
+            Object v = a.opt(i);
+            if (v instanceof JSONObject) {
+                JSONObject o = (JSONObject) v;
+                String name = o.optString("name");
+                if (name.isEmpty()) name = o.optString("title");
+                if (name.isEmpty()) name = o.optString("label");
+                if (name.isEmpty()) name = o.optString("source");
+                Object cost = o.has("cost") ? o.opt("cost")
+                        : o.has("waterCost") ? o.opt("waterCost")
+                        : o.has("price") ? o.opt("price")
+                        : o.has("amount") ? o.opt("amount") : o.opt("fee");
+                boolean enabled = o.has("enabled") ? o.optBoolean("enabled", true)
+                        : o.has("active") ? o.optBoolean("active", true)
+                        : !o.has("on") || o.optBoolean("on", true);
+                addSource(out, name, parseCost(cost), enabled);
+            } else if (v != null) {
+                addSource(out, String.valueOf(v), 0, true);
+            }
+        }
+    }
+
+    static java.util.List<WaterSource> parseSources(String json) {
+        java.util.List<WaterSource> out = new java.util.ArrayList<>();
+        if (json == null || json.trim().isEmpty()) return out;
+        try {
+            String s = json.trim();
+            if (s.startsWith("[")) {
+                parseSourceArray(new JSONArray(s), out);
+            } else {
+                JSONObject o = new JSONObject(s);
+                JSONArray a = o.optJSONArray("sources");
+                if (a == null) a = o.optJSONArray("items");
+                if (a == null) a = o.optJSONArray("data");
+                if (a != null) {
+                    parseSourceArray(a, out);
+                } else {
+                    java.util.Iterator<String> keys = o.keys();
+                    while (keys.hasNext()) {
+                        String name = keys.next();
+                        Object v = o.opt(name);
+                        if (v instanceof JSONObject) {
+                            JSONObject so = (JSONObject) v;
+                            Object cost = so.has("cost") ? so.opt("cost")
+                                    : so.opt("waterCost");
+                            boolean enabled = !so.has("enabled")
+                                    || so.optBoolean("enabled", true);
+                            addSource(out, name, parseCost(cost), enabled);
+                        } else {
+                            addSource(out, name, parseCost(v), true);
+                        }
+                    }
+                }
+            }
         } catch (Exception ignored) {}
-        return DEFAULT_SOURCES.clone();
+        return out;
+    }
+
+    /** All stored sources (defaults with cost 0 before the app pushes). */
+    public static java.util.List<WaterSource> waterSources(Context c) {
+        java.util.List<WaterSource> stored =
+                parseSources(prefs(c).getString(KEY_SOURCES, "[]"));
+        if (!stored.isEmpty()) return stored;
+        java.util.List<WaterSource> def = new java.util.ArrayList<>();
+        for (String n : DEFAULT_SOURCES) def.add(new WaterSource(n, 0, true));
+        return def;
+    }
+
+    /** Names for the form dropdown: enabled ones (all if none enabled). */
+    public static String[] sources(Context c) {
+        java.util.List<WaterSource> all = waterSources(c);
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (WaterSource s : all) if (s.enabled) out.add(s.name);
+        if (out.isEmpty()) for (WaterSource s : all) out.add(s.name);
+        return out.toArray(new String[0]);
+    }
+
+    /** Water cost for a source name (0 if unknown / not pushed yet).
+     *  Looked up even if disabled: an existing service keeps its cost. */
+    public static long costForSource(Context c, String name) {
+        if (name == null) return 0;
+        for (WaterSource s : waterSources(c)) {
+            if (s.name.equals(name.trim())) return s.cost;
+        }
+        return 0;
     }
 
     public static void setSources(Context c, String json) {
+        java.util.List<WaterSource> parsed = parseSources(json);
+        if (parsed.isEmpty()) return;
+        JSONArray out = new JSONArray();
         try {
-            JSONArray a = new JSONArray(json == null ? "[]" : json);
-            JSONArray out = new JSONArray();
-            for (int i = 0; i < a.length(); i++) {
-                String v = a.optString(i).trim();
-                if (!v.isEmpty()) out.put(v);
+            for (WaterSource s : parsed) {
+                JSONObject o = new JSONObject();
+                o.put("name", s.name);
+                o.put("cost", s.cost);
+                o.put("enabled", s.enabled);
+                out.put(o);
             }
-            if (out.length() == 0) return;
-            prefs(c).edit().putString(KEY_SOURCES, out.toString()).apply();
         } catch (Exception ignored) {}
+        String canonical = out.toString();
+        boolean changed = !canonical.equals(prefs(c).getString(KEY_SOURCES, ""));
+        if (changed) {
+            prefs(c).edit().putString(KEY_SOURCES, canonical).commit();
+            // Costs may have arrived/changed after services were typed:
+            // re-derive the net price of not-yet-registered services
+            // from their gross (never from the already-net price, so
+            // this can never deduct twice). Ticked services already in
+            // the ledger are left exactly as registered.
+            JSONArray services = services(c);
+            boolean itemsChanged = false;
+            for (int i = 0; i < services.length(); i++) {
+                JSONObject item = services.optJSONObject(i);
+                if (item == null || item.optBoolean("done")) continue;
+                long before = item.optLong("price");
+                applyWaterCost(c, item);
+                if (item.optLong("price") != before) itemsChanged = true;
+            }
+            if (itemsChanged) {
+                prefs(c).edit().putString(KEY_SERVICES, services.toString()).apply();
+            }
+            refresh(c);
+        }
+    }
+
+    /**
+     * Model-1 deduction, idempotent by construction:
+     *   gross     = amount the user entered (kept untouched)
+     *   waterCost = current cost of item.source
+     *   price     = max(0, gross - waterCost)   <- net, ledger amount
+     * Always derived from gross, so form save -> tick -> untick ->
+     * re-tick -> edit can never deduct the cost a second time.
+     * Legacy items without gross: gross = price + waterCost (their
+     * price was the entered amount, waterCost absent = 0).
+     */
+    public static long applyWaterCost(Context c, JSONObject item) {
+        long gross = item.has("gross") ? item.optLong("gross")
+                : item.optLong("price") + item.optLong("waterCost");
+        long cost = costForSource(c, item.optString("source"));
+        try {
+            item.put("gross", gross);
+            item.put("waterCost", cost);
+            item.put("price", Math.max(0, gross - cost));
+        } catch (Exception ignored) {}
+        return cost;
     }
 
     public static SharedPreferences prefs(Context c) {
@@ -68,8 +241,29 @@ public final class WidgetStore {
     }
 
     public static void saveServices(Context c, JSONArray a) {
-        prefs(c).edit().putString(KEY_SERVICES, a.toString()).apply();
-        refresh(c);
+        saveServices(c, a, true);
+    }
+
+    /**
+     * refresh=false: persist only. Pending-overlay transitions use this
+     * plus notifyRows(): a full refresh() rebuilds the whole widget and
+     * rebinds the ListView adapter, which on Samsung resets the list,
+     * delays the row repaint and swallows برگرد taps. The summary does
+     * not change when an overlay appears/disappears, so only the rows
+     * need repainting.
+     */
+    public static void saveServices(Context c, JSONArray a, boolean refresh) {
+        // commit(), not apply(): the alarm/receiver that repaints the
+        // countdown may run in a fresh process and must see this state.
+        prefs(c).edit().putString(KEY_SERVICES, a.toString()).commit();
+        if (refresh) refresh(c);
+    }
+
+    /** Repaint only the collection rows (no adapter rebind). */
+    public static void notifyRows(Context c) {
+        AppWidgetManager mgr = AppWidgetManager.getInstance(c);
+        int[] ids = mgr.getAppWidgetIds(new ComponentName(c, FarshadWidgetProvider.class));
+        if (ids.length > 0) mgr.notifyAppWidgetViewDataChanged(ids, R.id.widget_list);
     }
 
     public static JSONObject find(Context c, String id) {
@@ -82,6 +276,10 @@ public final class WidgetStore {
     }
 
     public static void upsert(Context c, JSONObject item) {
+        upsert(c, item, true);
+    }
+
+    public static void upsert(Context c, JSONObject item, boolean refresh) {
         JSONArray a = services(c);
         boolean replaced = false;
         for (int i = 0; i < a.length(); i++) {
@@ -93,7 +291,7 @@ public final class WidgetStore {
             }
         }
         if (!replaced) a.put(item);
-        saveServices(c, a);
+        saveServices(c, a, refresh);
     }
 
 
@@ -102,16 +300,34 @@ public final class WidgetStore {
     // row renders the blur frame over the card. Nothing is removed (and
     // no ledger op is queued) until the 10 seconds run out, so برگرد
     // restores the exact previous state for both delete and hide.
+    //
+    // Countdown engine (v116, single-flight): exactly ONE exact alarm
+    // exists at any time. Every schedule call reuses the same
+    // PendingIntent, so AlarmManager replaces the previous alarm
+    // instead of adding another. Each alarm fires just after the next
+    // 1-second boundary of the earliest pending row, the receiver
+    // repaints the rows once and schedules the next boundary. There is
+    // no goAsync thread: v115's 12s polling thread was frozen by
+    // Samsung's app freezer / dropped past the broadcast window, so
+    // the count sat on 1 and then jumped (1 -> 6 -> gone), and its
+    // repeated notify calls were coalesced by the launcher. A short
+    // alarm broadcast each second wakes a fresh process every time.
+    // Overlay transitions repaint rows only (notifyRows), never a full
+    // widget rebuild/adapter rebind, so برگرد taps are not swallowed.
+
+    public static final long PENDING_MS = 10000L;
 
     public static void startPending(Context c, String id, String action) {
         JSONObject item = find(c, id);
         if (item == null) return;
+        if (isPending(item)) return; // double tap: never restart the 10s
         try {
             item.put("pendingAction", action);
-            item.put("pendingUntil", System.currentTimeMillis() + 10000L);
+            item.put("pendingUntil", System.currentTimeMillis() + PENDING_MS);
         } catch (Exception ignored) {}
-        upsert(c, item);
-        schedulePendingTick(c);
+        upsert(c, item, false);
+        notifyRows(c);          // overlay + count 1 + full ring step 1
+        schedulePendingTick(c); // the one alarm, at the 1s boundary
     }
 
     public static void cancelPending(Context c, String id) {
@@ -119,7 +335,11 @@ public final class WidgetStore {
         if (item == null) return;
         item.remove("pendingAction");
         item.remove("pendingUntil");
-        upsert(c, item);
+        upsert(c, item, false);
+        notifyRows(c);
+        // Another row may still be counting: keep its chain, else stop.
+        if (hasActivePending(c)) schedulePendingTick(c);
+        else cancelPendingTick(c);
     }
 
     public static boolean isPending(JSONObject o) {
@@ -127,35 +347,31 @@ public final class WidgetStore {
                 && o.optLong("pendingUntil", 0) > System.currentTimeMillis();
     }
 
-    /** Seconds shown in the timer circle: 1..10 counting up. */
+    /** Seconds shown in the timer circle: 1 at start, +1 each second, 10 last. */
     public static int pendingCount(JSONObject o) {
-        long left = o.optLong("pendingUntil", 0) - System.currentTimeMillis();
-        int elapsed = 10 - (int) Math.ceil(left / 1000.0);
-        return Math.max(1, Math.min(10, elapsed + 1));
+        long start = o.optLong("pendingUntil", 0) - PENDING_MS;
+        long elapsed = System.currentTimeMillis() - start;
+        int count = (int) (elapsed / 1000L) + 1;
+        return Math.max(1, Math.min(10, count));
     }
 
-    /** Highest current 1..10 count among pending rows, or -1. */
-    public static int maxPendingCount(Context c) {
-        int max = -1;
+    /** Any row still inside its 10s window. */
+    public static boolean hasActivePending(Context c) {
         JSONArray a = services(c);
         for (int i = 0; i < a.length(); i++) {
             JSONObject o = a.optJSONObject(i);
-            if (o != null && isPending(o)) max = Math.max(max, pendingCount(o));
-        }
-        return max;
-    }
-
-    public static boolean hasPending(Context c) {
-        JSONArray a = services(c);
-        for (int i = 0; i < a.length(); i++) {
-            JSONObject o = a.optJSONObject(i);
-            if (o != null && !o.optString("pendingAction").isEmpty()) return true;
+            if (o != null && isPending(o)) return true;
         }
         return false;
     }
 
-    /** Finalise every pending row whose 10 seconds are over. */
-    public static void finalizeExpiredPending(Context c) {
+    /**
+     * Finalise every pending row whose 10 seconds are over.
+     * Persists quietly (no refresh): callers that need a repaint do it
+     * themselves, so this is safe from updateOne()/factory reload
+     * without recursive widget rebuilds. Returns true if a row left.
+     */
+    public static boolean finalizeExpiredPending(Context c) {
         long now = System.currentTimeMillis();
         JSONArray a = services(c), out = new JSONArray();
         boolean changed = false;
@@ -179,30 +395,62 @@ public final class WidgetStore {
             }
             out.put(o);
         }
-        if (changed) saveServices(c, out);
+        if (changed) {
+            saveServices(c, out, false);
+            if (!hasActivePending(c)) cancelPendingTick(c);
+        }
+        return changed;
     }
 
-    /** Wake the provider every second while a pending row counts. */
-    public static void schedulePendingTick(Context c) {
-        if (!hasPending(c)) return;
-        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
-        if (am == null) return;
+    private static PendingIntent pendingTickPendingIntent(Context c) {
         Intent i = new Intent(c, FarshadWidgetProvider.class);
         i.setAction(FarshadWidgetProvider.ACTION_EXPIRE);
-        PendingIntent pi = PendingIntent.getBroadcast(c, 4001, i,
+        // Constant data: every schedule/cancel addresses the SAME
+        // PendingIntent, so alarms replace each other (single-flight)
+        // and cancel really cancels the chain.
+        i.setData(android.net.Uri.parse("farshad://pending-tick"));
+        return PendingIntent.getBroadcast(c, 4001, i,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        long at = System.currentTimeMillis() + 1000L;
-        // Exact alarm: the inexact setAndAllowWhileIdle was batched by
-        // the launcher/OEM and the 1..10 count never visibly moved.
+    }
+
+    /**
+     * Schedule the single countdown alarm just after the next
+     * 1-second boundary (or expiry) of the earliest pending row.
+     * Boundaries are derived from pendingUntil, not "now + 1000", so
+     * the chain never drifts and the painted count is exact.
+     */
+    public static void schedulePendingTick(Context c) {
+        long now = System.currentTimeMillis();
+        long next = Long.MAX_VALUE;
+        JSONArray a = services(c);
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject o = a.optJSONObject(i);
+            if (o == null || !isPending(o)) continue;
+            long until = o.optLong("pendingUntil", 0);
+            long start = until - PENDING_MS;
+            long boundary = start + ((now - start) / 1000L + 1) * 1000L;
+            // +60ms: fire just past the boundary so pendingCount()
+            // already reads the new second when the row repaints.
+            next = Math.min(next, Math.min(boundary, until) + 60L);
+        }
+        if (next == Long.MAX_VALUE) { cancelPendingTick(c); return; }
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        PendingIntent pi = pendingTickPendingIntent(c);
         try {
-            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi);
         } catch (Exception e) {
-            try { am.setExact(AlarmManager.RTC_WAKEUP, at, pi); }
+            try { am.setExact(AlarmManager.RTC_WAKEUP, next, pi); }
             catch (Exception e2) {
-                try { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi); }
+                try { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi); }
                 catch (Exception ignored) {}
             }
         }
+    }
+
+    public static void cancelPendingTick(Context c) {
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am != null) am.cancel(pendingTickPendingIntent(c));
     }
 
     public static void remove(Context c, String id) {

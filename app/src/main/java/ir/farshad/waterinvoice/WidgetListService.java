@@ -2,7 +2,11 @@ package ir.farshad.waterinvoice;
 
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.Paint;
+import android.graphics.RectF;
 import android.widget.RemoteViews;
 import android.widget.RemoteViewsService;
 
@@ -41,6 +45,7 @@ public class WidgetListService extends RemoteViewsService {
         @Override public RemoteViews getLoadingView() { return null; }
         @Override public int getViewTypeCount() { return 1; }
         @Override public long getItemId(int position) {
+            if (position < 0 || position >= items.size()) return position;
             return items.get(position).optString("id").hashCode();
         }
         @Override public boolean hasStableIds() { return true; }
@@ -69,6 +74,15 @@ public class WidgetListService extends RemoteViewsService {
 
         @Override
         public RemoteViews getViewAt(int position) {
+            if (position < 0 || position >= items.size()) {
+                // Dataset shrank (expiry) between count and bind:
+                // return a blank row instead of crashing the factory,
+                // which froze the whole list on the launcher.
+                RemoteViews blank = new RemoteViews(context.getPackageName(),
+                        tier == 2 ? R.layout.widget_row : R.layout.widget_row_narrow);
+                blank.setViewVisibility(R.id.row_pending, android.view.View.GONE);
+                return blank;
+            }
             JSONObject o = items.get(position);
             RemoteViews rv = new RemoteViews(context.getPackageName(),
                     tier == 2 ? R.layout.widget_row : R.layout.widget_row_narrow);
@@ -124,7 +138,12 @@ public class WidgetListService extends RemoteViewsService {
 
             // Pending delete/hide: blur frame exactly over the card,
             // timer right counting 1..10, text centre, برگرد left.
+            // EVERY field is set on EVERY bind: the launcher recycles
+            // row views, so anything set only while pending (undo
+            // fill-in intent with the old serviceId, text size, ring)
+            // would leak into the next row bound into that view.
             boolean pending = WidgetStore.isPending(o);
+            int count = pending ? WidgetStore.pendingCount(o) : 1;
             // Hide the tick circle and centre zone under the pending
             // frame: the gold tick showed through the timer circle and
             // the centre zone could steal the برگرد tap.
@@ -134,23 +153,60 @@ public class WidgetListService extends RemoteViewsService {
                     pending ? android.view.View.GONE : android.view.View.VISIBLE);
             rv.setViewVisibility(R.id.row_pending,
                     pending ? android.view.View.VISIBLE : android.view.View.GONE);
-            if (pending) {
-                rv.setTextViewText(R.id.row_timer,
-                        String.valueOf(WidgetStore.pendingCount(o)));
-                rv.setTextViewText(R.id.row_pending_text,
-                        "delete".equals(o.optString("pendingAction"))
-                                ? "سرویس در حال حذف کلی می باشد"
-                                : "سرویس در حال حذف شدن از ویجت");
-                if (tier == 0) {
-                    rv.setTextViewTextSize(R.id.row_pending_text,
-                            android.util.TypedValue.COMPLEX_UNIT_SP, 9.5f);
-                }
-                Intent undo = new Intent();
-                undo.putExtra("serviceId", id);
-                undo.putExtra("rowAction", "undoPending");
-                rv.setOnClickFillInIntent(R.id.row_undo, undo);
-            }
+            rv.setTextViewText(R.id.row_timer, String.valueOf(count));
+            // Bitmap only on the pending row: attaching it to every row
+            // would bloat each RemoteViews parcel (~83KB/row) and slow
+            // the per-second repaint. A recycled normal row keeps the
+            // old ring, but its overlay is GONE, so it never shows.
+            if (pending) rv.setImageViewBitmap(R.id.row_timer_ring, timerRing(count));
+            rv.setTextViewText(R.id.row_pending_text,
+                    "delete".equals(o.optString("pendingAction"))
+                            ? "سرویس در حال حذف کلی می باشد"
+                            : "سرویس در حال حذف شدن از ویجت");
+            rv.setTextViewTextSize(R.id.row_pending_text,
+                    android.util.TypedValue.COMPLEX_UNIT_SP,
+                    tier == 0 ? 9f : tier == 1 ? 11f : 11.5f);
+            Intent undo = new Intent();
+            undo.putExtra("serviceId", id);
+            undo.putExtra("rowAction", "undoPending");
+            rv.setOnClickFillInIntent(R.id.row_undo, undo);
             return rv;
+        }
+
+        // Timer ring bitmaps, one per count 1..10, generated once.
+        // A generated bitmap is used instead of a ProgressBar/drawable
+        // because RemoteViews in the Samsung launcher does not animate
+        // or re-level a determinate circular ProgressBar reliably, and
+        // the old static oval never filled at all. The arc sweep is
+        // count * 36 degrees, so the ring visibly fills each second
+        // in step with the number in its centre.
+        private static final Bitmap[] RINGS = new Bitmap[11];
+
+        private static Bitmap timerRing(int count) {
+            int c = Math.max(1, Math.min(10, count));
+            Bitmap cached = RINGS[c];
+            if (cached != null) return cached;
+            int size = 144;
+            Bitmap bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
+            Canvas canvas = new Canvas(bmp);
+            Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
+            fill.setColor(Color.argb(230, 30, 20, 64));
+            canvas.drawCircle(size / 2f, size / 2f, size / 2f - 2f, fill);
+            float stroke = 11f;
+            RectF arc = new RectF(stroke, stroke, size - stroke, size - stroke);
+            Paint track = new Paint(Paint.ANTI_ALIAS_FLAG);
+            track.setStyle(Paint.Style.STROKE);
+            track.setStrokeWidth(stroke);
+            track.setColor(Color.argb(64, 232, 200, 122));
+            canvas.drawArc(arc, 0f, 360f, false, track);
+            Paint progress = new Paint(Paint.ANTI_ALIAS_FLAG);
+            progress.setStyle(Paint.Style.STROKE);
+            progress.setStrokeWidth(stroke);
+            progress.setStrokeCap(Paint.Cap.ROUND);
+            progress.setColor(Color.rgb(232, 200, 122));
+            canvas.drawArc(arc, -90f, c * 36f, false, progress);
+            RINGS[c] = bmp;
+            return bmp;
         }
     }
 }

@@ -63,55 +63,74 @@
             android:textStyle="bold" />
 
         <!-- Pending delete/hide (model 2 v7): blur frame exactly over the
-             card; timer right, text centre, برگرد left. Drawn last. -->
-        <LinearLayout
+             card; timer right, text centre, برگرد left. Drawn last.
+             FrameLayout with anchored ends, NOT a LinearLayout: in a
+             narrow widget the LinearLayout's fixed children overflowed
+             and pushed برگرد off the card edge (untappable except in
+             the largest size). Anchored timer/برگرد can never be
+             pushed out; only the centre text ellipsises. -->
+        <FrameLayout
             android:id="@+id/row_pending"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
             android:background="@drawable/widget_pending_bg"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
-            android:paddingStart="10dp"
-            android:paddingEnd="10dp"
             android:visibility="gone">
 
             <TextView
-                android:id="@+id/row_timer"
-                android:layout_width="36dp"
-                android:layout_height="36dp"
-                android:background="@drawable/widget_timer_circle"
-                android:gravity="center"
-                android:text="1"
-                android:textColor="#E8C87A"
-                android:textSize="14sp"
-                android:textStyle="bold" />
-
-            <TextView
                 android:id="@+id/row_pending_text"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:layout_marginEnd="6dp"
-                android:layout_weight="1"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
                 android:ellipsize="end"
                 android:gravity="center"
                 android:maxLines="1"
+                android:paddingStart="44dp"
+                android:paddingEnd="70dp"
                 android:textColor="#E8C87A"
                 android:textSize="11.5sp"
                 android:textStyle="bold" />
 
+            <FrameLayout
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_gravity="start|center_vertical"
+                android:layout_marginStart="6dp">
+
+                <!-- Ring bitmap generated per count (1..10) in
+                     WidgetListService: the old static oval drawable
+                     never filled, so the round timer looked dead. -->
+                <ImageView
+                    android:id="@+id/row_timer_ring"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:contentDescription="@null"
+                    android:scaleType="fitXY" />
+
+                <TextView
+                    android:id="@+id/row_timer"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:gravity="center"
+                    android:text="1"
+                    android:textColor="#E8C87A"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+            </FrameLayout>
+
             <TextView
                 android:id="@+id/row_undo"
                 android:layout_width="wrap_content"
-                android:layout_height="38dp"
+                android:layout_height="40dp"
+                android:layout_gravity="end|center_vertical"
+                android:layout_marginEnd="6dp"
                 android:background="@drawable/widget_undo_pill"
                 android:gravity="center"
-                android:paddingStart="12dp"
-                android:paddingEnd="12dp"
+                android:minWidth="56dp"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
                 android:text="برگرد"
                 android:textColor="#E8C87A"
-                android:textSize="13.5sp"
+                android:textSize="13sp"
                 android:textStyle="bold" />
-        </LinearLayout>
+        </FrameLayout>
     </FrameLayout>
 </LinearLayout>

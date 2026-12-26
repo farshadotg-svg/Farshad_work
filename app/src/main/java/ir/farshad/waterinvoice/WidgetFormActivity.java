@@ -111,7 +111,8 @@ public class WidgetFormActivity extends Activity {
         if (existing != null) {
             customer.setText(existing.optString("customer"));
             selectSource(existing.optString("source"));
-            long p = existing.optLong("price");
+            long p = existing.has("gross") ? existing.optLong("gross")
+                    : existing.optLong("price") + existing.optLong("waterCost");
             price.setText(p > 0 ? String.format(Locale.US, "%,d", p) : "");
             day.setText(existing.optString("day"));
             description.setText(existing.optString("description"));
@@ -237,7 +238,10 @@ public class WidgetFormActivity extends Activity {
             }
             final int index = i;
             TextView option = new TextView(this);
-            option.setText(sources[i]);
+            long cost = WidgetStore.costForSource(this, sources[i]);
+            option.setText(cost > 0
+                    ? sources[i] + " · هزینه آب " + WidgetStore.en(cost)
+                    : sources[i]);
             option.setTextSize(14);
             option.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
             option.setPadding(WidgetUi.dp(this, 13), WidgetUi.dp(this, 10),
@@ -326,7 +330,12 @@ public class WidgetFormActivity extends Activity {
             }
             item.put("customer", name);
             item.put("source", sources[selectedSource]);
+            // Typed amount is gross; price becomes net of the source's
+            // water cost (model 1). applyWaterCost derives from gross,
+            // so editing/re-saving never deducts twice.
+            item.put("gross", amount);
             item.put("price", amount);
+            WidgetStore.applyWaterCost(this, item);
             item.put("day", day.getText().toString().trim());
             item.put("dateIso", WidgetStore.resolveDay(day.getText().toString()));
             item.put("description", description.getText().toString().trim());
@@ -340,7 +349,9 @@ public class WidgetFormActivity extends Activity {
                 op.put("recordId", item.optString("recordId"));
                 op.put("customer", item.optString("customer"));
                 op.put("source", item.optString("source"));
-                op.put("price", item.optLong("price"));
+                op.put("price", item.optLong("price")); // net
+                op.put("gross", item.optLong("gross", item.optLong("price")));
+                op.put("waterCost", item.optLong("waterCost"));
                 op.put("dateIso", item.optString("dateIso"));
                 op.put("description", item.optString("description"));
                 WidgetStore.queuePending(this, op);

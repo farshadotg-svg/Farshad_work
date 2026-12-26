@@ -327,7 +327,16 @@ final class BackgroundSyncStore {
             item.put("customer", op.optString("customer", ""));
             item.put("phone", existing != null ? existing.optString("phone", "") : "");
             item.put("count", 1);
+            // price is net of the water cost (model 1); gross and
+            // waterCost ride along so the ledger keeps the breakdown.
             item.put("price", op.optLong("price", 0));
+            long grossVal = op.has("gross") ? op.optLong("gross", 0)
+                    : existing != null ? existing.optLong("gross", existing.optLong("grossPrice", op.optLong("price", 0)))
+                    : op.optLong("price", 0);
+            item.put("gross", grossVal);
+            item.put("grossPrice", grossVal);
+            item.put("waterCost", op.has("waterCost") ? op.optLong("waterCost", 0)
+                    : existing != null ? existing.optLong("waterCost", 0) : 0);
             item.put("source", op.optString("source", ""));
             item.put("date", op.optString("dateIso", ""));
             item.put("description", op.optString("description", ""));
