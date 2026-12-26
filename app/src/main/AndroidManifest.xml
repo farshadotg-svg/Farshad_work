@@ -70,6 +70,9 @@
         </receiver>
         <service android:name=".WidgetListService" android:exported="true"
             android:permission="android.permission.BIND_REMOTEVIEWS" />
+        <!-- 10s pending-undo countdown engine (Handler ticks); started
+             only from the widget action dialog, no notification. -->
+        <service android:name=".PendingTimerService" android:exported="false" />
         <activity android:name=".WidgetFormActivity" android:exported="false"
             android:launchMode="singleInstance"
             android:taskAffinity="ir.farshad.waterinvoice.widgetdialog"

@@ -52,6 +52,20 @@ public final class WidgetLogicTest {
         near(1f, WidgetLogic.pendingFraction(10000, 10000), "ring full");
         near(1f, WidgetLogic.pendingFraction(20000, 10000), "ring clamped");
 
+        // Repaint boundaries: aligned to start, strictly after now,
+        // never past expiry, no drift after a late tick.
+        // start=100000, until=110000 (10s window).
+        eq(100250L, WidgetLogic.nextTickAt(100000, 100000, 250, 110000), "tick at start");
+        eq(100250L, WidgetLogic.nextTickAt(100249, 100000, 250, 110000), "tick before boundary");
+        eq(100500L, WidgetLogic.nextTickAt(100250, 100000, 250, 110000), "tick on boundary moves on");
+        eq(101000L, WidgetLogic.nextTickAt(100100, 100000, 1000, 110000), "1s alarm boundary");
+        eq(106000L, WidgetLogic.nextTickAt(105400, 100000, 1000, 110000), "late tick, no drift");
+        eq(110000L, WidgetLogic.nextTickAt(109900, 100000, 250, 110000), "last tick capped at expiry");
+        eq(110000L, WidgetLogic.nextTickAt(110000, 100000, 250, 110000), "tick at expiry");
+        eq(110000L, WidgetLogic.nextTickAt(115000, 100000, 250, 110000), "tick after expiry");
+        eq(110000L, WidgetLogic.nextTickAt(100000, 100000, 0, 110000), "zero step");
+        eq(100250L, WidgetLogic.nextTickAt(99000, 100000, 250, 110000), "now before start");
+
         // Form summary example: حامد + 6,000,000, water cost 400,000.
         eq(5600000L, WidgetLogic.net(6000000L, 400000L), "net example");
         eq(1866667L, WidgetLogic.share(5600000L, 100.0 / 3), "share example");

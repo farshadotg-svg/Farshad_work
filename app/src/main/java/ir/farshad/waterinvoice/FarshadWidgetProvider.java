@@ -27,7 +27,8 @@ import java.util.Set;
  * WidgetListService, declared with BIND_REMOTEVIEWS); each row fills
  * serviceId/rowAction into the one mutable PendingIntent template.
  * Pending delete/hide overlays repaint via notifyRows only, driven by
- * WidgetStore's single exact-alarm chain (see there).
+ * PendingTimerService's Handler with WidgetStore's backup alarms
+ * behind it (see there for why an alarm chain alone froze).
  *
  * Sizes: one layout, sections shown/hidden by the real widget size from
  * AppWidgetManager options, and as many rows as fit are added:
@@ -74,9 +75,9 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
         RemoteViews rv = new RemoteViews(context.getPackageName(), R.layout.widget_farshad);
 
         WidgetStore.finalizeExpiredPending(context);
-        // Re-arm the single countdown alarm if a pending row exists
-        // (e.g. after reboot/app update killed the chain). Same
-        // PendingIntent, so this replaces, never duplicates.
+        // Re-arm the backup alarms if a pending row exists (e.g. after
+        // reboot/app update killed them). Same PendingIntents, so this
+        // replaces, never duplicates.
         if (WidgetStore.hasActivePending(context)) {
             WidgetStore.schedulePendingTick(context);
         }
@@ -258,13 +259,15 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
     public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
         if (ACTION_EXPIRE.equals(intent.getAction())) {
-            // One short alarm broadcast per 250ms ring step (see
-            // WidgetStore): finalise what expired, arm the next
-            // boundary FIRST (repaint latency must not delay the
-            // chain), then repaint rows once. A short partial
-            // wakelock stops the CPU sleeping mid-repaint when the
-            // alarm woke a frozen process -- a cause of the count
-            // sitting on 1 and then jumping.
+            // Backup alarm (1s tick or expiry; see WidgetStore): the
+            // primary engine is PendingTimerService's Handler, this
+            // path only has to keep the count/finalise correct if
+            // Samsung killed that service. Finalise what expired, arm
+            // the next boundary FIRST (repaint latency must not delay
+            // the chain), try to revive the service, then repaint
+            // rows once. A short partial wakelock stops the CPU
+            // sleeping mid-repaint when the alarm woke a frozen
+            // process.
             PowerManager.WakeLock lock = null;
             try {
                 PowerManager pm = (PowerManager)
@@ -282,9 +285,14 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
                 boolean removed = WidgetStore.finalizeExpiredPending(context);
                 if (WidgetStore.hasActivePending(context)) {
                     WidgetStore.schedulePendingTick(context);
+                    // Revive the 250ms Handler engine if it was killed;
+                    // refused background starts are logged and harmless
+                    // (this alarm path still ticks every second).
+                    WidgetStore.startTimerService(context);
                     WidgetStore.notifyRows(context);
                 } else {
                     WidgetStore.cancelPendingTick(context);
+                    WidgetStore.stopTimerService(context);
                     if (removed) WidgetStore.refresh(context);
                     else WidgetStore.notifyRows(context);
                 }

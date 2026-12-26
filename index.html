@@ -5807,6 +5807,9 @@ body.light{
 }
 body:not(.light)::before,body.light::before{content:"" !important;position:fixed;inset:0;z-index:-1;pointer-events:none;background-repeat:no-repeat !important;background-size:auto !important;-webkit-mask-image:none !important;mask-image:none !important;animation:none !important}
 html body:not(.light),html body.light{background-image:none !important}
+/* v118: رنگ مات body روی لایه ثابت کهکشانی (body::before با z-index:-1) می‌نشست و پس‌زمینه را
+   تخت و مشکی می‌کرد؛ body شفاف می‌شود تا گرادیان کهکشانی مثل v116 دیده شود. رنگ پایه روی html هست. */
+html body:not(.light),html body.light{background-color:transparent !important}
 body.light::before{
   background-image:
     radial-gradient(700px 320px at 50% -6%, rgba(251,191,36,.40), transparent 65%),
@@ -9349,7 +9352,7 @@ saveCustomers=function(){
    پایان اسکرول برمی‌گردد. هیچ ارتفاعی عوض نمی‌شود، پس پرش/جای خالی ساخته نمی‌شود و
    ظاهر هر چیزی که کاربر می‌بیند در حالت سکون دقیقاً مثل قبل است.
    ستاره‌ها حین اسکرول با WAAPI متوقف/ادامه داده می‌شوند. */
-var SEL='.card,.day,.daydetails,.service,.v50-month,.v50-chev,.v51-pill,.num-chip,.note-card,.class-day,.class-category,.class-category-wrap,.class-smart-box,.set-card,.set-seg,.up-cust,.up-service,.up-sum,.stat,.today-summary,.notice-box,.notice-chip,header.hero,nav.tabs,.tab,.report-card,.rrow,.memory-range,.goal-bar,.daily-total,.preview,.fs-select-trigger,label.form-chip,button,input,select,textarea';
+var SEL='.card,.day,.daydetails,.service,.v50-month,.note-card,.class-day,.class-category,.class-category-wrap,.class-smart-box,.set-card,.up-cust,.up-service,.up-sum,.stat,.today-summary,.notice-box,header.hero,nav.tabs,.report-card,.rrow,.memory-range,.goal-bar,.daily-total,.preview';
 var near=new Set(),treated=new Set(),active=false,timer=0,anims=[],seenCount=-1;
 function treat(e){
  if(treated.has(e))return;
@@ -9391,9 +9394,17 @@ function start(){
   for(var i=0;i<anims.length;i++){try{anims[i].pause()}catch(e){}}
  }
 }
+function restoreVisible(){
+ treated.forEach(function(e){
+  if(!e.isConnected){treated.delete(e);return}
+  var r=e.getBoundingClientRect();
+  if(r.bottom>-600&&r.top<window.innerHeight+600)restore(e);
+ });
+}
 function stop(){
  active=false;
  near.forEach(restore);
+ restoreVisible();
  for(var i=0;i<anims.length;i++){try{anims[i].play()}catch(e){}}
  anims=[];
 }
@@ -9402,6 +9413,7 @@ function onScroll(){
  clearTimeout(timer);
  timer=setTimeout(stop,160);
 }
+document.addEventListener('click',function(){if(active)return;requestAnimationFrame(function(){setTimeout(function(){if(!active){refresh();restoreVisible()}},60)})},{passive:true});
 window.addEventListener('scroll',onScroll,{passive:true});
 document.addEventListener('scroll',onScroll,{passive:true,capture:true});
 if(window.requestIdleCallback)requestIdleCallback(refresh,{timeout:2000});else setTimeout(refresh,800);

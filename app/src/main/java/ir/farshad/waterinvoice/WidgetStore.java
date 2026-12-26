@@ -314,17 +314,25 @@ public final class WidgetStore {
     // no ledger op is queued) until the 10 seconds run out, so برگرد
     // restores the exact previous state for both delete and hide.
     //
-    // Countdown engine (v116, single-flight): exactly ONE exact alarm
-    // exists at any time. Every schedule call reuses the same
-    // PendingIntent, so AlarmManager replaces the previous alarm
-    // instead of adding another. Each alarm fires just after the next
-    // 250ms boundary (smooth ring; the number still steps each second) of the earliest pending row, the receiver
-    // repaints the rows once and schedules the next boundary. There is
-    // no goAsync thread: v115's 12s polling thread was frozen by
-    // Samsung's app freezer / dropped past the broadcast window, so
-    // the count sat on 1 and then jumped (1 -> 6 -> gone), and its
-    // repeated notify calls were coalesced by the launcher. A short
-    // alarm broadcast each second wakes a fresh process every time.
+    // Countdown engine (v118): PendingTimerService (started from the
+    // foreground hide/delete tap) ticks a Handler on aligned 250ms
+    // boundaries and repaints the rows; that is the primary engine.
+    // Backup alarms here: one plain setExact() at the next 1s boundary
+    // plus one setExactAndAllowWhileIdle() at expiry, each reusing a
+    // constant PendingIntent so scheduling replaces, never duplicates.
+    //
+    // Why v116/v117 stayed broken: every repaint was driven by a
+    // setExactAndAllowWhileIdle() alarm (1s in v116, 250ms in v117).
+    // Android rate-limits exactly that API -- "it will not dispatch
+    // these alarms more than about every minute" under normal
+    // operation, longer in idle modes -- and documents Handler, not
+    // AlarmManager, for ticks. Samsung enforces the batching, so the
+    // receiver simply was not called each second: count stuck on 1,
+    // then jumping. v117's other premise was also wrong: with
+    // targetSdk 28 exact alarms are always allowed
+    // (canScheduleExactAlarms() is true for targets below 31), so its
+    // setAlarmClock fallback never ran -- and setAlarmClock is gated
+    // by the same permission anyway, not exempt.
     // Overlay transitions repaint rows only (notifyRows), never a full
     // widget rebuild/adapter rebind, so برگرد taps are not swallowed.
 
@@ -339,7 +347,11 @@ public final class WidgetStore {
             item.put("pendingUntil", System.currentTimeMillis() + PENDING_MS);
         } catch (Exception ignored) {}
         upsert(c, item, false);
-        schedulePendingTick(c); // arm first: repaint latency must not delay it
+        schedulePendingTick(c); // backup alarms first: repaint latency
+                                // must not delay them
+        startTimerService(c);   // primary 250ms Handler engine; the
+                                // caller is the foreground action
+                                // dialog, so this start is allowed
         // One-off transition: rows + full refresh, so the overlay
         // paints immediately instead of waiting on the launcher's
         // coalesced collection rebind. Per-tick repaints stay
@@ -355,9 +367,9 @@ public final class WidgetStore {
         item.remove("pendingAction");
         item.remove("pendingUntil");
         upsert(c, item, false);
-        // Another row may still be counting: keep its chain, else stop.
+        // Another row may still be counting: keep its engine, else stop.
         if (hasActivePending(c)) schedulePendingTick(c);
-        else cancelPendingTick(c);
+        else { cancelPendingTick(c); stopTimerService(c); }
         // برگرد must feel instant at every size: same one-off
         // rows + full refresh as startPending, not notify-only.
         notifyRows(c);
@@ -425,33 +437,49 @@ public final class WidgetStore {
         }
         if (changed) {
             saveServices(c, out, false);
-            if (!hasActivePending(c)) cancelPendingTick(c);
+            if (!hasActivePending(c)) {
+                cancelPendingTick(c);
+                stopTimerService(c);
+            }
         }
         return changed;
     }
 
-    private static PendingIntent pendingTickPendingIntent(Context c) {
+    private static PendingIntent pendingAlarmPendingIntent(
+            Context c, int requestCode, String data) {
         Intent i = new Intent(c, FarshadWidgetProvider.class);
         i.setAction(FarshadWidgetProvider.ACTION_EXPIRE);
-        // Constant data: every schedule/cancel addresses the SAME
-        // PendingIntent, so alarms replace each other (single-flight)
-        // and cancel really cancels the chain.
-        i.setData(android.net.Uri.parse("farshad://pending-tick"));
-        return PendingIntent.getBroadcast(c, 4001, i,
+        // Constant data per alarm: every schedule/cancel addresses the
+        // SAME PendingIntent, so alarms replace each other instead of
+        // stacking, and cancel really cancels them. The tick code/data
+        // are unchanged from v117, so its leftover alarm is replaced.
+        i.setData(android.net.Uri.parse(data));
+        return PendingIntent.getBroadcast(c, requestCode, i,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
     }
 
-    /** Ring repaint step: 4 per second so the arc moves smoothly. */
+    private static PendingIntent pendingTickPendingIntent(Context c) {
+        return pendingAlarmPendingIntent(c, 4001, "farshad://pending-tick");
+    }
+
+    private static PendingIntent pendingExpiryPendingIntent(Context c) {
+        return pendingAlarmPendingIntent(c, 4002, "farshad://pending-expiry");
+    }
+
+    /** Ring repaint step for the service Handler: 4 per second. */
     static final long PENDING_STEP_MS = 250L;
 
-    /**
-     * Schedule the single countdown alarm just after the next
-     * 250ms boundary (or expiry) of the earliest pending row.
-     * Boundaries are derived from pendingUntil, not "now + step", so
-     * the chain never drifts and the painted count is exact.
-     */
+    /** Backup-alarm repaint step: the number steps once a second. */
+    private static final long PENDING_ALARM_STEP_MS = 1000L;
 
-    public static void schedulePendingTick(Context c) {
+    /**
+     * Delay until just past the next aligned 250ms boundary of the
+     * earliest pending row (30..280ms), for PendingTimerService.
+     * Boundaries derive from pendingUntil, never "now + step", so a
+     * late tick cannot drift the count. 250ms when nothing is pending
+     * (the service then re-checks and stops).
+     */
+    public static long nextTimerDelayMs(Context c) {
         long now = System.currentTimeMillis();
         long next = Long.MAX_VALUE;
         JSONArray a = services(c);
@@ -459,47 +487,102 @@ public final class WidgetStore {
             JSONObject o = a.optJSONObject(i);
             if (o == null || !isPending(o)) continue;
             long until = o.optLong("pendingUntil", 0);
-            long start = until - PENDING_MS;
-            long boundary = start
-                    + ((now - start) / PENDING_STEP_MS + 1) * PENDING_STEP_MS;
-            // +30ms: fire just past the boundary so the painted
-            // count/ring already read the new step. Boundaries are
-            // derived from pendingUntil, never "now + step", so a
-            // late alarm cannot drift the chain: the next boundary
-            // is still exact and the count is read from the clock.
-            next = Math.min(next, Math.min(boundary, until) + 30L);
+            next = Math.min(next, WidgetLogic.nextTickAt(
+                    now, until - PENDING_MS, PENDING_STEP_MS, until));
         }
-        if (next == Long.MAX_VALUE) { cancelPendingTick(c); return; }
+        if (next == Long.MAX_VALUE) return PENDING_STEP_MS;
+        // +30ms: repaint just past the boundary so the painted
+        // count/ring already read the new step.
+        return Math.max(30L, Math.min(PENDING_STEP_MS + 30L, next + 30L - now));
+    }
+
+    /** Start the primary Handler engine; safe from any context. */
+    public static void startTimerService(Context c) {
+        try {
+            c.startService(new Intent(c, PendingTimerService.class));
+        } catch (Exception e) {
+            // Background-start ban (e.g. re-arming from a widget
+            // update after process death): not fatal, the backup
+            // alarms below still tick each second and finalise.
+            Log.w(TAG, "pending timer service start refused", e);
+        }
+    }
+
+    public static void stopTimerService(Context c) {
+        try {
+            c.stopService(new Intent(c, PendingTimerService.class));
+        } catch (Exception e) {
+            Log.w(TAG, "pending timer service stop failed", e);
+        }
+    }
+
+    /**
+     * Arm the two backup alarms for the earliest pending row:
+     *   tick   -- plain setExact() just after the next 1s boundary.
+     *             Deliberately NOT setExactAndAllowWhileIdle(): that
+     *             API is rate-limited to about one dispatch a minute,
+     *             which is what froze the v116/v117 count. Plain
+     *             setExact() has no such quota and fires on time
+     *             while the user is watching the widget.
+     *   expiry -- one setExactAndAllowWhileIdle() at pendingUntil, so
+     *             the row still leaves on time if the service was
+     *             killed and the device then idles. A single dispatch
+     *             per pending row stays inside its quota in normal
+     *             use; if a repeat delete inside a minute is quota-
+     *             delayed, the service/tick path finalises anyway.
+     * Exact alarms are always allowed here (targetSdk 28 < 31); the
+     * canScheduleExactAlarms() check only guards a future target bump,
+     * where the honest fallback is an inexact while-idle alarm --
+     * setAlarmClock() needs the same permission and would also put a
+     * bogus alarm-clock icon in the status bar, so it is not used.
+     */
+    public static void schedulePendingTick(Context c) {
+        long now = System.currentTimeMillis();
+        long nextTick = Long.MAX_VALUE;
+        long earliestUntil = Long.MAX_VALUE;
+        JSONArray a = services(c);
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject o = a.optJSONObject(i);
+            if (o == null || !isPending(o)) continue;
+            long until = o.optLong("pendingUntil", 0);
+            long boundary = WidgetLogic.nextTickAt(
+                    now, until - PENDING_MS, PENDING_ALARM_STEP_MS, until);
+            // +30ms: fire just past the boundary so the painted count
+            // already reads the new second.
+            nextTick = Math.min(nextTick, boundary + 30L);
+            earliestUntil = Math.min(earliestUntil, until + 30L);
+        }
+        if (earliestUntil == Long.MAX_VALUE) { cancelPendingTick(c); return; }
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
         if (am == null) {
             Log.e(TAG, "pending tick: no AlarmManager");
             return;
         }
-        PendingIntent pi = pendingTickPendingIntent(c);
-        // Root cause of "stuck on 1, then 6": without the exact-alarm
-        // grant (Android 12+, denied by default for many installs)
-        // setExact* throws and the old fallback, setAndAllowWhileIdle,
-        // is inexact -- Samsung batches it seconds late. Check the
-        // grant first; without it use setAlarmClock, which is exact
-        // and exempt, instead of silently degrading to a batched alarm.
+        PendingIntent tickPi = pendingTickPendingIntent(c);
+        PendingIntent expiryPi = pendingExpiryPendingIntent(c);
         boolean exactAllowed = Build.VERSION.SDK_INT < 31
                 || am.canScheduleExactAlarms();
         try {
             if (exactAllowed) {
-                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi);
+                am.setExact(AlarmManager.RTC_WAKEUP, nextTick, tickPi);
+                am.setExactAndAllowWhileIdle(
+                        AlarmManager.RTC_WAKEUP, earliestUntil, expiryPi);
             } else {
                 if (!loggedAlarmFallback) {
                     loggedAlarmFallback = true;
                     Log.w(TAG, "pending tick: exact alarms not granted, "
-                            + "using alarm-clock delivery");
+                            + "backup alarms are inexact; service is primary");
                 }
-                am.setAlarmClock(
-                        new AlarmManager.AlarmClockInfo(next, null), pi);
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, nextTick, tickPi);
+                am.setAndAllowWhileIdle(
+                        AlarmManager.RTC_WAKEUP, earliestUntil, expiryPi);
             }
         } catch (Exception e) {
-            Log.e(TAG, "pending tick: exact/alarm-clock schedule failed", e);
+            Log.e(TAG, "pending tick: exact schedule failed", e);
             try {
-                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next, pi);
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, nextTick, tickPi);
+                am.setAndAllowWhileIdle(
+                        AlarmManager.RTC_WAKEUP, earliestUntil, expiryPi);
             } catch (Exception e2) {
                 Log.e(TAG, "pending tick: fallback schedule failed", e2);
             }
@@ -508,7 +591,9 @@ public final class WidgetStore {
 
     public static void cancelPendingTick(Context c) {
         AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
-        if (am != null) am.cancel(pendingTickPendingIntent(c));
+        if (am == null) return;
+        am.cancel(pendingTickPendingIntent(c));
+        am.cancel(pendingExpiryPendingIntent(c));
     }
 
     public static void remove(Context c, String id) {

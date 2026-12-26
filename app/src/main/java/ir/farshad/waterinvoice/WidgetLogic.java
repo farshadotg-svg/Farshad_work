@@ -16,6 +16,20 @@ final class WidgetLogic {
         return Math.max(1, Math.min(max, count));
     }
 
+    /**
+     * Next repaint boundary strictly after {@code now}, aligned to the
+     * pending start (start + k*step) and never past expiry. Boundaries
+     * are derived from the stored start, not "now + step", so a late
+     * tick cannot drift the chain and the painted count stays exact.
+     * Returns {@code until} when the window is already over.
+     */
+    static long nextTickAt(long now, long start, long stepMs, long until) {
+        if (stepMs <= 0 || now >= until) return until;
+        long elapsed = Math.max(0L, now - start);
+        long boundary = start + (elapsed / stepMs + 1L) * stepMs;
+        return Math.min(boundary, until);
+    }
+
     /** Elapsed fraction of the undo window, 0..1, for the smooth ring. */
     static float pendingFraction(long elapsedMs, long totalMs) {
         if (totalMs <= 0) return 0f;
