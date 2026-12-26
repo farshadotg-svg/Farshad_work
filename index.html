@@ -3225,7 +3225,72 @@ body.light #page-home .today-summary .ts-stat b{color:#8c682b}
 body.light #page-home .today-summary .ts-stat b.ts-red{color:#b3372a}
 </style>
 
-<style id="v107-service-calc-row">html body .service-calc{display:flex!important;flex-wrap:nowrap!important;gap:5px!important;max-width:100%!important}html body .service-calc .num-chip{flex:0 1 auto!important;min-width:0!important;padding:2px 7px!important;font-size:11.5px!important;white-space:nowrap!important;line-height:1.7!important}html body .service-calc .source-chip{flex:1 1 auto!important;overflow:hidden!important;text-overflow:ellipsis!important}html body .service-calc .total-amount{flex:0 0 auto!important}</style><style id="v110-goal-progress">html body #dailyGoalBar .goal-bar-track{display:block!important;height:10px!important;border-radius:999px!important;background:rgba(217,181,108,.22)!important;margin-top:9px!important;overflow:hidden!important}html body.light #dailyGoalBar .goal-bar-track{background:rgba(185,138,62,.20)!important}html body #dailyGoalBar #dailyGoalFill{display:block!important;height:100%!important;min-width:0!important;border-radius:999px!important;background:linear-gradient(90deg,#f0d48a,#d9b56c)!important;transition:width .4s ease!important}</style></head>
+<style id="v107-service-calc-row">html body .service-calc{display:flex!important;flex-wrap:nowrap!important;gap:5px!important;max-width:100%!important}html body .service-calc .num-chip{flex:0 1 auto!important;min-width:0!important;padding:2px 7px!important;font-size:11.5px!important;white-space:nowrap!important;line-height:1.7!important}html body .service-calc .source-chip{flex:1 1 auto!important;overflow:hidden!important;text-overflow:ellipsis!important}html body .service-calc .total-amount{flex:0 0 auto!important}</style><style id="v110-goal-progress">html body #dailyGoalBar .goal-bar-track{display:block!important;height:10px!important;border-radius:999px!important;background:rgba(217,181,108,.22)!important;margin-top:9px!important;overflow:hidden!important}html body.light #dailyGoalBar .goal-bar-track{background:rgba(185,138,62,.20)!important}html body #dailyGoalBar #dailyGoalFill{display:block!important;height:100%!important;min-width:0!important;border-radius:999px!important;background:linear-gradient(90deg,#f0d48a,#d9b56c)!important;transition:width .4s ease!important}</style>
+<style id="v113-unpaid-sources">
+/* v113 locations model2 tags */
+html body .ws-chips{display:flex!important;flex-wrap:wrap!important;gap:9px!important;margin:4px 0 12px!important}
+html body .ws-chip{display:inline-flex!important;align-items:center!important;gap:8px!important;padding:10px 12px!important;border-radius:999px!important;border:1px solid rgba(217,181,108,.65)!important;background:rgba(255,255,255,.06)!important;color:#f2edff!important;font-weight:700!important;font-size:14px!important}
+html body.light .ws-chip{background:rgba(255,255,255,.66)!important;border-color:rgba(185,138,62,.55)!important;color:#2e2450!important}
+html body .ws-chip button{border:0!important;background:transparent!important;color:#f0a6a6!important;font-size:18px!important;line-height:1!important;cursor:pointer!important;padding:0!important;width:20px!important;height:20px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important}
+html body.light .ws-chip button{color:#b04a4a!important}
+html body .ws-add{display:flex!important;gap:8px!important;align-items:stretch!important}
+html body .ws-add .set-input{flex:1!important;min-width:0!important}
+html body .ws-add .set-btn{flex:none!important}
+/* v113 unpaid model3 v5 exact (colours from preview, = app days cards) */
+html body #unpaidSection{margin-bottom:14px}
+html body #unpaidSection .up-head{display:flex;align-items:center;gap:8px;margin:2px 2px 10px;color:rgb(232,199,127);font-size:17px;font-weight:800}
+html body.light #unpaidSection .up-head{color:rgb(140,104,43)}
+html body #unpaidSection .up-summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:12px}
+html body #unpaidSection .up-sum,html body #unpaidSection .up-cust{background:rgba(49,40,69,.58);border:1px solid rgba(217,181,108,.42);color:rgb(242,237,255);box-shadow:0 6px 24px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.12);border-radius:20px}
+html body.light #unpaidSection .up-sum,html body.light #unpaidSection .up-cust{background:rgba(255,255,255,.62);border-color:rgba(185,138,62,.42);color:rgb(46,36,80);box-shadow:0 6px 24px rgba(90,60,140,.16),inset 0 1px 0 rgba(255,255,255,.65)}
+html body #unpaidSection .up-sum{text-align:center;padding:12px 5px}
+html body #unpaidSection .up-sum b{display:block;color:rgb(232,199,127);font-size:15px;direction:ltr}
+html body.light #unpaidSection .up-sum b{color:rgb(140,104,43)}
+html body #unpaidSection .up-sum span{font-size:11px;opacity:.75}
+html body #unpaidSection .up-cust{padding:14px;overflow:hidden;margin-bottom:12px}
+html body #unpaidSection .up-chead{width:100%;border:0!important;font-family:inherit;text-align:right;cursor:pointer;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:14px;background:rgb(49,40,69);color:rgb(242,237,255)}
+html body.light #unpaidSection .up-chead{background:linear-gradient(135deg,rgb(253,246,227),rgb(248,236,210))!important;background-image:linear-gradient(135deg,rgb(253,246,227),rgb(248,236,210))!important;border:1px solid rgba(185,138,62,.4)!important;color:rgb(46,36,80)!important}
+html body #unpaidSection .up-avatar{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;font-weight:900;background:rgba(49,40,69,.62);border:1px solid rgba(217,181,108,.38);color:rgb(242,237,255)}
+html body.light #unpaidSection .up-avatar{background:rgba(255,255,255,.66);border-color:rgba(185,138,62,.4);color:rgb(46,36,80)}
+html body #unpaidSection .up-cmeta{flex:1;min-width:0}
+html body #unpaidSection .up-cmeta b{font-size:16px}
+html body #unpaidSection .up-cmeta small{display:block;opacity:.72;margin-top:4px;line-height:1.7;font-size:11.5px}
+html body #unpaidSection .up-total{text-align:left;flex:none}
+html body #unpaidSection .up-total b{color:rgb(232,199,127);direction:ltr;display:block}
+html body.light #unpaidSection .up-total b{color:rgb(140,104,43)}
+html body #unpaidSection .up-total small{opacity:.7}
+html body #unpaidSection .up-chev{width:20px;height:20px;min-width:20px;flex:none;border-radius:50%;border:1px solid rgba(217,181,108,.38);background:rgba(49,40,69,.62);color:rgb(242,237,255);display:inline-flex;align-items:center;justify-content:center;transition:transform .25s}
+html body.light #unpaidSection .up-chev{background:rgba(255,255,255,.66);border-color:rgba(185,138,62,.4);color:rgb(46,36,80)}
+html body #unpaidSection .up-chev svg{width:10px;height:10px;display:block;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+html body #unpaidSection .up-cust.open .up-chev{transform:rotate(180deg)}
+html body #unpaidSection .up-subs{display:none}
+html body #unpaidSection .up-cust.open .up-subs{display:block}
+html body #unpaidSection .up-service{background:rgba(49,40,69,.58);border:1px solid rgba(217,181,108,.42);color:rgb(242,237,255);border-radius:16px;padding:12px;margin-top:10px;box-shadow:0 6px 24px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.12)}
+html body.light #unpaidSection .up-service{background:rgba(255,255,255,.62);border-color:rgba(185,138,62,.42);color:rgb(46,36,80);box-shadow:0 6px 24px rgba(90,60,140,.16),inset 0 1px 0 rgba(255,255,255,.65)}
+html body #unpaidSection .up-line{display:flex;justify-content:space-between;gap:10px;align-items:start}
+html body #unpaidSection .up-line b{font-size:14px}
+html body #unpaidSection .up-amount{color:rgb(232,199,127);font-weight:900;direction:ltr;white-space:nowrap}
+html body.light #unpaidSection .up-amount{color:rgb(140,104,43)}
+html body #unpaidSection .up-meta{display:flex;align-items:center;gap:3px;flex-wrap:nowrap;white-space:nowrap;margin:8px 0 11px;font-size:10px;line-height:1.6;overflow:hidden}
+html body #unpaidSection .up-badge{flex:none;display:inline-flex;align-items:center;gap:4px;padding:3px 6px;border-radius:999px;background:rgba(49,40,69,.62);border:1px solid rgba(217,181,108,.38);color:rgb(242,237,255);font-size:10px;line-height:15px}
+html body #unpaidSection .up-badge i{width:5px;height:5px;border-radius:50%;background:rgb(232,199,127);flex:none}
+html body #unpaidSection .up-minibox{flex:none;display:inline-flex;align-items:center;padding:2px 5px;border-radius:11px;background:rgba(49,40,69,.62);border:1px solid rgba(217,181,108,.38);color:rgb(242,237,255);font-size:10px;line-height:16px;max-width:38%;overflow:hidden;text-overflow:ellipsis}
+html body.light #unpaidSection .up-badge,html body.light #unpaidSection .up-minibox{background:rgba(255,255,255,.66);border-color:rgba(185,138,62,.4);color:rgb(46,36,80)}
+html body.light #unpaidSection .up-badge i{background:rgb(140,104,43)}
+html body #unpaidSection .up-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html body #unpaidSection .up-actions button{height:42px;border-radius:14px;background:rgb(49,40,69);border:1px solid rgba(217,181,108,.35);color:rgb(232,226,245);font-family:inherit;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:7px;font-size:14px}
+html body #unpaidSection .up-actions button:active{transform:scale(.98)}
+html body.light #unpaidSection .up-actions button{background:linear-gradient(135deg,rgb(253,246,227),rgb(248,236,210));border-color:rgba(185,138,62,.4);color:rgb(38,55,71)}
+html body #unpaidSection .up-actions svg{width:16px;height:16px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+html body #unpaidSection .up-follow{display:none;margin-top:8px;font-size:12px;color:rgb(232,199,127)}
+html body.light #unpaidSection .up-follow{color:rgb(140,104,43)}
+html body #unpaidSection .up-note,html body #unpaidSection .up-empty{background:rgba(49,40,69,.58);border:1px solid rgba(217,181,108,.42);color:rgb(242,237,255);border-radius:16px;padding:10px 12px;font-size:12.5px;line-height:1.9}
+html body.light #unpaidSection .up-note,html body.light #unpaidSection .up-empty{background:rgba(255,255,255,.62);border-color:rgba(185,138,62,.42);color:rgb(46,36,80)}
+html body #unpaidSection .up-empty{text-align:center;padding:22px}
+html body.light #page-reports#page-reports #unpaidSection .up-chead.up-chead{background:linear-gradient(135deg,rgb(253,246,227),rgb(248,236,210))!important;background-image:linear-gradient(135deg,rgb(253,246,227),rgb(248,236,210))!important;color:rgb(46,36,80)!important}
+html body.light #page-reports#page-reports #unpaidSection .up-actions button{background:linear-gradient(135deg,rgb(253,246,227),rgb(248,236,210))!important;background-image:linear-gradient(135deg,rgb(253,246,227),rgb(248,236,210))!important;color:rgb(38,55,71)!important}
+</style>
+</head>
 <body>
 <div class="app-welcome-screen" id="appWelcomeScreen"><div class="welcome-glow welcome-glow-one"></div><div class="welcome-glow welcome-glow-two"></div><div class="welcome-content"><div class="welcome-emblem"><svg class="welcome-crown" viewBox="0 0 26 16" fill="#e8c77f"><path d="M1 13.5 2.5 4l5.5 4L13 2l5 6 5.5-4L25 13.5H1Zm2.5-1.5h21v2h-21v-2Z"/></svg><span>F</span></div><div class="welcome-kicker">FARSHAD SMART NOTEBOOK</div><h1>دفتر هوشمند فرشاد</h1><div class="welcome-divider"><span></span><b>✧</b><span></span></div><button class="welcome-enter" onclick="enterFarshadApp()" type="button"><span>ورود به برنامه</span><b>←</b></button></div></div>
 <div class="app">
@@ -3297,7 +3362,7 @@ body.light #page-home .today-summary .ts-stat b.ts-red{color:#b3372a}
 </form></div>
 </section>
 <section class="page" id="page-memory"><div class="memory-range card"><div class="v50-head"><h3>خروجی بازه تاریخی</h3><span class="v50-dia"></span><span class="v50-line"></span></div><div class="fieldgrid"><div class="field"><label for="memoryStart">از تاریخ</label><input aria-label="تاریخ شروع شمسی" autocomplete="off" dir="rtl" id="memoryStart" lang="fa-IR" placeholder="بزن تا انتخاب کنی" type="text"/></div><div class="field"><label for="memoryEnd">تا تاریخ</label><input aria-label="تاریخ پایان شمسی" autocomplete="off" dir="rtl" id="memoryEnd" lang="fa-IR" placeholder="بزن تا انتخاب کنی" type="text"/></div></div><div class="mem-date-hint">روی هر فیلد بزن تا تقویم شمسی باز شود.</div><div class="v50-btn-grid"><button onclick="exportMemoryRange()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h5M10 17h5"/></svg>خروجی متن کل بازه</button><button onclick="shareMemoryRange()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>اشتراک متن کل بازه</button><button onclick="printMemoryRange()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>فاکتور PDF کل بازه</button><button onclick="shareMemoryRangeImage()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 3 3 4-4 4 4"/></svg>ذخیره تصویر بازه</button><button class="wide" onclick="showMemoryRangeSummary()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>جزئیات کلی</button></div></div></section>
-<section class="page" id="page-reports"><div class="card"><div class="v50-head"><h2>گزارش درآمد</h2><span class="v50-dia"></span><span class="v50-line"></span></div><div class="stats"><div class="stat"><span>تعداد سرویس‌ها</span><strong id="allCount">۰</strong></div><div class="stat"><span>کل درآمد</span><strong id="allTotal">۰</strong></div><div class="stat stat-share"><span>سهم فرشاد</span><strong id="allShare">۰</strong></div></div><div class="class-filter-row"><div class="field"><label for="reportPeriod">بازه گزارش</label><select id="reportPeriod" onchange="renderReports(true)"><option value="day">روزانه</option><option value="week">هفتگی</option><option selected="" value="month">ماهانه</option><option value="year">سالانه</option></select></div><div class="field"><label for="reportMonth">انتخاب بازه</label><select id="reportMonth" onchange="renderReports(false)"></select></div></div><div class="preview" id="monthReport"></div><div class="v50-btn-grid"><button onclick="exportReportImage()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 3 3 4-4 4 4"/></svg>خروجی تصویر گزارش</button><button onclick="exportReportPDF()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>خروجی PDF گزارش</button><button class="wide" onclick="exportAllText()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>کپی گزارش متنی</button></div><div class="toolbar" hidden><input accept="application/json" class="hidden" id="restoreFile" type="file"/></div></div></section>
+<section class="page" id="page-reports"><div id="unpaidSection"></div><div class="card"><div class="v50-head"><h2>گزارش درآمد</h2><span class="v50-dia"></span><span class="v50-line"></span></div><div class="stats"><div class="stat"><span>تعداد سرویس‌ها</span><strong id="allCount">۰</strong></div><div class="stat"><span>کل درآمد</span><strong id="allTotal">۰</strong></div><div class="stat stat-share"><span>سهم فرشاد</span><strong id="allShare">۰</strong></div></div><div class="class-filter-row"><div class="field"><label for="reportPeriod">بازه گزارش</label><select id="reportPeriod" onchange="renderReports(true)"><option value="day">روزانه</option><option value="week">هفتگی</option><option selected="" value="month">ماهانه</option><option value="year">سالانه</option></select></div><div class="field"><label for="reportMonth">انتخاب بازه</label><select id="reportMonth" onchange="renderReports(false)"></select></div></div><div class="preview" id="monthReport"></div><div class="v50-btn-grid"><button onclick="exportReportImage()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m4 18 5-5 3 3 4-4 4 4"/></svg>خروجی تصویر گزارش</button><button onclick="exportReportPDF()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/></svg>خروجی PDF گزارش</button><button class="wide" onclick="exportAllText()" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>کپی گزارش متنی</button></div><div class="toolbar" hidden><input accept="application/json" class="hidden" id="restoreFile" type="file"/></div></div></section>
 <section class="page" id="page-notes">
 <div class="notes-wrap">
 <div class="notes-top"><div class="v50-head"><h2>دفتر یادداشت‌ها</h2><span class="v50-dia"></span><span class="v50-line"></span></div><button class="notes-add" onclick="noteNew()" type="button">＋ یادداشت جدید</button></div>
@@ -3432,7 +3497,15 @@ body.light #page-home .today-summary .ts-stat b.ts-red{color:#b3372a}
 <div class="set-row"><span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg></span><div class="set-txt"><b>هدف روزانه</b><small>نمایش هدف روزانه در خانه و ویجت</small></div><button aria-label="هدف روزانه" class="set-sw" id="setFeatDailyGoal" onclick="toggleFeature('dailyGoal')" type="button"></button></div>
 <div class="set-row"><span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><div class="set-txt"><b>زمان‌بندی ویجت</b><small>پاک شدن خودکار سرویس از ویجت</small></div><button aria-label="زمان‌بندی ویجت" class="set-sw" id="setWidgetTiming" onclick="toggleWidgetTiming()" type="button"></button></div>
 <div class="set-seg" id="setSegWidgetTiming"><button data-v="12" onclick="setWidgetTimingHours(12)" type="button"><b>12 ساعت</b></button><button data-v="24" onclick="setWidgetTimingHours(24)" type="button"><b>24 ساعت</b></button><button data-v="48" onclick="setWidgetTimingHours(48)" type="button"><b>48 ساعت</b></button><button data-v="72" onclick="setWidgetTimingHours(72)" type="button"><b>72 ساعت</b></button></div>
+<div class="set-row"><span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg></span><div class="set-txt"><b>پرداخت‌نشده‌ها</b><small>لیست طلب مشتری‌ها در گزارش‌ها</small></div><button aria-label="پرداخت‌نشده‌ها" class="set-sw" id="setFeatUnpaid" onclick="toggleUnpaidFeature()" type="button"></button></div>
 </div>
+<div class="set-card" id="waterSourcesPanel">
+<div class="set-ghead"><span class="set-gico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3c3.5 4.2 6 7.6 6 11a6 6 0 1 1-12 0c0-3.4 2.5-6.8 6-11z"/></svg></span><h3>محل‌های آب‌گیری</h3></div>
+<p class="set-gsub">روی ضربدر هر محل بزن تا حذف شود؛ محل‌های اینجا در ثبت سرویس و ویجت دیده می‌شوند.</p>
+<div class="ws-chips" id="waterSourceChips"></div>
+<div class="ws-add"><input class="set-input" id="waterSourceInput" maxlength="40" placeholder="محل جدید" type="text"><button class="set-btn primary" onclick="addWaterSource()" type="button">+ افزودن</button></div>
+</div>
+
 
 <div class="set-card">
 <div class="set-ghead"><span class="set-gico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16"/><path d="M9.9 5.2A9.5 9.5 0 0 1 12 5c5 0 8.5 4.5 9.5 7a13.6 13.6 0 0 1-2.8 3.9M6 7.5A13 13 0 0 0 2.5 12C3.5 14.5 7 19 12 19c1.4 0 2.7-.4 3.9-1"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg></span><h3>حریم خصوصی</h3></div>
@@ -4125,7 +4198,7 @@ async function backupData(){
  let invoicePhotos=[],photosOk=true;
  try{invoicePhotos=await invoicePhotoGetAll()}catch(photoErr){photosOk=false;invoicePhotos=[]}
  try{
-  const data=JSON.stringify({version:APP_DATA_VERSION,records,transactions:txLoad(),notes:noteLoad(),invoicePhotos,categories:classAllCategories().filter(c=>c!=='دسته‌بندی نشده'),categoryAliases:classAliases,customers:JSON.parse(localStorage.getItem('waterServiceCustomers_v1')||'[]'),customerPhones:customerPhones},null,2);
+  const data=JSON.stringify({version:APP_DATA_VERSION,records,transactions:txLoad(),notes:noteLoad(),invoicePhotos,categories:classAllCategories().filter(c=>c!=='دسته‌بندی نشده'),categoryAliases:classAliases,customers:JSON.parse(localStorage.getItem('waterServiceCustomers_v1')||'[]'),customerPhones:customerPhones,waterSources:(typeof waterSources==='function'?waterSources():[])},null,2);
   if(window.AndroidBridge&&typeof window.AndroidBridge.saveTextFile==='function'){window.AndroidBridge.saveTextFile('backup-hesab-ab.json',data,'application/json')}
   else if(window.AndroidBridge||/\bwv\b/i.test(navigator.userAgent||'')){alert('در این نسخه برنامه دانلود مستقیم فایل ممکن نیست؛ برای گرفتن فایل پشتیبان، همین صفحه را در مرورگر گوشی باز کن و دوباره تلاش کن.');return}
   else{downloadText('backup-hesab-ab.json',data)}
@@ -4164,6 +4237,7 @@ function restoreData(e){
    if(Array.isArray(x.categories)){classCategories=x.categories.filter(v=>typeof v==='string'&&v.trim());classSaveCategories()}
    if(x&&x.categoryAliases&&typeof x.categoryAliases==='object'&&!Array.isArray(x.categoryAliases)){classAliases=x.categoryAliases;classSaveAliases()}
    if(Array.isArray(x.customers))localStorage.setItem('waterServiceCustomers_v1',JSON.stringify(x.customers));
+   if(Array.isArray(x.waterSources)&&typeof setWaterSources==='function')setWaterSources(x.waterSources,false);
    if(x&&x.customerPhones&&typeof x.customerPhones==='object'&&!Array.isArray(x.customerPhones)){customerPhones=x.customerPhones;localStorage.setItem('waterServiceCustomerPhones_v1',JSON.stringify(customerPhones))}
    await invoicePhotoReplaceAll(photos);
    persist();
@@ -4420,7 +4494,7 @@ function initFirebase(c){
 }
 try{const saved=JSON.parse(localStorage.getItem('waterFirebaseConfig_v1')||'null');initFirebase(saved||DEFAULT_FIREBASE_CONFIG)}catch(e){initFirebase(DEFAULT_FIREBASE_CONFIG)}
 if(fbAuth&&typeof fbAuth.getRedirectResult==='function'){fbAuth.getRedirectResult().then(function(res){if(res&&res.user){/* ورود با redirect کامل شد؛ onAuthStateChanged ادامه کار را انجام می‌دهد. */}}).catch(function(e){if(e&&e.code&&e.code!=='auth/null-user')setCloudStatus('ورود با گوگل انجام نشد: '+googleSignInErrorFa(e));});}
-function cloudLocalSnapshot(){return {records:Array.isArray(records)?records:[],transactions:typeof txLoad==='function'?txLoad():[],notes:typeof noteLoad==='function'?noteLoad():[],categories:Array.isArray(classCategories)?classCategories:[],categoryAliases:classAliases&&typeof classAliases==='object'?classAliases:{},customers:JSON.parse(localStorage.getItem('waterServiceCustomers_v1')||'[]'),customerPhones:customerPhones&&typeof customerPhones==='object'?customerPhones:{}}}
+function cloudLocalSnapshot(){return {records:Array.isArray(records)?records:[],transactions:typeof txLoad==='function'?txLoad():[],notes:typeof noteLoad==='function'?noteLoad():[],categories:Array.isArray(classCategories)?classCategories:[],categoryAliases:classAliases&&typeof classAliases==='object'?classAliases:{},customers:JSON.parse(localStorage.getItem('waterServiceCustomers_v1')||'[]'),customerPhones:customerPhones&&typeof customerPhones==='object'?customerPhones:{},waterSources:typeof waterSources==='function'?waterSources():[]}}
 function cloudSplitText(value,maxChars=140000){const out=[];for(let i=0;i<value.length;){let end=Math.min(value.length,i+maxChars);if(end<value.length&&/[\uD800-\uDBFF]/.test(value.charAt(end-1)))end--;out.push(value.slice(i,end));i=end}return out.length?out:['{}']}
 function cloudReadAsDataUrl(bytes,type='image/jpeg'){return new Promise((resolve,reject)=>{const blob=new Blob([bytes],{type});const reader=new FileReader();reader.onload=()=>resolve(String(reader.result));reader.onerror=()=>reject(reader.error||new Error('خواندن تصویر از فضای ابری ناموفق بود'));reader.readAsDataURL(blob)})}
 async function cloudUploadSnapshot(uid,expectedGeneration=null){
@@ -4509,13 +4583,14 @@ async function cloudApplySnapshot(data){
   if(Array.isArray(data.customers))localStorage.setItem('waterServiceCustomers_v1',JSON.stringify(data.customers));
   customerPhones=data.customerPhones&&typeof data.customerPhones==='object'&&!Array.isArray(data.customerPhones)?data.customerPhones:{};
   localStorage.setItem('waterServiceCustomerPhones_v1',JSON.stringify(customerPhones));
+  if(Array.isArray(data.waterSources)&&typeof setWaterSources==='function')setWaterSources(data.waterSources,false);
   render();if(typeof renderClassification==='function')renderClassification();
  }catch(applyError){
   try{
    await invoicePhotoReplaceAll(previous.invoicePhotos);records=previous.records;localStorage.setItem(STORE,JSON.stringify(previous.records));
    txSave(previous.transactions);noteSaveAll(previous.notes);classCategories=previous.categories;classSaveCategories();
    classAliases=previous.categoryAliases;classSaveAliases();localStorage.setItem('waterServiceCustomers_v1',JSON.stringify(previous.customers));
-   customerPhones=previous.customerPhones;localStorage.setItem('waterServiceCustomerPhones_v1',JSON.stringify(customerPhones));render();
+   customerPhones=previous.customerPhones;localStorage.setItem('waterServiceCustomerPhones_v1',JSON.stringify(customerPhones));if(Array.isArray(previous.waterSources)&&typeof setWaterSources==='function')setWaterSources(previous.waterSources,false);render();
   }catch(rollbackError){setCloudStatus('بازیابی با خطا روبه‌رو شد و بازگردانی کامل داده‌های محلی نیز ناموفق بود. لطفاً از فایل پشتیبان استفاده کن.')}
   throw applyError;
  }finally{window.cloudRestoreInProgress=false}
@@ -9089,5 +9164,67 @@ html body[class][class][class][class][class][class][class][class][class][class][
 html body[class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class][class] #noticeList#noticeList#noticeList#noticeList#noticeList#noticeList#noticeList#noticeList .notice-box:not(.v59-pop-open){overflow:visible!important}
 </style>
 
+
+<script id="v113-unpaid-sources-script">
+(function(){
+var SRC_KEY='farshad_water_sources_v1', FEAT_KEY='farshad_feat_unpaid_v1', FOLLOW_KEY='farshad_unpaid_follow_v1';
+var DEFAULT_SOURCES=['نیروگاه','ملارد','حامد','حسین'];
+function cleanSources(a){var out=[];(Array.isArray(a)?a:[]).forEach(function(x){x=String(x||'').trim().replace(/\s+/g,' ');if(x&&out.indexOf(x)<0)out.push(x)});return out}
+window.waterSources=function(){try{var a=cleanSources(JSON.parse(localStorage.getItem(SRC_KEY)||'null'));return a.length?a:DEFAULT_SOURCES.slice()}catch(e){return DEFAULT_SOURCES.slice()}};
+function notifySources(){try{if(window.AndroidBridge&&typeof window.AndroidBridge.setWaterSources==='function')window.AndroidBridge.setWaterSources(JSON.stringify(waterSources()))}catch(e){}}
+window.setWaterSources=function(a,sync){var list=cleanSources(a);if(!list.length)list=DEFAULT_SOURCES.slice();try{localStorage.setItem(SRC_KEY,JSON.stringify(list))}catch(e){}applySourcesToForm();renderSourceChips();notifySources();if(sync!==false&&window.cloudReady&&typeof scheduleCloudSync==='function')scheduleCloudSync();return list};
+function applySourcesToForm(){var sel=document.getElementById('source');if(!sel)return;var cur=sel.value,list=waterSources();sel.innerHTML='';list.forEach(function(x){var o=document.createElement('option');o.textContent=x;o.value=x;sel.appendChild(o)});sel.value=list.indexOf(cur)>=0?cur:(typeof defaultSourceVal==='function'&&list.indexOf(defaultSourceVal())>=0?defaultSourceVal():list[0]);sel.dispatchEvent(new Event('change',{bubbles:true}));if(window.refreshFarshadDropdowns)refreshFarshadDropdowns()}
+function renderSourceChips(){var box=document.getElementById('waterSourceChips');if(!box)return;box.innerHTML=waterSources().map(function(x,i){return '<span class="ws-chip">'+esc(x)+'<button type="button" aria-label="حذف '+esc(x)+'" onclick="deleteWaterSource('+i+')">×</button></span>'}).join('')}
+window.deleteWaterSource=function(i){var list=waterSources();if(list.length<=1){alert('حداقل یک محل باید بماند');return}list.splice(i,1);setWaterSources(list)};
+window.addWaterSource=function(){var inp=document.getElementById('waterSourceInput');if(!inp)return;var v=inp.value.trim().replace(/\s+/g,' ');if(!v)return;var list=waterSources();if(list.indexOf(v)>=0){alert('این محل از قبل هست');return}list.push(v);inp.value='';setWaterSources(list)};
+var inp=document.getElementById('waterSourceInput');if(inp)inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();addWaterSource()}});
+
+/* unpaid */
+window.featUnpaidOn=function(){try{return localStorage.getItem(FEAT_KEY)!=='0'}catch(e){return true}};
+window.toggleUnpaidFeature=function(){try{localStorage.setItem(FEAT_KEY,featUnpaidOn()?'0':'1')}catch(e){}if(typeof setToggleOn==='function')setToggleOn('setFeatUnpaid',featUnpaidOn());renderUnpaid()};
+function followed(){try{var a=JSON.parse(localStorage.getItem(FOLLOW_KEY)||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}}
+var openCust={};
+window.unpaidToggleCust=function(name,btn){openCust[name]=!openCust[name];var card=btn.closest('.up-cust');if(card)card.classList.toggle('open',!!openCust[name])};
+window.unpaidPay=function(id){var item=records.find(function(r){return String(r.id)===String(id)});if(!item||item.paid)return;records=records.map(function(r){return String(r.id)===String(id)?Object.assign({},r,{paid:true,updatedAt:Date.now()}):r});persist()};
+window.unpaidFollow=function(id,btn){var a=followed();if(a.indexOf(String(id))<0){a.push(String(id));try{localStorage.setItem(FOLLOW_KEY,JSON.stringify(a))}catch(e){}}var svc=btn.closest('.up-service');if(svc){var f=svc.querySelector('.up-follow');if(f)f.style.display='block'}btn.textContent='نشد ـ پیگیری شد'};
+window.renderUnpaid=function(){
+ var box=document.getElementById('unpaidSection');if(!box)return;
+ if(!featUnpaidOn()){box.innerHTML='';box.style.display='none';return}
+ box.style.display='';
+ var list=(typeof records!=='undefined'?records:[]).filter(function(r){return r&&!r.paid&&!r.ignored});
+ var groups={},order=[];
+ list.slice().sort(function(a,b){return String(a.date||'').localeCompare(String(b.date||''))}).forEach(function(r){var name=String(r.customer||'بدون نام').trim()||'بدون نام';if(!groups[name]){groups[name]=[];order.push(name)}groups[name].push(r)});
+ var totalAmt=list.reduce(function(a,r){return a+(Number(r.count)||0)*(Number(r.price)||0)},0);
+ var servCount=list.reduce(function(a,r){return a+(Number(r.count)||0)},0);
+ var fol=followed();
+ var html='<div class="up-head"><span>◆</span><span>پرداخت‌نشده‌ها</span></div>'
+  +'<div class="up-summary"><div class="up-sum"><b>'+enNum(totalAmt)+'</b><span>جمع طلب</span></div><div class="up-sum"><b>'+enNum(order.length)+'</b><span>مشتری</span></div><div class="up-sum"><b>'+enNum(servCount)+'</b><span>سرویس</span></div></div>';
+ if(!order.length){html+='<div class="up-empty">همه پرداخت شده‌اند ✓</div>';box.innerHTML=html;return}
+ html+=order.map(function(name,ci){
+  var rows=groups[name],t=rows.reduce(function(a,r){return a+(Number(r.count)||0)*(Number(r.price)||0)},0);
+  var open=(name in openCust)?openCust[name]:(ci===0);
+  return '<article class="up-cust'+(open?' open':'')+'">'
+   +'<button type="button" class="up-chead" onclick="unpaidToggleCust('+jsArg(name)+',this)"><span class="up-avatar">'+esc(name.charAt(0))+'</span><span class="up-cmeta"><b>'+esc(name)+'</b><small>'+enNum(rows.reduce(function(a,r){return a+(Number(r.count)||0)},0))+' سرویس پرداخت‌نشده ـ قدیمی‌ترین: '+esc(toJalali(rows[0].date))+'</small></span><span class="up-total"><b>'+enNum(t)+'</b><small>تومان</small></span><span class="up-chev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></span></button>'
+   +'<div class="up-subs">'+rows.map(function(r){
+      var amt=(Number(r.count)||0)*(Number(r.price)||0);
+      var type=String(r.description||'').trim();
+      return '<div class="up-service"><div class="up-line"><b>'+esc(faDate(r.date))+'</b><span class="up-amount">'+enNum(amt)+' تومان</span></div>'
+      +'<div class="up-meta"><span class="up-badge"><i></i>پرداخت نشده</span><span class="up-minibox">محل آب‌گیری '+esc(r.source||'—')+'</span>'+(type?'<span class="up-minibox">'+esc(type)+'</span>':'')+'<span class="up-minibox">تعداد: '+enNum(r.count||1)+'</span></div>'
+      +'<div class="up-actions"><button type="button" onclick="unpaidPay('+jsArg(r.id)+')"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.5 12.2 2.4 2.4 4.6-5"/></svg>پرداخت شد</button>'
+      +'<button type="button" onclick="unpaidFollow('+jsArg(r.id)+',this)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>'+(fol.indexOf(String(r.id))>=0?'نشد ـ پیگیری شد':'نشد')+'</button></div>'
+      +'<div class="up-follow"'+(fol.indexOf(String(r.id))>=0?' style="display:block"':'')+'>پیگیری شد؛ هنوز پرداخت نشده و در لیست می‌ماند.</div></div>';
+    }).join('')+'</div></article>';
+ }).join('');
+ html+='<div class="up-note">«پرداخت شد» همان سرویس را در دفتر پرداخت‌شده می‌کند و از این لیست برمی‌دارد. «نشد» یعنی هنوز پرداخت نشده؛ سرویس می‌ماند و برچسب «پیگیری شد» می‌گیرد تا معلوم باشد سراغش رفته‌ای.</div>';
+ box.innerHTML=html;
+};
+/* hooks */
+if(typeof renderReports==='function'){var _rr=renderReports;renderReports=function(){var r=_rr.apply(this,arguments);renderUnpaid();return r}}
+if(typeof loadSettingsPage==='function'){var _ls=loadSettingsPage;loadSettingsPage=function(){var r=_ls.apply(this,arguments);if(typeof setToggleOn==='function')setToggleOn('setFeatUnpaid',featUnpaidOn());renderSourceChips();return r}}
+applySourcesToForm();renderSourceChips();notifySources();
+if(typeof setToggleOn==='function')setToggleOn('setFeatUnpaid',featUnpaidOn());
+renderUnpaid();
+})();
+</script>
 </body>
 </html>

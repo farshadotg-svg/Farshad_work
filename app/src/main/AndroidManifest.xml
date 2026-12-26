@@ -63,6 +63,7 @@
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="ir.farshad.waterinvoice.WIDGET_TICK" />
+                <action android:name="ir.farshad.waterinvoice.WIDGET_EXPIRE" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider"
                 android:resource="@xml/widget_farshad_info" />

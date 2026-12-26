@@ -14,6 +14,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.inputmethod.EditorInfo;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -26,14 +27,15 @@ public class WidgetFormActivity extends Activity {
     private EditText customer, price, day, description;
     private TextView sourceLabel;
     private int selectedSource = 0;
-    // Exactly the app register-form options (index.html #source), so the
-    // value lands in the record's source field and classification matches.
-    static final String[] SOURCES = {"نیروگاه", "ملارد", "حامد", "حسین"};
+    // Locations managed in app settings (model 2 tags), pushed to the
+    // widget via AndroidBridge.setWaterSources; defaults match the app.
+    private String[] sources = WidgetStore.DEFAULT_SOURCES.clone();
     private String editId = "";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        sources = WidgetStore.sources(this);
         editId = getIntent().getStringExtra("serviceId");
         if (editId == null) editId = "";
         JSONObject existing = editId.isEmpty() ? null : WidgetStore.find(this, editId);
@@ -47,12 +49,15 @@ public class WidgetFormActivity extends Activity {
         title.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         head.addView(title, new LinearLayout.LayoutParams(0,
                 ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        TextView close = new TextView(this);
-        close.setText("×");
-        close.setTextColor(WidgetUi.GOLD);
-        close.setTextSize(20);
-        close.setGravity(Gravity.CENTER);
+        // Drawn × (vector), optically centred in its circle; the text
+        // glyph sat off-centre and looked crude.
+        ImageView close = new ImageView(this);
+        close.setImageResource(R.drawable.ic_widget_close);
+        close.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        int cpad = WidgetUi.dp(this, 8);
+        close.setPadding(cpad, cpad, cpad, cpad);
         close.setBackground(WidgetUi.glass(this, Color.argb(120, 20, 16, 40), 14));
+        close.setClickable(true);
         int s = WidgetUi.dp(this, 28);
         head.addView(close, new LinearLayout.LayoutParams(s, s));
         close.setOnClickListener(v -> finish());
@@ -163,29 +168,36 @@ public class WidgetFormActivity extends Activity {
         trigger.setGravity(Gravity.CENTER_VERTICAL);
         trigger.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         trigger.setPadding(WidgetUi.dp(this, 14), 0, WidgetUi.dp(this, 10), 0);
-        trigger.setBackground(WidgetUi.glass(this,
-                Color.argb(173, 35, 26, 58), 14));
+        GradientDrawable trigBg = new GradientDrawable(
+                GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{Color.rgb(28, 34, 66), Color.rgb(20, 25, 54)});
+        trigBg.setCornerRadius(WidgetUi.dp(this, 14));
+        trigBg.setStroke(Math.max(1, WidgetUi.dp(this, 1)),
+                Color.argb(102, 217, 181, 108));
+        trigger.setBackground(trigBg);
         trigger.setClickable(true);
         trigger.setFocusable(true);
 
         sourceLabel = new TextView(this);
-        sourceLabel.setText(SOURCES[selectedSource]);
+        sourceLabel.setText(sources[selectedSource]);
         sourceLabel.setTextColor(Color.rgb(242, 237, 255));
         sourceLabel.setTextSize(14);
         sourceLabel.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         trigger.addView(sourceLabel, new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
 
-        TextView chevron = new TextView(this);
-        chevron.setText("\u2304");
-        chevron.setTextColor(Color.rgb(244, 212, 143));
-        chevron.setTextSize(13);
-        chevron.setGravity(Gravity.CENTER);
+        // Drawn chevron (vector, same path as the app .v50-chev),
+        // centred in the gold ring; the ⌄ glyph sat low and crude.
+        ImageView chevron = new ImageView(this);
+        chevron.setImageResource(R.drawable.ic_widget_chevron);
+        chevron.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
+        int vpad = WidgetUi.dp(this, 6);
+        chevron.setPadding(vpad, vpad, vpad, vpad);
         GradientDrawable ring = new GradientDrawable();
         ring.setShape(GradientDrawable.OVAL);
-        ring.setColor(Color.TRANSPARENT);
+        ring.setColor(Color.argb(158, 49, 40, 69));
         ring.setStroke(Math.max(1, WidgetUi.dp(this, 1)),
-                Color.rgb(244, 212, 143));
+                Color.argb(97, 217, 181, 108));
         chevron.setBackground(ring);
         int cs = WidgetUi.dp(this, 22);
         trigger.addView(chevron, new LinearLayout.LayoutParams(cs, cs));
@@ -206,17 +218,16 @@ public class WidgetFormActivity extends Activity {
         menu.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         int pad = WidgetUi.dp(this, 5);
         menu.setPadding(pad, pad, pad, pad);
-        GradientDrawable bg = new GradientDrawable(
-                GradientDrawable.Orientation.TL_BR,
-                new int[]{Color.argb(230, 64, 50, 116),
-                        Color.argb(240, 36, 30, 76),
-                        Color.argb(245, 24, 20, 56)});
+        // Exactly the app dropdown menu (#fsSelectMenu): solid
+        // #171d38, thin gold border, no translucent purple wash.
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Color.rgb(23, 29, 56));
         bg.setCornerRadius(WidgetUi.dp(this, 13));
         bg.setStroke(Math.max(1, WidgetUi.dp(this, 1)),
-                Color.argb(158, 217, 181, 108));
+                Color.argb(140, 217, 181, 108));
         menu.setBackground(bg);
 
-        for (int i = 0; i < SOURCES.length; i++) {
+        for (int i = 0; i < sources.length; i++) {
             if (i > 0) {
                 TextView divider = new TextView(this);
                 divider.setBackgroundColor(Color.argb(20, 255, 255, 255));
@@ -226,7 +237,7 @@ public class WidgetFormActivity extends Activity {
             }
             final int index = i;
             TextView option = new TextView(this);
-            option.setText(SOURCES[i]);
+            option.setText(sources[i]);
             option.setTextSize(14);
             option.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
             option.setPadding(WidgetUi.dp(this, 13), WidgetUi.dp(this, 10),
@@ -242,7 +253,7 @@ public class WidgetFormActivity extends Activity {
             option.setClickable(true);
             option.setOnClickListener(v -> {
                 selectedSource = index;
-                sourceLabel.setText(SOURCES[index]);
+                sourceLabel.setText(sources[index]);
                 dialog.dismiss();
             });
             menu.addView(option, new LinearLayout.LayoutParams(
@@ -263,11 +274,23 @@ public class WidgetFormActivity extends Activity {
     }
 
     private void selectSource(String value) {
-        selectedSource = 0;
-        for (int i = 0; i < SOURCES.length; i++) {
-            if (SOURCES[i].equals(value)) { selectedSource = i; break; }
+        // Editing a service whose location was since deleted: keep its
+        // own value in the list instead of silently switching it.
+        if (value != null && !value.trim().isEmpty()) {
+            boolean found = false;
+            for (String v : sources) if (v.equals(value)) { found = true; break; }
+            if (!found) {
+                String[] grown = new String[sources.length + 1];
+                grown[0] = value;
+                System.arraycopy(sources, 0, grown, 1, sources.length);
+                sources = grown;
+            }
         }
-        if (sourceLabel != null) sourceLabel.setText(SOURCES[selectedSource]);
+        selectedSource = 0;
+        for (int i = 0; i < sources.length; i++) {
+            if (sources[i].equals(value)) { selectedSource = i; break; }
+        }
+        if (sourceLabel != null) sourceLabel.setText(sources[selectedSource]);
     }
 
     /** English digits only; Persian and Arabic-Indic digits converted. */
@@ -302,7 +325,7 @@ public class WidgetFormActivity extends Activity {
                 item.put("addedAt", System.currentTimeMillis());
             }
             item.put("customer", name);
-            item.put("source", SOURCES[selectedSource]);
+            item.put("source", sources[selectedSource]);
             item.put("price", amount);
             item.put("day", day.getText().toString().trim());
             item.put("dateIso", WidgetStore.resolveDay(day.getText().toString()));

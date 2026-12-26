@@ -925,6 +925,10 @@ public class MainActivity extends FragmentActivity {
             WidgetStore.setTiming(MainActivity.this, enabled, hours);
         }
 
+        @JavascriptInterface public void setWaterSources(String json) {
+            WidgetStore.setSources(MainActivity.this, json);
+        }
+
         @JavascriptInterface public void setInvoicePickerMode(String mode) {
             if ("camera".equals(mode) || "gallery".equals(mode)) {
                 nextInvoicePickerMode = mode;

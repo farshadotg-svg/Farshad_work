@@ -31,21 +31,13 @@ public class WidgetActionActivity extends Activity {
         card.addView(row);
 
         // Model 1 uniform gold: icon circle + one-word label under it,
-        // order (RTL): ویرایش، پنهان، برگرد، حذف.
+        // order (RTL): ویرایش، پنهان، حذف. (برگرد lives on the card
+        // itself during the 10s pending window, not in this dialog.)
         ImageView edit = icon(R.drawable.ic_widget_edit);
         ImageView hide = icon(R.drawable.ic_widget_hide);
         ImageView delete = icon(R.drawable.ic_widget_delete);
         row.addView(labeled(edit, "ویرایش"));
         row.addView(labeled(hide, "پنهان"));
-        if (item.optBoolean("done")) {
-            ImageView undo = icon(R.drawable.ic_widget_undo);
-            undo.setContentDescription("برگرداندن تیک");
-            row.addView(labeled(undo, "برگرد"));
-            undo.setOnClickListener(v -> {
-                FarshadWidgetProvider.tick(this, item, false);
-                finish();
-            });
-        }
         row.addView(labeled(delete, "حذف"));
 
         edit.setOnClickListener(v -> {

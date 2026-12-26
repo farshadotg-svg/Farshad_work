@@ -25,8 +25,38 @@ public final class WidgetStore {
     public static final String KEY_SHARE_PCT = "share_pct";
     public static final String KEY_TIMING_ENABLED = "farshad_widget_timing_enabled";
     public static final String KEY_TIMING_HOURS = "farshad_widget_timing_hours";
+    public static final String KEY_SOURCES = "farshad_water_sources_v1";
+    public static final String[] DEFAULT_SOURCES = {"نیروگاه", "ملارد", "حامد", "حسین"};
 
     private WidgetStore() {}
+
+    /** Water-pickup locations, managed in app settings (model 2 tags)
+     *  and pushed here via AndroidBridge.setWaterSources. */
+    public static String[] sources(Context c) {
+        try {
+            JSONArray a = new JSONArray(prefs(c).getString(KEY_SOURCES, "[]"));
+            java.util.List<String> out = new java.util.ArrayList<>();
+            for (int i = 0; i < a.length(); i++) {
+                String v = a.optString(i).trim();
+                if (!v.isEmpty() && !out.contains(v)) out.add(v);
+            }
+            if (!out.isEmpty()) return out.toArray(new String[0]);
+        } catch (Exception ignored) {}
+        return DEFAULT_SOURCES.clone();
+    }
+
+    public static void setSources(Context c, String json) {
+        try {
+            JSONArray a = new JSONArray(json == null ? "[]" : json);
+            JSONArray out = new JSONArray();
+            for (int i = 0; i < a.length(); i++) {
+                String v = a.optString(i).trim();
+                if (!v.isEmpty()) out.put(v);
+            }
+            if (out.length() == 0) return;
+            prefs(c).edit().putString(KEY_SOURCES, out.toString()).apply();
+        } catch (Exception ignored) {}
+    }
 
     public static SharedPreferences prefs(Context c) {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
@@ -151,11 +181,16 @@ public final class WidgetStore {
         PendingIntent pi = PendingIntent.getBroadcast(c, 4001, i,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         long at = System.currentTimeMillis() + 1000L;
+        // Exact alarm: the inexact setAndAllowWhileIdle was batched by
+        // the launcher/OEM and the 1..10 count never visibly moved.
         try {
-            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
         } catch (Exception e) {
-            try { am.set(AlarmManager.RTC_WAKEUP, at, pi); }
-            catch (Exception ignored) {}
+            try { am.setExact(AlarmManager.RTC_WAKEUP, at, pi); }
+            catch (Exception e2) {
+                try { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi); }
+                catch (Exception ignored) {}
+            }
         }
     }
 

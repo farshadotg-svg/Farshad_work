@@ -310,9 +310,31 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
     public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
         if (ACTION_EXPIRE.equals(intent.getAction())) {
-            WidgetStore.finalizeExpiredPending(context);
-            WidgetStore.refresh(context);
-            WidgetStore.schedulePendingTick(context);
+            // Keep the process alive with goAsync and repaint the row
+            // every second ourselves: relying on a fresh alarm broadcast
+            // each second left the timer circle frozen on the launcher.
+            final PendingResult result = goAsync();
+            final Context app = context.getApplicationContext();
+            new Thread(() -> {
+                try {
+                    for (int i = 0; i < 12; i++) {
+                        WidgetStore.finalizeExpiredPending(app);
+                        AppWidgetManager mgr = AppWidgetManager.getInstance(app);
+                        int[] ids = mgr.getAppWidgetIds(new android.content.ComponentName(
+                                app, FarshadWidgetProvider.class));
+                        for (int wid : ids) updateOne(app, mgr, wid);
+                        if (ids.length > 0) {
+                            mgr.notifyAppWidgetViewDataChanged(ids, R.id.widget_list);
+                        }
+                        if (!WidgetStore.hasPending(app)) break;
+                        Thread.sleep(1000L);
+                    }
+                } catch (Exception ignored) {
+                } finally {
+                    WidgetStore.schedulePendingTick(app);
+                    result.finish();
+                }
+            }).start();
             return;
         }
         if (!ACTION_TICK.equals(intent.getAction())) return;
