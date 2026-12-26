@@ -125,6 +125,13 @@ public class WidgetListService extends RemoteViewsService {
             // Pending delete/hide: blur frame exactly over the card,
             // timer right counting 1..10, text centre, برگرد left.
             boolean pending = WidgetStore.isPending(o);
+            // Hide the tick circle and centre zone under the pending
+            // frame: the gold tick showed through the timer circle and
+            // the centre zone could steal the برگرد tap.
+            rv.setViewVisibility(R.id.row_tick,
+                    pending ? android.view.View.INVISIBLE : android.view.View.VISIBLE);
+            rv.setViewVisibility(R.id.row_centre,
+                    pending ? android.view.View.GONE : android.view.View.VISIBLE);
             rv.setViewVisibility(R.id.row_pending,
                     pending ? android.view.View.VISIBLE : android.view.View.GONE);
             if (pending) {

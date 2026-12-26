@@ -134,6 +134,17 @@ public final class WidgetStore {
         return Math.max(1, Math.min(10, elapsed + 1));
     }
 
+    /** Highest current 1..10 count among pending rows, or -1. */
+    public static int maxPendingCount(Context c) {
+        int max = -1;
+        JSONArray a = services(c);
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject o = a.optJSONObject(i);
+            if (o != null && isPending(o)) max = Math.max(max, pendingCount(o));
+        }
+        return max;
+    }
+
     public static boolean hasPending(Context c) {
         JSONArray a = services(c);
         for (int i = 0; i < a.length(); i++) {
@@ -213,6 +224,18 @@ public final class WidgetStore {
         JSONArray a;
         try { a = new JSONArray(prefs(c).getString(KEY_PENDING, "[]")); }
         catch (Exception e) { a = new JSONArray(); }
+        // Coalesce: only the latest op per record survives, so an
+        // add queued before an un-tick remove can never replay after
+        // it and re-register a duplicate.
+        String rid = op.optString("recordId");
+        if (!rid.isEmpty()) {
+            JSONArray kept = new JSONArray();
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject old = a.optJSONObject(i);
+                if (old != null && !rid.equals(old.optString("recordId"))) kept.put(old);
+            }
+            a = kept;
+        }
         a.put(op);
         prefs(c).edit().putString(KEY_PENDING, a.toString()).commit();
         BackgroundSyncStore.applyWidgetOp(c, op);
@@ -223,7 +246,7 @@ public final class WidgetStore {
     }
 
     public static void clearPending(Context c) {
-        prefs(c).edit().remove(KEY_PENDING).apply();
+        prefs(c).edit().remove(KEY_PENDING).commit();
     }
 
     public static long goal(Context c) {

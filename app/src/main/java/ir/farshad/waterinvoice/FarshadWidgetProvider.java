@@ -317,17 +317,30 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
             final Context app = context.getApplicationContext();
             new Thread(() -> {
                 try {
-                    for (int i = 0; i < 12; i++) {
+                    // Repaint only the list rows each second. A full
+                    // updateOne() rebuild every second reset the
+                    // ListView, swallowed برگرد taps and made the
+                    // 1..10 count jump (1, then 6, then 10).
+                    AppWidgetManager mgr = AppWidgetManager.getInstance(app);
+                    int[] ids = mgr.getAppWidgetIds(new android.content.ComponentName(
+                            app, FarshadWidgetProvider.class));
+                    long deadline = System.currentTimeMillis() + 12000L;
+                    int lastCount = -1;
+                    while (System.currentTimeMillis() < deadline) {
                         WidgetStore.finalizeExpiredPending(app);
-                        AppWidgetManager mgr = AppWidgetManager.getInstance(app);
-                        int[] ids = mgr.getAppWidgetIds(new android.content.ComponentName(
-                                app, FarshadWidgetProvider.class));
-                        for (int wid : ids) updateOne(app, mgr, wid);
-                        if (ids.length > 0) {
-                            mgr.notifyAppWidgetViewDataChanged(ids, R.id.widget_list);
-                        }
                         if (!WidgetStore.hasPending(app)) break;
-                        Thread.sleep(1000L);
+                        int count = WidgetStore.maxPendingCount(app);
+                        if (count != lastCount) {
+                            lastCount = count;
+                            if (ids.length > 0) {
+                                mgr.notifyAppWidgetViewDataChanged(ids, R.id.widget_list);
+                            }
+                        }
+                        Thread.sleep(200L);
+                    }
+                    for (int wid : ids) updateOne(app, mgr, wid);
+                    if (ids.length > 0) {
+                        mgr.notifyAppWidgetViewDataChanged(ids, R.id.widget_list);
                     }
                 } catch (Exception ignored) {
                 } finally {
@@ -369,13 +382,22 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
     }
 
     static void tick(Context context, JSONObject item, boolean done) {
+        // Idempotent: a stale/double tap must not queue a second op
+        // (that re-registered the same service in the ledger).
+        JSONObject current = WidgetStore.find(context, item.optString("id"));
+        if (current != null) {
+            if (current.optBoolean("done") == done) return;
+            item = current;
+        }
         try {
             item.put("done", done);
             if (done) item.put("doneAt", System.currentTimeMillis());
             else item.remove("doneAt");
             if (done && item.optString("recordId").isEmpty()) {
-                item.put("recordId", "w" + System.currentTimeMillis()
-                        + Integer.toHexString((int) (Math.random() * 0xffffff)));
+                // Deterministic per widget service: re-tick, update or
+                // re-merge always hits the same ledger record, never
+                // a duplicate; un-tick removes that same record.
+                item.put("recordId", "w" + item.optString("id"));
             }
         } catch (Exception ignored) {}
         WidgetStore.upsert(context, item);
