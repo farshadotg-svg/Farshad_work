@@ -146,8 +146,27 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
         // (share under price, no "هوشمند" label), full >=360.
         boolean narrow = widthDp < 285;
         boolean medium = !narrow && widthDp < 360;
-        // Gold + stays beside the title at every size, narrow included.
-        rv.setViewVisibility(R.id.widget_plus, View.VISIBLE);
+        // Narrow: tap the F logo once to reveal the gold + beside the
+        // title, then tap + to add. Wider sizes always show +.
+        boolean plusRevealed = WidgetStore.prefs(context)
+                .getBoolean("plus_revealed_" + widgetId, false);
+        rv.setViewVisibility(R.id.widget_plus,
+                (!narrow || plusRevealed) ? View.VISIBLE : View.GONE);
+        if (narrow) {
+            Intent toggle = new Intent(context, FarshadWidgetProvider.class);
+            toggle.setAction(ACTION_TICK);
+            toggle.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);
+            toggle.putExtra("serviceId", "__toggle_plus__");
+            toggle.putExtra("rowAction", "togglePlus");
+            toggle.setData(Uri.parse("farshad://toggleplus/" + widgetId));
+            rv.setOnClickPendingIntent(R.id.widget_logo,
+                    PendingIntent.getBroadcast(context,
+                            ("toggleplus" + widgetId).hashCode(), toggle,
+                            PendingIntent.FLAG_UPDATE_CURRENT
+                                    | PendingIntent.FLAG_IMMUTABLE));
+        } else {
+            rv.setOnClickPendingIntent(R.id.widget_logo, openPi);
+        }
         rv.setTextViewText(R.id.widget_title,
                 narrow ? "ویجت فرشاد" : "ویجت هوشمند فرشاد");
         rv.setTextViewTextSize(R.id.widget_title,
@@ -310,6 +329,15 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
         if (!ACTION_TICK.equals(intent.getAction())) return;
         String id = intent.getStringExtra("serviceId");
         String action = intent.getStringExtra("rowAction");
+        if ("togglePlus".equals(action)) {
+            int wid = intent.getIntExtra(
+                    AppWidgetManager.EXTRA_APPWIDGET_ID, -1);
+            String key = "plus_revealed_" + wid;
+            boolean now = WidgetStore.prefs(context).getBoolean(key, false);
+            WidgetStore.prefs(context).edit().putBoolean(key, !now).apply();
+            WidgetStore.refresh(context);
+            return;
+        }
         if (id == null) return;
         JSONObject item = WidgetStore.find(context, id);
         if (item == null) return;
