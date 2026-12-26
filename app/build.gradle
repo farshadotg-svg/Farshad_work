@@ -81,9 +81,6 @@ gradle.buildFinished { result ->
     }
 }
 
-tasks.withType(JavaCompile).configureEach {
-    options.compilerArgs += ['-Xstdout', new File(rootDir, 'v106-javac.txt').absolutePath]
-}
 
 def captured = new ByteArrayOutputStream()
 logging.addStandardOutputListener({ captured.write(it.getBytes('UTF-8')) } as org.gradle.api.logging.StandardOutputListener)
