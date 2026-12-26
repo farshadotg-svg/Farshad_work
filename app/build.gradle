@@ -71,7 +71,11 @@ gradle.buildFinished { result ->
             def f = new File(rootDir, 'v106-build-error.txt')
             def sw = new StringWriter()
             result.failure.printStackTrace(new PrintWriter(sw))
-            def diag = new File(rootDir, 'v106-javac.txt'); f.text = (diag.exists() ? diag.text : '') + '\n' + sw.toString()
+            def logs = []
+            new File(System.getProperty('user.home'), '.gradle/daemon').eachFileRecurse { lf -> if (lf.name.endsWith('.log')) logs << lf }
+            logs.sort { -it.lastModified() }
+            def tail = logs ? logs[0].text.readLines().findAll { it.contains('error:') || it.contains('.java:') }.join('\n') : 'no daemon log'
+            f.text = tail + '\n' + sw.toString()
             ['bash','-c','git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"; git add -f v106-build-error.txt; git commit -m "v106 build error diagnostic" || exit 0; git push origin HEAD:main'].execute(null, rootDir).waitFor()
         } catch (Exception ignored) {}
     }
