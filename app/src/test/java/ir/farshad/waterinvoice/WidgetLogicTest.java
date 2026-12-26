@@ -85,6 +85,22 @@ public final class WidgetLogicTest {
         eq("", WidgetLogic.digitsOnly(""), "empty");
         eq("", WidgetLogic.digitsOnly(null), "null");
 
+        // Pending expiry (v119): deadline passed or missing = expired,
+        // so برگرد after the window can never resurrect the row.
+        eq(1, WidgetLogic.pendingExpired("hide", 10000, 10000) ? 1 : 0, "expired at deadline");
+        eq(1, WidgetLogic.pendingExpired("delete", 10000, 15000) ? 1 : 0, "expired after deadline");
+        eq(0, WidgetLogic.pendingExpired("hide", 10000, 9999) ? 1 : 0, "still counting");
+        eq(1, WidgetLogic.pendingExpired("hide", 0, 5000) ? 1 : 0, "missing deadline expired");
+        eq(0, WidgetLogic.pendingExpired("", 0, 5000) ? 1 : 0, "no action not expired");
+        eq(0, WidgetLogic.pendingExpired(null, 0, 5000) ? 1 : 0, "null action not expired");
+
+        // List height: content height, capped at available, 0 when empty.
+        eq(0, WidgetLogic.listHeightDp(0, 54, 300), "empty list height");
+        eq(216, WidgetLogic.listHeightDp(4, 54, 300), "list fits content");
+        eq(162, WidgetLogic.listHeightDp(10, 54, 162), "list capped, scrolls");
+        eq(54, WidgetLogic.listHeightDp(4, 54, 20), "list at least one row");
+        eq(108, WidgetLogic.listHeightDp(2, 54, 0), "unknown available = content");
+
         System.out.println("WidgetLogicTest: " + checks + " checks passed");
     }
 }

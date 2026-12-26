@@ -19,7 +19,7 @@ final class WidgetUi {
     static final int GOLD = Color.rgb(232, 200, 122);
     static final int GOLD_BORDER = Color.argb(140, 232, 200, 122);
     /** Gold-tinted glass fill (never the old white-grey wash). */
-    static final int GOLD_GLASS = Color.argb(56, 217, 181, 108);
+    static final int GOLD_GLASS = Color.argb(84, 217, 181, 108);
 
     private WidgetUi() {}
 
@@ -40,7 +40,8 @@ final class WidgetUi {
         GradientDrawable g = new GradientDrawable();
         g.setShape(GradientDrawable.OVAL);
         g.setColor(GOLD_GLASS);
-        g.setStroke(Math.max(1, dp(a, 1)), Color.argb(190, 232, 200, 122));
+        // Thin gold border, clearly gold (never grey).
+        g.setStroke(Math.max(1, dp(a, 1)), Color.argb(215, 232, 200, 122));
         return g;
     }
 

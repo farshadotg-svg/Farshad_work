@@ -74,30 +74,35 @@
             android:layout_weight="1"
             android:background="@drawable/widget_card"
             android:orientation="vertical"
-            android:padding="6dp">
+            android:gravity="center"
+            android:padding="7dp">
 
+            <!-- Centred, one line, no «تومان» in tiles (v119) -->
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:gravity="center"
+                android:maxLines="1"
                 android:text="کارکرد امروز"
+                android:textAlignment="center"
                 android:textColor="#B9B0D8"
                 android:textSize="11sp" />
 
             <TextView
                 android:id="@+id/widget_gross"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:autoSizeMaxTextSize="15sp"
+                android:autoSizeMinTextSize="11sp"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeTextType="uniform"
+                android:gravity="center"
+                android:maxLines="1"
                 android:text="0"
+                android:textAlignment="center"
                 android:textColor="#E8C87A"
                 android:textSize="15sp"
                 android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="تومان"
-                android:textColor="#B9B0D8"
-                android:textSize="10sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -107,30 +112,35 @@
             android:layout_weight="1"
             android:background="@drawable/widget_card"
             android:orientation="vertical"
-            android:padding="6dp">
+            android:gravity="center"
+            android:padding="7dp">
 
+            <!-- Centred, one line, no «تومان» in tiles (v119) -->
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:gravity="center"
+                android:maxLines="1"
                 android:text="سهم یک‌سوم تو"
+                android:textAlignment="center"
                 android:textColor="#B9B0D8"
                 android:textSize="11sp" />
 
             <TextView
                 android:id="@+id/widget_share"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:autoSizeMaxTextSize="15sp"
+                android:autoSizeMinTextSize="11sp"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeTextType="uniform"
+                android:gravity="center"
+                android:maxLines="1"
                 android:text="0"
+                android:textAlignment="center"
                 android:textColor="#E8C87A"
                 android:textSize="15sp"
                 android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="تومان"
-                android:textColor="#B9B0D8"
-                android:textSize="10sp" />
         </LinearLayout>
     </LinearLayout>
 
@@ -149,34 +159,36 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:background="@drawable/widget_card"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
+            android:gravity="center"
+            android:orientation="vertical"
             android:padding="7dp">
 
+            <!-- Centred, one line, no «تومان» in tiles (v119) -->
             <TextView
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:gravity="center"
+                android:maxLines="1"
                 android:text="کارکرد امروز"
+                android:textAlignment="center"
                 android:textColor="#B9B0D8"
                 android:textSize="11sp" />
 
             <TextView
                 android:id="@+id/widget_gross_narrow"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:autoSizeMaxTextSize="15sp"
+                android:autoSizeMinTextSize="11sp"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeTextType="uniform"
+                android:gravity="center"
+                android:maxLines="1"
                 android:text="0"
+                android:textAlignment="center"
                 android:textColor="#E8C87A"
-                android:textSize="14sp"
+                android:textSize="15sp"
                 android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:text="تومان"
-                android:textColor="#B9B0D8"
-                android:textSize="10sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -184,34 +196,36 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="5dp"
             android:background="@drawable/widget_card"
-            android:gravity="center_vertical"
-            android:orientation="horizontal"
+            android:gravity="center"
+            android:orientation="vertical"
             android:padding="7dp">
 
+            <!-- Centred, one line, no «تومان» in tiles (v119) -->
             <TextView
-                android:layout_width="0dp"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_weight="1"
+                android:gravity="center"
+                android:maxLines="1"
                 android:text="سهم یک‌سوم تو"
+                android:textAlignment="center"
                 android:textColor="#B9B0D8"
                 android:textSize="11sp" />
 
             <TextView
                 android:id="@+id/widget_share_narrow"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:autoSizeMaxTextSize="15sp"
+                android:autoSizeMinTextSize="11sp"
+                android:autoSizeStepGranularity="1sp"
+                android:autoSizeTextType="uniform"
+                android:gravity="center"
+                android:maxLines="1"
                 android:text="0"
+                android:textAlignment="center"
                 android:textColor="#E8C87A"
-                android:textSize="14sp"
+                android:textSize="15sp"
                 android:textStyle="bold" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="4dp"
-                android:text="تومان"
-                android:textColor="#B9B0D8"
-                android:textSize="10sp" />
         </LinearLayout>
     </LinearLayout>
 
@@ -268,17 +282,20 @@
         android:ellipsize="end"
         android:maxLines="1"
         android:padding="7dp"
-        android:text="سرویس بعدی: —"
+        android:text=""
+        android:visibility="gone"
         android:textColor="#FFFFFF"
         android:textSize="12sp" />
 
     <!-- Scrollable service list (RemoteViews collection). -->
+    <!-- Height set exactly by the provider (rows x 54dp, capped);
+         no layout_weight, so the counter sits directly under the
+         cards instead of being pinned to the widget bottom. -->
     <ListView
         android:id="@+id/widget_list"
         android:layout_width="match_parent"
-        android:layout_height="0dp"
+        android:layout_height="wrap_content"
         android:layout_marginTop="6dp"
-        android:layout_weight="1"
         android:divider="@android:color/transparent"
         android:dividerHeight="0dp"
         android:scrollbars="none" />

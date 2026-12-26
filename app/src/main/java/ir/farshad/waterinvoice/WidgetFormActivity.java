@@ -81,9 +81,12 @@ public class WidgetFormActivity extends Activity {
         // field itself aligns exactly like the others (start = right in RTL),
         // so the whole form has one clean edge.
         price.setTextDirection(View.TEXT_DIRECTION_LTR);
-        summaryField(card);
         day = field(card, "روز را بنویس، مثلاً امروز یا فردا", false);
         description = field(card, "توضیحات را بنویس", false);
+        // Amount lines at the BOTTOM of the form, directly above
+        // the افزودن به ویجت button, live (v119; they sat mid-form
+        // under the amount field before).
+        summaryField(card);
         customer.setImeOptions(EditorInfo.IME_ACTION_NEXT);
         price.setImeOptions(EditorInfo.IME_ACTION_NEXT);
         day.setImeOptions(EditorInfo.IME_ACTION_NEXT);
@@ -139,12 +142,14 @@ public class WidgetFormActivity extends Activity {
         save.setTextColor(Color.rgb(42, 31, 8));
         save.setTypeface(null, android.graphics.Typeface.BOLD);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = WidgetUi.dp(this, 12);
+                ViewGroup.LayoutParams.MATCH_PARENT, WidgetUi.dp(this, 48));
+        lp.topMargin = WidgetUi.dp(this, 10);
         card.addView(save, lp);
         save.setOnClickListener(v -> save(existing));
 
-        WidgetUi.wrap(this, card);
+        // Compact glass card like the app/preview (330dp), not a
+        // big flat sheet.
+        WidgetUi.wrap(this, card, 330);
     }
 
     private EditText field(LinearLayout card, String hint, boolean numeric) {
@@ -152,7 +157,7 @@ public class WidgetFormActivity extends Activity {
         e.setHint(hint);
         e.setHintTextColor(Color.argb(150, 255, 255, 255));
         e.setTextColor(Color.WHITE);
-        e.setTextSize(14);
+        e.setTextSize(13.5f);
         e.setSingleLine(true);
         e.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         e.setTextDirection(View.TEXT_DIRECTION_FIRST_STRONG_RTL);
@@ -163,7 +168,7 @@ public class WidgetFormActivity extends Activity {
         if (numeric) e.setInputType(InputType.TYPE_CLASS_NUMBER);
         // Fixed height: every field exactly the same, price included.
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, WidgetUi.dp(this, 44));
+                ViewGroup.LayoutParams.MATCH_PARENT, WidgetUi.dp(this, 42));
         lp.topMargin = WidgetUi.dp(this, 8);
         card.addView(e, lp);
         return e;
@@ -220,7 +225,7 @@ public class WidgetFormActivity extends Activity {
         trigger.addView(chevron, new LinearLayout.LayoutParams(cs, cs));
 
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, WidgetUi.dp(this, 44));
+                ViewGroup.LayoutParams.MATCH_PARENT, WidgetUi.dp(this, 42));
         lp.topMargin = WidgetUi.dp(this, 8);
         card.addView(trigger, lp);
         trigger.setOnClickListener(v -> showSourceMenu());
@@ -368,12 +373,11 @@ public class WidgetFormActivity extends Activity {
     }
 
     /**
-     * Live money lines under the amount, shown as soon as an amount
-     * is typed (e.g. حامد + 6,000,000):
+     * Live money lines at the bottom of the form, above the save
+     * button (e.g. حامد + 6,000,000):
      *   مبلغ کل 6,000,000 / هزینه آب -400,000 /
-     *   مبلغ ثبت 5,600,000 / سهم تو 1,866,667
-     * Updated on every amount or source change; hidden at zero so
-     * the empty form stays compact.
+     *   مبلغ ثبت در دفتر 5,600,000 / سهم تو 1,866,667
+     * Updated on every amount or source change; always visible.
      */
     private void summaryField(LinearLayout card) {
         summaryBox = new LinearLayout(this);
@@ -383,7 +387,8 @@ public class WidgetFormActivity extends Activity {
                 WidgetUi.dp(this, 12), WidgetUi.dp(this, 7));
         summaryBox.setBackground(WidgetUi.glass(this,
                 Color.argb(30, 255, 255, 255), 14));
-        summaryBox.setVisibility(View.GONE);
+        // Always visible at the form bottom (v119), zeros until an
+        // amount is typed, updating live on amount/source change.
 
         sumGross = summaryRow("مبلغ کل", Color.WHITE, false);
         sumCost = summaryRow("هزینه آب", Color.rgb(240, 180, 180), false);
@@ -395,7 +400,7 @@ public class WidgetFormActivity extends Activity {
         dlp.topMargin = WidgetUi.dp(this, 2);
         dlp.bottomMargin = WidgetUi.dp(this, 2);
         summaryBox.addView(divider, dlp);
-        sumNet = summaryRow("مبلغ ثبت", WidgetUi.GOLD, true);
+        sumNet = summaryRow("مبلغ ثبت در دفتر", WidgetUi.GOLD, true);
         sumShare = summaryRow("سهم تو", WidgetUi.GOLD, true);
 
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
@@ -444,15 +449,11 @@ public class WidgetFormActivity extends Activity {
                 Log.w(TAG, "form: amount parse failed", e);
             }
         }
-        if (gross <= 0) {
-            summaryBox.setVisibility(View.GONE);
-            return;
-        }
         long cost = sources.length > 0
                 ? WidgetStore.costForSource(this, sources[selectedSource]) : 0;
         long net = WidgetLogic.net(gross, cost);
         sumGross.setText(WidgetStore.en(gross));
-        sumCost.setText(cost > 0 ? "-" + WidgetStore.en(cost) : "0");
+        sumCost.setText(cost > 0 && gross > 0 ? "-" + WidgetStore.en(cost) : "0");
         sumNet.setText(WidgetStore.en(net));
         sumShare.setText(WidgetStore.en(WidgetStore.shareOf(this, net)));
         summaryBox.setVisibility(View.VISIBLE);

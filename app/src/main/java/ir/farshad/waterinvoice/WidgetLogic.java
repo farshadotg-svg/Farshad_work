@@ -37,6 +37,30 @@ final class WidgetLogic {
         return Math.max(0f, Math.min(1f, f));
     }
 
+    /**
+     * A pending row is expired once its window ends. A stored action
+     * with a missing/zero deadline is also expired: it can never be
+     * counting (isPending needs a future deadline), so leaving it
+     * would strand the row in limbo forever (v119).
+     */
+    static boolean pendingExpired(String action, long until, long now) {
+        return action != null && !action.isEmpty() && (until <= 0 || now >= until);
+    }
+
+    /**
+     * Height (dp) for the scrollable row list: exactly the rows'
+     * height (counter sits directly under the last card, no empty
+     * bottom half), capped at the space the widget actually has so
+     * extra rows scroll inside instead of pushing the counter out.
+     * Zero rows -> 0 (the empty view shows instead).
+     */
+    static int listHeightDp(int rows, int rowDp, int availableDp) {
+        if (rows <= 0 || rowDp <= 0) return 0;
+        int content = rows * rowDp;
+        if (availableDp <= 0) return content;
+        return Math.max(rowDp, Math.min(content, availableDp));
+    }
+
     /** Net (registered) amount after the water cost, never negative. */
     static long net(long gross, long waterCost) {
         return Math.max(0, gross - Math.max(0, waterCost));

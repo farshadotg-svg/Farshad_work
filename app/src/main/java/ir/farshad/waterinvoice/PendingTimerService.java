@@ -39,6 +39,8 @@ public class PendingTimerService extends Service {
 
     private final Handler handler = new Handler(Looper.getMainLooper());
     private PowerManager.WakeLock lock;
+    /** True while the tick loop is scheduled (v119 re-entry guard). */
+    private boolean looping;
 
     private final Runnable tick = new Runnable() {
         @Override public void run() { step(); }
@@ -49,10 +51,17 @@ public class PendingTimerService extends Service {
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
         acquireLock();
-        // Restarting (a second row started counting) must never leave
-        // two tick loops running: drop any queued tick, run one now.
-        handler.removeCallbacks(tick);
-        handler.post(tick);
+        // The backup alarm re-starts this service every second; that
+        // must NOT reset the loop (v119): removing + reposting the
+        // tick each second added an extra repaint and shifted the
+        // aligned 250ms boundaries, so the ring stuttered and the
+        // list jumped. Only start the loop when it is not running;
+        // a second pending row is picked up by the running loop,
+        // which re-reads every pending row on each tick.
+        if (!looping) {
+            looping = true;
+            handler.post(tick);
+        }
         Log.i(TAG, "pending timer service started");
         // Not sticky: if the system kills us, the backup alarms in
         // WidgetStore still finalise the row; resurrecting with no
@@ -64,9 +73,13 @@ public class PendingTimerService extends Service {
         try {
             boolean removed = WidgetStore.finalizeExpiredPending(this);
             if (WidgetStore.hasActivePending(this)) {
+                // Timer-row repaint only: notifyRows rebinds the
+                // collection rows in place; no full widget rebuild
+                // and no adapter rebind during the countdown.
                 WidgetStore.notifyRows(this);
                 handler.postDelayed(tick, WidgetStore.nextTimerDelayMs(this));
             } else {
+                looping = false;
                 // Expiry (or برگرد already cleared it): one final
                 // repaint so the row leaves / the overlay clears,
                 // then stop. refresh() also fixes the counter.
@@ -78,6 +91,7 @@ public class PendingTimerService extends Service {
         } catch (Exception e) {
             // Never loop on a broken state: the backup alarm chain
             // remains armed and will finalise at expiry.
+            looping = false;
             Log.e(TAG, "pending timer tick failed", e);
             stopSelf();
         }
@@ -103,6 +117,7 @@ public class PendingTimerService extends Service {
 
     @Override
     public void onDestroy() {
+        looping = false;
         handler.removeCallbacks(tick);
         try {
             if (lock != null && lock.isHeld()) lock.release();

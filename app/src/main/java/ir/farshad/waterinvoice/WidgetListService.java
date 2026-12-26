@@ -64,7 +64,7 @@ public class WidgetListService extends RemoteViewsService {
                         JSONObject o = services.optJSONObject(i);
                         if (o == null) continue;
                         if (o.optBoolean("done") != (pass == 1)) continue;
-                        if (!WidgetStore.visibleInWidget(o)) continue;
+                        if (!WidgetStore.visibleInWidget(context, o)) continue;
                         String id = o.optString("id");
                         if (!id.isEmpty() && !seen.add(id)) continue;
                         out.add(o);
@@ -119,16 +119,15 @@ public class WidgetListService extends RemoteViewsService {
             rv.setTextViewText(R.id.row_tick, done ? "✓" : "");
             rv.setInt(R.id.row_tick, "setBackgroundResource",
                     done ? R.drawable.widget_tick_done : R.drawable.widget_tick_empty);
-            // 10s grace: card faded (blur-like) with undo in centre dialog.
-            rv.setTextColor(R.id.row_name,
-                    done ? Color.argb(110, 255, 255, 255) : Color.WHITE);
-            rv.setTextColor(R.id.row_sub,
-                    done ? Color.argb(90, 185, 176, 216) : Color.rgb(185, 176, 216));
+            // Solid colours always (v119): done rows used alpha-faded
+            // text, which read as shadowed/double-printed amounts
+            // under the name during and after the timer. The gold
+            // tick alone marks a service done.
+            rv.setTextColor(R.id.row_name, Color.WHITE);
+            rv.setTextColor(R.id.row_sub, Color.rgb(185, 176, 216));
             if (tier == 2) {
-                rv.setTextColor(R.id.row_price,
-                        done ? Color.argb(110, 232, 200, 122) : Color.rgb(232, 200, 122));
-                rv.setTextColor(R.id.row_share,
-                        done ? Color.argb(90, 185, 176, 216) : Color.rgb(185, 176, 216));
+                rv.setTextColor(R.id.row_price, Color.rgb(232, 200, 122));
+                rv.setTextColor(R.id.row_share, Color.rgb(185, 176, 216));
             }
 
             Intent tick = new Intent();
@@ -165,6 +164,12 @@ public class WidgetListService extends RemoteViewsService {
             // Hide the tick circle and centre zone under the pending
             // frame: the gold tick showed through the timer circle and
             // the centre zone could steal the برگرد tap.
+            // Whole underlying content hidden while pending (v119),
+            // not just blanked texts: a recycled row view can keep
+            // stale text actions, and name/amount ghosted through
+            // as a double print. Set on every bind, both ways.
+            rv.setViewVisibility(R.id.row_content,
+                    pending ? android.view.View.INVISIBLE : android.view.View.VISIBLE);
             rv.setViewVisibility(R.id.row_tick,
                     pending ? android.view.View.INVISIBLE : android.view.View.VISIBLE);
             rv.setViewVisibility(R.id.row_centre,
@@ -178,13 +183,14 @@ public class WidgetListService extends RemoteViewsService {
             // old ring, but its overlay is GONE, so it never shows.
             if (pending) rv.setImageViewBitmap(R.id.row_timer_ring,
                     timerRing(WidgetStore.pendingFraction(o)));
+            // Short texts exactly, every size (v119): the long
+            // sentences were squeezed/clipped, above all narrow.
             rv.setTextViewText(R.id.row_pending_text,
                     "delete".equals(o.optString("pendingAction"))
-                            ? "سرویس در حال حذف کلی می باشد"
-                            : "سرویس در حال حذف شدن از ویجت");
+                            ? "حذف کلی"
+                            : "حذف از ویجت");
             rv.setTextViewTextSize(R.id.row_pending_text,
-                    android.util.TypedValue.COMPLEX_UNIT_SP,
-                    tier == 0 ? 9f : tier == 1 ? 10.5f : 11.5f);
+                    android.util.TypedValue.COMPLEX_UNIT_SP, 13f);
             Intent undo = new Intent();
             undo.putExtra("serviceId", id);
             undo.putExtra("rowAction", "undoPending");
@@ -192,19 +198,19 @@ public class WidgetListService extends RemoteViewsService {
             return rv;
         }
 
-        // Timer ring bitmaps, one per 250ms step (41 frames),
+        // Timer ring bitmaps, one per 125ms step (81 frames),
         // generated once. A generated bitmap is used instead of a
         // ProgressBar/drawable because RemoteViews in the Samsung
         // launcher does not animate or re-level a determinate
         // circular ProgressBar reliably. The arc sweep is the exact
-        // elapsed fraction, repainted every 250ms, so the ring
+        // elapsed fraction, repainted every 125ms, so the ring
         // moves smoothly while the number steps once a second.
         // 96px is the 36dp timer at ~2.7x density; the old 144px
         // bitmap bloated every repaint parcel for no visible gain.
-        private static final Bitmap[] RINGS = new Bitmap[41];
+        private static final Bitmap[] RINGS = new Bitmap[81];
 
         private static Bitmap timerRing(float fraction) {
-            int step = Math.max(0, Math.min(40, Math.round(fraction * 40f)));
+            int step = Math.max(0, Math.min(80, Math.round(fraction * 80f)));
             Bitmap cached = RINGS[step];
             if (cached != null) return cached;
             int size = 96;
@@ -225,7 +231,8 @@ public class WidgetListService extends RemoteViewsService {
             progress.setStrokeWidth(stroke);
             progress.setStrokeCap(Paint.Cap.ROUND);
             progress.setColor(Color.rgb(232, 200, 122));
-            canvas.drawArc(arc, -90f, step * 9f, false, progress);
+            // Sweep is exactly proportional to elapsed 1..10s.
+            canvas.drawArc(arc, -90f, step * 4.5f, false, progress);
             RINGS[step] = bmp;
             return bmp;
         }

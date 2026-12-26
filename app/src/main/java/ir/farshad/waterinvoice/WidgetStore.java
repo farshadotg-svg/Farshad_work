@@ -25,6 +25,8 @@ public final class WidgetStore {
     public static final String PREFS = "farshad_widget";
     public static final String KEY_SERVICES = "farshad_widget_services_v1";
     public static final String KEY_PENDING = "farshad_widget_pending_v1";
+    /** Ids whose hide/delete already finalised (v119 tombstones). */
+    public static final String KEY_REMOVED = "farshad_widget_removed_v1";
     public static final String KEY_GOAL = "daily_goal";
     public static final String KEY_SHARE_PCT = "share_pct";
     public static final String KEY_TIMING_ENABLED = "farshad_widget_timing_enabled";
@@ -241,9 +243,77 @@ public final class WidgetStore {
         return c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
     }
 
-    public static JSONArray services(Context c) {
+    private static JSONArray rawServices(Context c) {
         try { return new JSONArray(prefs(c).getString(KEY_SERVICES, "[]")); }
         catch (Exception e) { return new JSONArray(); }
+    }
+
+    /**
+     * Live widget services. Tombstoned ids (hide/delete already
+     * finalised, v119) are filtered here, at the single read point,
+     * so no stale writer -- a dialog holding an old JSONObject, a
+     * late tap, a re-merge -- can ever bring a removed row back:
+     * find() misses it, upsert() refuses it, the list never sees it.
+     */
+    public static JSONArray services(Context c) {
+        JSONArray raw = rawServices(c);
+        java.util.Set<String> removed = removedIds(c);
+        if (removed.isEmpty()) return raw;
+        JSONArray out = new JSONArray();
+        for (int i = 0; i < raw.length(); i++) {
+            JSONObject o = raw.optJSONObject(i);
+            if (o != null && removed.contains(o.optString("id"))) continue;
+            out.put(raw.opt(i));
+        }
+        return out;
+    }
+
+    private static final long REMOVED_KEEP_MS = 14L * 24 * 3600000L;
+
+    static java.util.Set<String> removedIds(Context c) {
+        java.util.Set<String> out = new java.util.HashSet<>();
+        try {
+            JSONArray a = new JSONArray(prefs(c).getString(KEY_REMOVED, "[]"));
+            long cutoff = System.currentTimeMillis() - REMOVED_KEEP_MS;
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject o = a.optJSONObject(i);
+                if (o == null) continue;
+                if (o.optLong("at", 0) < cutoff) continue; // aged out
+                String id = o.optString("id");
+                if (!id.isEmpty()) out.add(id);
+            }
+        } catch (Exception e) {
+            Log.w(TAG, "removed-ids read failed", e);
+        }
+        return out;
+    }
+
+    static boolean isRemoved(Context c, String id) {
+        return id != null && !id.isEmpty() && removedIds(c).contains(id);
+    }
+
+    /** Record a finalised hide/delete so the row can never return. */
+    static void markRemoved(Context c, String id) {
+        if (id == null || id.isEmpty()) return;
+        try {
+            JSONArray kept = new JSONArray();
+            JSONArray a = new JSONArray(prefs(c).getString(KEY_REMOVED, "[]"));
+            long now = System.currentTimeMillis();
+            long cutoff = now - REMOVED_KEEP_MS;
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject o = a.optJSONObject(i);
+                if (o == null || o.optLong("at", 0) < cutoff) continue;
+                if (id.equals(o.optString("id"))) continue;
+                kept.put(o);
+            }
+            JSONObject entry = new JSONObject();
+            entry.put("id", id);
+            entry.put("at", now);
+            kept.put(entry);
+            prefs(c).edit().putString(KEY_REMOVED, kept.toString()).commit();
+        } catch (Exception e) {
+            Log.e(TAG, "markRemoved failed", e);
+        }
     }
 
     public static void saveServices(Context c, JSONArray a) {
@@ -259,6 +329,18 @@ public final class WidgetStore {
      * need repainting.
      */
     public static void saveServices(Context c, JSONArray a, boolean refresh) {
+        // Strip tombstoned rows on every write too (v119): a caller
+        // holding a pre-removal array must not persist the row back.
+        java.util.Set<String> removed = removedIds(c);
+        if (!removed.isEmpty()) {
+            JSONArray out = new JSONArray();
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject o = a.optJSONObject(i);
+                if (o != null && removed.contains(o.optString("id"))) continue;
+                out.put(a.opt(i));
+            }
+            a = out;
+        }
         // commit(), not apply(): the alarm/receiver that repaints the
         // countdown may run in a fresh process and must see this state.
         prefs(c).edit().putString(KEY_SERVICES, a.toString()).commit();
@@ -293,6 +375,12 @@ public final class WidgetStore {
     }
 
     public static void upsert(Context c, JSONObject item, boolean refresh) {
+        // A finalised hide/delete is final (v119): a stale dialog or
+        // form still holding this item must not re-add it.
+        if (isRemoved(c, item.optString("id"))) {
+            Log.w(TAG, "upsert refused for removed service");
+            return;
+        }
         JSONArray a = services(c);
         boolean replaced = false;
         for (int i = 0; i < a.length(); i++) {
@@ -339,6 +427,9 @@ public final class WidgetStore {
     public static final long PENDING_MS = 10000L;
 
     public static void startPending(Context c, String id, String action) {
+        // An earlier expired pending row finalises first, so it can
+        // neither linger nor be restarted by this tap (v119).
+        finalizeExpiredPending(c);
         JSONObject item = find(c, id);
         if (item == null) return;
         if (isPending(item)) return; // double tap: never restart the 10s
@@ -352,28 +443,38 @@ public final class WidgetStore {
         startTimerService(c);   // primary 250ms Handler engine; the
                                 // caller is the foreground action
                                 // dialog, so this start is allowed
-        // One-off transition: rows + full refresh, so the overlay
-        // paints immediately instead of waiting on the launcher's
-        // coalesced collection rebind. Per-tick repaints stay
-        // notifyRows-only (a full rebuild every 250ms would reset
-        // the list and swallow برگرد taps).
+        // Rows only, never a full widget rebuild (v119): refresh()
+        // rebinds the whole collection, which reset the list,
+        // swallowed برگرد taps and made the widget jump mid-count
+        // (the second-6 jump). The summary does not change when an
+        // overlay appears, so repainting the rows is enough and
+        // paints the overlay immediately.
         notifyRows(c);
-        refresh(c);
     }
 
     public static void cancelPending(Context c, String id) {
         JSONObject item = find(c, id);
         if (item == null) return;
+        // برگرد after the 10s window must NOT resurrect the row
+        // (v119 root cause): if the deadline already passed, the
+        // hide/delete finalises instead of being cancelled. This
+        // fired whenever the launcher still showed the stale
+        // overlay after expiry and the user tapped برگرد.
+        if (WidgetLogic.pendingExpired(item.optString("pendingAction"),
+                item.optLong("pendingUntil", 0), System.currentTimeMillis())) {
+            if (finalizeExpiredPending(c)) refresh(c);
+            else notifyRows(c);
+            return;
+        }
         item.remove("pendingAction");
         item.remove("pendingUntil");
         upsert(c, item, false);
         // Another row may still be counting: keep its engine, else stop.
         if (hasActivePending(c)) schedulePendingTick(c);
         else { cancelPendingTick(c); stopTimerService(c); }
-        // برگرد must feel instant at every size: same one-off
-        // rows + full refresh as startPending, not notify-only.
+        // برگرد is instant at every size via the row repaint alone;
+        // a full rebuild here was what made it feel stuck/jumpy.
         notifyRows(c);
-        refresh(c);
     }
 
     public static boolean isPending(JSONObject o) {
@@ -420,8 +521,15 @@ public final class WidgetStore {
             if (o == null) { changed = true; continue; }
             String action = o.optString("pendingAction");
             long until = o.optLong("pendingUntil", 0);
-            if (!action.isEmpty() && until > 0 && now >= until) {
+            if (isRemoved(c, o.optString("id"))) {
+                changed = true; // duplicate of a finalised row: purge
+                continue;
+            }
+            if (WidgetLogic.pendingExpired(action, until, now)) {
                 changed = true;
+                // Tombstone first: from here the row cannot return,
+                // whatever any stale writer does next (v119).
+                markRemoved(c, o.optString("id"));
                 if ("delete".equals(action) && o.optBoolean("done")
                         && !o.optString("recordId").isEmpty()) {
                     try {
@@ -466,8 +574,9 @@ public final class WidgetStore {
         return pendingAlarmPendingIntent(c, 4002, "farshad://pending-expiry");
     }
 
-    /** Ring repaint step for the service Handler: 4 per second. */
-    static final long PENDING_STEP_MS = 250L;
+    /** Ring repaint step for the service Handler: 8 per second (v119,
+     *  so the ring fills smoothly instead of 9-degree jumps). */
+    static final long PENDING_STEP_MS = 125L;
 
     /** Backup-alarm repaint step: the number steps once a second. */
     private static final long PENDING_ALARM_STEP_MS = 1000L;
@@ -597,6 +706,7 @@ public final class WidgetStore {
     }
 
     public static void remove(Context c, String id) {
+        markRemoved(c, id);
         JSONArray a = services(c), out = new JSONArray();
         for (int i = 0; i < a.length(); i++) {
             JSONObject o = a.optJSONObject(i);
@@ -720,7 +830,8 @@ public final class WidgetStore {
      * row from an earlier day leaves the list; its app record stays.
      * Manual removal is via the centre dialog ("حذف از ویجت").
      */
-    public static boolean visibleInWidget(JSONObject o) {
+    public static boolean visibleInWidget(Context c, JSONObject o) {
+        if (isRemoved(c, o.optString("id"))) return false;
         if (!o.optBoolean("done")) return true;
         if (o.optLong("doneAt", 0) <= 0) return true;
         String date = o.optString("dateIso");
@@ -802,6 +913,15 @@ public final class WidgetStore {
     }
 
     public static void refresh(Context c) {
+        // No full rebuild during a countdown (v119): an app-sync or
+        // goal refresh landing mid-count rebound the collection and
+        // the widget jumped (second 6) / برگرد taps were swallowed.
+        // Repaint the rows only; the caller that finalises expiry
+        // refreshes for real once nothing is pending.
+        if (hasActivePending(c)) {
+            notifyRows(c);
+            return;
+        }
         try {
             AppWidgetManager mgr = AppWidgetManager.getInstance(c);
             int[] ids = mgr.getAppWidgetIds(

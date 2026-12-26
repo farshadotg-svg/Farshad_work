@@ -9,6 +9,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
+import android.graphics.Color;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -33,8 +34,20 @@ public class WidgetActionActivity extends Activity {
         // name, then uniform gold circles with a one-word label
         // under each, order (RTL): ویرایش، پنهان، حذف. (برگرد lives
         // on the card itself during the 10s pending window.)
+        // Pending/expired rows never open this dialog (v119): an
+        // expired one finalises, a counting one is locked.
+        if (WidgetLogic.pendingExpired(item.optString("pendingAction"),
+                item.optLong("pendingUntil", 0), System.currentTimeMillis())) {
+            if (WidgetStore.finalizeExpiredPending(this)) WidgetStore.refresh(this);
+            finish();
+            return;
+        }
+        if (WidgetStore.isPending(item)) { finish(); return; }
+
         LinearLayout card = WidgetUi.card(this);
-        card.addView(WidgetUi.title(this, item.optString("customer")));
+        TextView title = WidgetUi.title(this, item.optString("customer"));
+        title.setTextSize(14.5f);
+        card.addView(title);
 
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
@@ -43,7 +56,7 @@ public class WidgetActionActivity extends Activity {
         LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        rowLp.topMargin = WidgetUi.dp(this, 12);
+        rowLp.topMargin = WidgetUi.dp(this, 14);
         card.addView(row, rowLp);
 
         LinearLayout edit = action(R.drawable.ic_widget_edit, "ویرایش");
@@ -95,22 +108,24 @@ public class WidgetActionActivity extends Activity {
         // on Samsung when the white-glass disc washed it out.
         icon.setImageTintList(ColorStateList.valueOf(WidgetUi.GOLD));
         icon.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-        int pad = WidgetUi.dp(this, 11);
+        int pad = WidgetUi.dp(this, 13);
         icon.setPadding(pad, pad, pad, pad);
         icon.setBackground(WidgetUi.goldCircle(this));
-        int s = WidgetUi.dp(this, 48);
+        int s = WidgetUi.dp(this, 52);
         col.addView(icon, new LinearLayout.LayoutParams(s, s));
 
         TextView t = new TextView(this);
         t.setText(label);
-        t.setTextColor(WidgetUi.GOLD);
-        t.setTextSize(12);
+        // Preview label colour: warm white, not grey, not gold-on-gold.
+        t.setTextColor(Color.rgb(245, 236, 215));
+        t.setTextSize(12.5f);
+        t.setMaxLines(1);
         t.setTypeface(null, android.graphics.Typeface.BOLD);
         t.setGravity(Gravity.CENTER);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = WidgetUi.dp(this, 5);
+        lp.topMargin = WidgetUi.dp(this, 6);
         col.addView(t, lp);
         return col;
     }

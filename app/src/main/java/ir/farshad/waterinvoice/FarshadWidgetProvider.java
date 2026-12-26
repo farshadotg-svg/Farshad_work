@@ -6,6 +6,7 @@ import android.appwidget.AppWidgetProvider;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.PowerManager;
 import android.util.Log;
@@ -54,7 +55,7 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
     private static final int H_BASE = 76;      // padding 20 + header 32
                                                // + counter 18 + slack 6
     private static final int H_SUBTITLE = 15;
-    private static final int H_CARDS = 64;     // incl. marginTop
+    private static final int H_CARDS = 52;     // incl. marginTop (no تومان line, v119)
     private static final int H_GOAL = 29;      // bar + label row + margins
     private static final int H_NEXT = 36;      // incl. marginTop
     private static final int H_ROW = 54;       // 48 card + 6 gap
@@ -97,7 +98,7 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
                 JSONObject o = services.optJSONObject(i);
                 if (o == null) continue;
                 if (o.optBoolean("done") != (pass == 1)) continue;
-                if (!WidgetStore.visibleInWidget(o)) continue;
+                if (!WidgetStore.visibleInWidget(context, o)) continue;
                 String oid = o.optString("id");
                 if (!oid.isEmpty() && !seenIds.add(oid)) continue; // dedupe
                 ordered.add(o);
@@ -127,8 +128,10 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
                 "هدف سهم امروز " + WidgetStore.en(goal) + " تومان");
         rv.setTextViewText(R.id.widget_goal_pct, pct + "%");
         rv.setProgressBar(R.id.widget_goal_bar, 100, pct, false);
+        // No empty «سرویس بعدی: —» row (v119): the section is only
+        // shown when a next service actually exists (see budget loop).
         rv.setTextViewText(R.id.widget_next,
-                next.isEmpty() ? "سرویس بعدی: —" : "سرویس بعدی: " + next);
+                next.isEmpty() ? "" : "سرویس بعدی: " + next);
         // Counter text is set below, once the hidden-row count is known.
 
         // + opens the typing form
@@ -166,23 +169,36 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
         rv.setTextViewText(R.id.widget_title,
                 narrow ? "ویجت فرشاد" : "ویجت هوشمند فرشاد");
         rv.setTextViewTextSize(R.id.widget_title,
-                android.util.TypedValue.COMPLEX_UNIT_SP, narrow ? 13 : 15);
+                android.util.TypedValue.COMPLEX_UNIT_SP, narrow ? 12.5f : 15);
 
         // Rows first: guarantee a target number of tickable rows for the
         // height, then add summary sections only while that target holds.
         // (Summary sections together cost ~2 rows, so they must earn it.)
         int targetRows = heightDp >= 330 ? 3 : heightDp >= 240 ? 2
                 : (narrow && heightDp >= 205) ? 2 : 1;
+        // Narrow stacked tiles cost ~2 rows; guaranteeing 3 rows
+        // there priced the tiles out entirely at normal heights
+        // (v119). Narrow guarantees 2 rows tall, 1 row shorter, so
+        // the centred amounts stay visible and un-squeezed.
+        if (narrow) targetRows = Math.min(targetRows, heightDp >= 300 ? 2 : 1);
         if (ordered.isEmpty()) targetRows = 0;
         boolean showSubtitle = false, showCards = false;
         boolean showGoal = false, showNext = false;
         // Priority order differs by width: in 2x2 the "next service" line
         // is the summary; in wide sizes the money cards + goal are.
+        // Narrow too: money tiles first, then next, then goal --
+        // every section must earn its height against the row target
+        // (v119 removed the narrow override that forced cards+next+
+        // goal visible at any height, squeezing the rows/counter
+        // and leaving the big empty bottom half).
         int[] order = narrow
-                ? new int[]{H_NEXT, H_GOAL, H_CARDS, H_SUBTITLE}
+                ? new int[]{H_CARDS, H_NEXT, H_GOAL, H_SUBTITLE}
                 : new int[]{H_CARDS, H_GOAL, H_NEXT, H_SUBTITLE};
         for (int sectionH : order) {
-            int secH = (sectionH == H_CARDS && narrow) ? 76 : sectionH;
+            // Narrow tiles stack vertically (centred label over
+            // amount, no تومان): two tiles cost ~104dp.
+            int secH = (sectionH == H_CARDS && narrow) ? 104 : sectionH;
+            if (sectionH == H_NEXT && next.isEmpty()) continue;
             // Subtitle only as a caption to the cards in tall sizes; never
             // on its own in a short widget just because it is cheap.
             if (sectionH == H_SUBTITLE && (narrow || medium || !showCards || heightDp < 300)) continue;
@@ -206,12 +222,7 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
                 + (showGoal ? H_GOAL : 0)
                 + (showNext ? H_NEXT : 0);
 
-        if (narrow) {
-            showSubtitle = false;
-            showCards = true;
-            showNext = true;
-            if (goalEnabled) showGoal = true;
-        }
+        if (narrow) showSubtitle = false;
         rv.setViewVisibility(R.id.widget_subtitle,
                 showSubtitle ? View.VISIBLE : View.GONE);
         rv.setViewVisibility(R.id.widget_cards,
@@ -245,6 +256,18 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
         for (JSONObject o : ordered) if (o.optBoolean("done")) doneVisible++;
         rv.setTextViewText(R.id.widget_counter,
                 "\u200F" + doneVisible + " از " + ordered.size() + " سرویس انجام شد\u200F");
+
+        // Counter directly under the cards, no empty bottom half
+        // (v119): the list is exactly as tall as its rows (capped
+        // at the space left, extra rows scroll inside). The XML no
+        // longer gives it layout_weight, which stretched it to the
+        // widget bottom and pinned the counter there.
+        if (Build.VERSION.SDK_INT >= 31) {
+            int available = heightDp - usedFinal - 6; // list marginTop
+            rv.setViewLayoutHeight(R.id.widget_list,
+                    WidgetLogic.listHeightDp(ordered.size(), H_ROW, available),
+                    android.util.TypedValue.COMPLEX_UNIT_DIP);
+        }
 
         mgr.updateAppWidget(widgetId, rv);
       } catch (Exception e) {
@@ -317,7 +340,20 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
         }
 
         if ("undoPending".equals(action)) {
+            // cancelPending itself refuses to resurrect an expired
+            // row; it finalises instead (v119).
             WidgetStore.cancelPending(context, id);
+            return;
+        }
+        if (WidgetLogic.pendingExpired(item.optString("pendingAction"),
+                item.optLong("pendingUntil", 0), System.currentTimeMillis())) {
+            // Stale row tapped after its window: finalise, never act
+            // on it as if it were a normal service again.
+            if (WidgetStore.finalizeExpiredPending(context)) {
+                WidgetStore.refresh(context);
+            } else {
+                WidgetStore.notifyRows(context);
+            }
             return;
         }
         if (WidgetStore.isPending(item)) return; // counting down: locked

@@ -59,26 +59,26 @@
             android:padding="6dp">
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:gravity="center"
+                android:maxLines="1"
                 android:text="کارکرد امروز"
+                android:textAlignment="center"
                 android:textColor="#B9B0D8"
                 android:textSize="11sp" />
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:gravity="center"
+                android:maxLines="1"
                 android:text="2,400,000"
+                android:textAlignment="center"
                 android:textColor="#E8C87A"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="تومان"
-                android:textColor="#B9B0D8"
-                android:textSize="10sp" />
         </LinearLayout>
 
         <LinearLayout
@@ -91,26 +91,26 @@
             android:padding="6dp">
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:gravity="center"
+                android:maxLines="1"
                 android:text="سهم یک‌سوم تو"
+                android:textAlignment="center"
                 android:textColor="#B9B0D8"
                 android:textSize="11sp" />
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
                 android:layout_height="wrap_content"
+                android:gravity="center"
+                android:maxLines="1"
                 android:text="800,000"
+                android:textAlignment="center"
                 android:textColor="#E8C87A"
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="تومان"
-                android:textColor="#B9B0D8"
-                android:textSize="10sp" />
         </LinearLayout>
     </LinearLayout>
 
