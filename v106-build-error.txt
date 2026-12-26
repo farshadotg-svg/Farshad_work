@@ -1,4 +1,5 @@
 
+/home/runner/work/Farshad_work/Farshad_work/app/src/main/java/ir/farshad/waterinvoice/WidgetFormActivity.java:148: error: cannot infer type arguments for ArrayAdapter<T>
 org.gradle.internal.exceptions.LocationAwareException: Execution failed for task ':app:compileDebugJavaWithJavac'.
 	at org.gradle.initialization.exception.DefaultExceptionAnalyser.transform(DefaultExceptionAnalyser.java:93)
 	at org.gradle.initialization.exception.DefaultExceptionAnalyser.collectFailures(DefaultExceptionAnalyser.java:59)
@@ -127,17 +128,8 @@ Caused by: org.gradle.api.tasks.TaskExecutionException: Execution failed for tas
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.execute(DefaultPlanExecutor.java:463)
 	at org.gradle.execution.plan.DefaultPlanExecutor$ExecutorWorker.run(DefaultPlanExecutor.java:380)
 	... 2 more
-Caused by: java.lang.IllegalArgumentException: error: invalid flag: -Xstdout
-	at jdk.compiler/com.sun.tools.javac.main.Arguments.reportDiag(Arguments.java:889)
-	at jdk.compiler/com.sun.tools.javac.main.Arguments.doProcessArgs(Arguments.java:395)
-	at jdk.compiler/com.sun.tools.javac.main.Arguments.processArgs(Arguments.java:347)
-	at jdk.compiler/com.sun.tools.javac.main.Arguments.init(Arguments.java:246)
-	at jdk.compiler/com.sun.tools.javac.api.JavacTool.getTask(JavacTool.java:191)
-	at jdk.compiler/com.sun.tools.javac.api.JavacTool.getTask(JavacTool.java:119)
-	at jdk.compiler/com.sun.tools.javac.api.JavacTool.getTask(JavacTool.java:68)
-	at org.gradle.api.internal.tasks.compile.JdkTools$DefaultIncrementalAwareCompiler.getTask(JdkTools.java:139)
-	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.createCompileTask(JdkJavaCompiler.java:79)
-	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:58)
+Caused by: org.gradle.api.internal.tasks.compile.CompilationFailedException: Compilation failed; see the compiler error output for details.
+	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:61)
 	at org.gradle.api.internal.tasks.compile.JdkJavaCompiler.execute(JdkJavaCompiler.java:41)
 	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.delegateAndHandleErrors(NormalizingJavaCompiler.java:98)
 	at org.gradle.api.internal.tasks.compile.NormalizingJavaCompiler.execute(NormalizingJavaCompiler.java:52)
