@@ -48,6 +48,7 @@ public class WidgetListService extends RemoteViewsService {
         private void reload() {
             List<JSONObject> out = new ArrayList<>();
             try {
+                WidgetStore.finalizeExpiredPending(context);
                 WidgetStore.pruneExpired(context);
                 JSONArray services = WidgetStore.services(context);
                 Set<String> seen = new HashSet<>();
@@ -120,6 +121,28 @@ public class WidgetListService extends RemoteViewsService {
             centre.putExtra("serviceId", id);
             centre.putExtra("rowAction", "centre");
             rv.setOnClickFillInIntent(R.id.row_centre, centre);
+
+            // Pending delete/hide: blur frame exactly over the card,
+            // timer right counting 1..10, text centre, برگرد left.
+            boolean pending = WidgetStore.isPending(o);
+            rv.setViewVisibility(R.id.row_pending,
+                    pending ? android.view.View.VISIBLE : android.view.View.GONE);
+            if (pending) {
+                rv.setTextViewText(R.id.row_timer,
+                        String.valueOf(WidgetStore.pendingCount(o)));
+                rv.setTextViewText(R.id.row_pending_text,
+                        "delete".equals(o.optString("pendingAction"))
+                                ? "سرویس در حال حذف کلی می باشد"
+                                : "سرویس در حال حذف شدن از ویجت");
+                if (tier == 0) {
+                    rv.setTextViewTextSize(R.id.row_pending_text,
+                            android.util.TypedValue.COMPLEX_UNIT_SP, 9.5f);
+                }
+                Intent undo = new Intent();
+                undo.putExtra("serviceId", id);
+                undo.putExtra("rowAction", "undoPending");
+                rv.setOnClickFillInIntent(R.id.row_undo, undo);
+            }
             return rv;
         }
     }

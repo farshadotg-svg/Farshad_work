@@ -57,19 +57,14 @@ public class WidgetActionActivity extends Activity {
         // Hide from the widget only: the app record stays exactly as
         // registered; nothing is queued to the ledger.
         hide.setOnClickListener(v -> {
-            WidgetStore.remove(this, id);
+            // 10s undo on the card itself; app record stays either way.
+            WidgetStore.startPending(this, id, "hide");
             finish();
         });
         delete.setOnClickListener(v -> {
-            if (item.optBoolean("done") && !item.optString("recordId").isEmpty()) {
-                try {
-                    JSONObject op = new JSONObject();
-                    op.put("type", "remove");
-                    op.put("recordId", item.optString("recordId"));
-                    WidgetStore.queuePending(this, op);
-                } catch (Exception ignored) {}
-            }
-            WidgetStore.remove(this, id);
+            // Deferred: the ledger record is removed only after the 10s
+            // undo window on the card runs out.
+            WidgetStore.startPending(this, id, "delete");
             finish();
         });
 

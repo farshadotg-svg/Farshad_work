@@ -1,5 +1,7 @@
 package ir.farshad.waterinvoice;
 
+import android.app.AlarmManager;
+import android.app.PendingIntent;
 import android.appwidget.AppWidgetManager;
 import android.content.ComponentName;
 import android.content.Context;
@@ -62,6 +64,99 @@ public final class WidgetStore {
         }
         if (!replaced) a.put(item);
         saveServices(c, a);
+    }
+
+
+    // ---- Pending delete/hide with 10s undo (model 2 v7, approved) ----
+    // The service stays in the list with pendingAction/pendingUntil; the
+    // row renders the blur frame over the card. Nothing is removed (and
+    // no ledger op is queued) until the 10 seconds run out, so برگرد
+    // restores the exact previous state for both delete and hide.
+
+    public static void startPending(Context c, String id, String action) {
+        JSONObject item = find(c, id);
+        if (item == null) return;
+        try {
+            item.put("pendingAction", action);
+            item.put("pendingUntil", System.currentTimeMillis() + 10000L);
+        } catch (Exception ignored) {}
+        upsert(c, item);
+        schedulePendingTick(c);
+    }
+
+    public static void cancelPending(Context c, String id) {
+        JSONObject item = find(c, id);
+        if (item == null) return;
+        item.remove("pendingAction");
+        item.remove("pendingUntil");
+        upsert(c, item);
+    }
+
+    public static boolean isPending(JSONObject o) {
+        return o != null && !o.optString("pendingAction").isEmpty()
+                && o.optLong("pendingUntil", 0) > System.currentTimeMillis();
+    }
+
+    /** Seconds shown in the timer circle: 1..10 counting up. */
+    public static int pendingCount(JSONObject o) {
+        long left = o.optLong("pendingUntil", 0) - System.currentTimeMillis();
+        int elapsed = 10 - (int) Math.ceil(left / 1000.0);
+        return Math.max(1, Math.min(10, elapsed + 1));
+    }
+
+    public static boolean hasPending(Context c) {
+        JSONArray a = services(c);
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject o = a.optJSONObject(i);
+            if (o != null && !o.optString("pendingAction").isEmpty()) return true;
+        }
+        return false;
+    }
+
+    /** Finalise every pending row whose 10 seconds are over. */
+    public static void finalizeExpiredPending(Context c) {
+        long now = System.currentTimeMillis();
+        JSONArray a = services(c), out = new JSONArray();
+        boolean changed = false;
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject o = a.optJSONObject(i);
+            if (o == null) { changed = true; continue; }
+            String action = o.optString("pendingAction");
+            long until = o.optLong("pendingUntil", 0);
+            if (!action.isEmpty() && until > 0 && now >= until) {
+                changed = true;
+                if ("delete".equals(action) && o.optBoolean("done")
+                        && !o.optString("recordId").isEmpty()) {
+                    try {
+                        JSONObject op = new JSONObject();
+                        op.put("type", "remove");
+                        op.put("recordId", o.optString("recordId"));
+                        queuePending(c, op);
+                    } catch (Exception ignored) {}
+                }
+                continue; // row leaves the widget (hide: app record stays)
+            }
+            out.put(o);
+        }
+        if (changed) saveServices(c, out);
+    }
+
+    /** Wake the provider every second while a pending row counts. */
+    public static void schedulePendingTick(Context c) {
+        if (!hasPending(c)) return;
+        AlarmManager am = (AlarmManager) c.getSystemService(Context.ALARM_SERVICE);
+        if (am == null) return;
+        Intent i = new Intent(c, FarshadWidgetProvider.class);
+        i.setAction(FarshadWidgetProvider.ACTION_EXPIRE);
+        PendingIntent pi = PendingIntent.getBroadcast(c, 4001, i,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        long at = System.currentTimeMillis() + 1000L;
+        try {
+            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pi);
+        } catch (Exception e) {
+            try { am.set(AlarmManager.RTC_WAKEUP, at, pi); }
+            catch (Exception ignored) {}
+        }
     }
 
     public static void remove(Context c, String id) {

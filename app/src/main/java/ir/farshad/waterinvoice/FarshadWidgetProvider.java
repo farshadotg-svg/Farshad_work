@@ -70,6 +70,7 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
     static void updateOne(Context context, AppWidgetManager mgr, int widgetId) {
         RemoteViews rv = new RemoteViews(context.getPackageName(), R.layout.widget_farshad);
 
+        WidgetStore.finalizeExpiredPending(context);
         WidgetStore.pruneExpired(context);
         JSONArray services = WidgetStore.services(context);
         String today = WidgetStore.todayIso();
@@ -309,7 +310,9 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
     public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
         if (ACTION_EXPIRE.equals(intent.getAction())) {
+            WidgetStore.finalizeExpiredPending(context);
             WidgetStore.refresh(context);
+            WidgetStore.schedulePendingTick(context);
             return;
         }
         if (!ACTION_TICK.equals(intent.getAction())) return;
@@ -319,6 +322,11 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
         JSONObject item = WidgetStore.find(context, id);
         if (item == null) return;
 
+        if ("undoPending".equals(action)) {
+            WidgetStore.cancelPending(context, id);
+            return;
+        }
+        if (WidgetStore.isPending(item)) return; // counting down: locked
         if ("centre".equals(action)) {
             Intent i = new Intent(context, WidgetActionActivity.class);
             i.putExtra("serviceId", id);
