@@ -70,6 +70,7 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
     static void updateOne(Context context, AppWidgetManager mgr, int widgetId) {
         RemoteViews rv = new RemoteViews(context.getPackageName(), R.layout.widget_farshad);
 
+        WidgetStore.pruneExpired(context);
         JSONArray services = WidgetStore.services(context);
         String today = WidgetStore.todayIso();
         long gross = 0;

@@ -226,6 +226,7 @@ public class WidgetFormActivity extends Activity {
                 item.put("id", "s" + System.currentTimeMillis());
                 item.put("done", false);
                 item.put("recordId", "");
+                item.put("addedAt", System.currentTimeMillis());
             }
             item.put("customer", name);
             item.put("source", SOURCES[source.getSelectedItemPosition()]);

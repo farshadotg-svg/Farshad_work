@@ -1,6 +1,5 @@
 package ir.farshad.waterinvoice;
 
-import android.app.Activity;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -39,7 +38,6 @@ import androidx.credentials.GetCredentialRequest;
 import androidx.credentials.GetCredentialResponse;
 import androidx.credentials.exceptions.GetCredentialException;
 
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption;
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption;
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential;
 import com.google.firebase.auth.AuthCredential;
@@ -187,6 +185,7 @@ public class MainActivity extends FragmentActivity {
             " else if(s==='1/4')pct=25;else if(s==='1/2')pct=50;}catch(e){}" +
             "if(AndroidBridge.setWidgetState)AndroidBridge.setWidgetState(goal||0,pct);" +
             "if(AndroidBridge.setDailyGoalEnabled)AndroidBridge.setDailyGoalEnabled(!(typeof featDailyGoalOn==='function')||featDailyGoalOn());" +
+            "if(AndroidBridge.setWidgetTiming&&typeof widgetTimingOn==='function')AndroidBridge.setWidgetTiming(widgetTimingOn(),widgetTimingHours());" +
             "}catch(e){}})();";
         webView.post(() -> webView.evaluateJavascript(script, null));
     }
@@ -920,6 +919,10 @@ public class MainActivity extends FragmentActivity {
                     .putBoolean("farshad_goal_enabled", enabled)
                     .apply();
             WidgetStore.refresh(MainActivity.this);
+        }
+
+        @JavascriptInterface public void setWidgetTiming(boolean enabled, int hours) {
+            WidgetStore.setTiming(MainActivity.this, enabled, hours);
         }
 
         @JavascriptInterface public void setInvoicePickerMode(String mode) {

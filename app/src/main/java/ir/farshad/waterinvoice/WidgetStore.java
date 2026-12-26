@@ -21,6 +21,8 @@ public final class WidgetStore {
     public static final String KEY_PENDING = "farshad_widget_pending_v1";
     public static final String KEY_GOAL = "daily_goal";
     public static final String KEY_SHARE_PCT = "share_pct";
+    public static final String KEY_TIMING_ENABLED = "farshad_widget_timing_enabled";
+    public static final String KEY_TIMING_HOURS = "farshad_widget_timing_hours";
 
     private WidgetStore() {}
 
@@ -112,6 +114,54 @@ public final class WidgetStore {
         if (Math.abs(pct - 25.0) < 0.01) return Math.round(amount / 4.0);
         if (Math.abs(pct - 50.0) < 0.01) return Math.round(amount / 2.0);
         return Math.round(amount * pct / 100.0);
+    }
+
+    public static boolean timingEnabled(Context c) {
+        return prefs(c).getBoolean(KEY_TIMING_ENABLED, false);
+    }
+
+    public static int timingHours(Context c) {
+        int h = prefs(c).getInt(KEY_TIMING_HOURS, 24);
+        return (h == 12 || h == 24 || h == 48 || h == 72) ? h : 24;
+    }
+
+    /** Save timing choice; stamp legacy rows so they are not deleted at once. */
+    public static void setTiming(Context c, boolean enabled, int hours) {
+        int h = (hours == 12 || hours == 24 || hours == 48 || hours == 72) ? hours : 24;
+        prefs(c).edit().putBoolean(KEY_TIMING_ENABLED, enabled)
+                .putInt(KEY_TIMING_HOURS, h).apply();
+        if (enabled) {
+            JSONArray a = services(c);
+            long now = System.currentTimeMillis();
+            boolean changed = false;
+            for (int i = 0; i < a.length(); i++) {
+                JSONObject o = a.optJSONObject(i);
+                if (o != null && o.optLong("addedAt", 0) <= 0) {
+                    try { o.put("addedAt", now); changed = true; }
+                    catch (Exception ignored) {}
+                }
+            }
+            if (changed) prefs(c).edit().putString(KEY_SERVICES, a.toString()).apply();
+        }
+        pruneExpired(c);
+        refresh(c);
+    }
+
+    /** Remove widget rows older than the chosen timing; app records untouched. */
+    public static void pruneExpired(Context c) {
+        if (!timingEnabled(c)) return;
+        long limit = timingHours(c) * 3600000L;
+        long now = System.currentTimeMillis();
+        JSONArray a = services(c), out = new JSONArray();
+        boolean changed = false;
+        for (int i = 0; i < a.length(); i++) {
+            JSONObject o = a.optJSONObject(i);
+            if (o == null) { changed = true; continue; }
+            long added = o.optLong("addedAt", 0);
+            if (added > 0 && now - added >= limit) { changed = true; continue; }
+            out.put(o);
+        }
+        if (changed) prefs(c).edit().putString(KEY_SERVICES, out.toString()).apply();
     }
 
     /** Done rows stay visible (faded, undoable) for 10s, then leave widget. */

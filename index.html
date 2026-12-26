@@ -1727,9 +1727,6 @@ body:not(.light) nav.tabs.aino-nav .tab.active,body:not(.light) button.primary,b
   border:1px solid #f5dfa9 !important; box-shadow:0 7px 20px #c69b4b35 !important;
 }
 body:not(.light) .aino-nav{background:#0d1d2e !important; border:1px solid #52677d !important}
-body:not(.light) .aino-nav svg,body:not(.light) .tab svg{
-  color:#e8c77f !important; stroke:currentColor !important;
-}
 body:not(.light) .fs-select-menu,body:not(.light) .customer-suggestions{
   background:linear-gradient(155deg,#172d43,#0b1929) !important; color:#f2f4f5 !important; border:1px solid #718096 !important;
   box-shadow:0 12px 30px #0009 !important;
@@ -3433,6 +3430,8 @@ body.light #page-home .today-summary .ts-stat b.ts-red{color:#b3372a}
 <p class="set-gsub">هر قابلیت را خواستی روشن یا خاموش کن.</p>
 <div class="set-row"><span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><div class="set-txt"><b>خلاصه امروز</b><small>خلاصه کار امروز در خانه</small></div><button aria-label="خلاصه امروز" class="set-sw" id="setFeatTodaySummary" onclick="toggleFeature('todaySummary')" type="button"></button></div>
 <div class="set-row"><span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/></svg></span><div class="set-txt"><b>هدف روزانه</b><small>نمایش هدف روزانه در خانه و ویجت</small></div><button aria-label="هدف روزانه" class="set-sw" id="setFeatDailyGoal" onclick="toggleFeature('dailyGoal')" type="button"></button></div>
+<div class="set-row"><span class="set-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></svg></span><div class="set-txt"><b>زمان‌بندی ویجت</b><small>پاک شدن خودکار سرویس از ویجت</small></div><button aria-label="زمان‌بندی ویجت" class="set-sw" id="setWidgetTiming" onclick="toggleWidgetTiming()" type="button"></button></div>
+<div class="set-seg" id="setSegWidgetTiming"><button data-v="12" onclick="setWidgetTimingHours(12)" type="button"><b>12 ساعت</b></button><button data-v="24" onclick="setWidgetTimingHours(24)" type="button"><b>24 ساعت</b></button><button data-v="48" onclick="setWidgetTimingHours(48)" type="button"><b>48 ساعت</b></button><button data-v="72" onclick="setWidgetTimingHours(72)" type="button"><b>72 ساعت</b></button></div>
 </div>
 
 <div class="set-card">
@@ -3603,7 +3602,7 @@ function updatePreview(){let n=Number($('count').value||1),p=num($('price').valu
 /* ۵-۳۰) تنظیمات برنامه — ۲۰۲۶-۱۲-۱۱.
    همه تنظیمات در localStorage ذخیره می‌شوند. پیش‌فرض هر تنظیم دقیقاً رفتار فعلی برنامه است،
    پس تا وقتی تنظیمی عوض نشده هیچ چیز تغییر نمی‌کند. */
-const FARSHAD_SETTINGS={share:'farshad_share_v1',showShare:'farshad_show_share_v1',invoicePhone:'farshad_invoice_phone_v1',defaultPrice:'farshad_default_price_v1',defaultSource:'farshad_default_source_v1',defaultCount:'farshad_default_count_v1',defaultPaid:'farshad_default_paid_v1',dailyGoal:'farshad_daily_goal_v1',stars:'farshad_stars_v1',fontLarge:'farshad_font_large_v1',smart:'farshad_smart_v1',canon:'farshad_canon_v1',autoCat:'farshad_autocat_v1',privacy:'farshad_privacy_v1',autoSync:'farshad_autosync_v1',featTodaySummary:'farshad_feat_today_summary_v1',featDailyGoal:'farshad_feat_daily_goal_v1'};
+const FARSHAD_SETTINGS={share:'farshad_share_v1',showShare:'farshad_show_share_v1',invoicePhone:'farshad_invoice_phone_v1',defaultPrice:'farshad_default_price_v1',defaultSource:'farshad_default_source_v1',defaultCount:'farshad_default_count_v1',defaultPaid:'farshad_default_paid_v1',dailyGoal:'farshad_daily_goal_v1',stars:'farshad_stars_v1',fontLarge:'farshad_font_large_v1',smart:'farshad_smart_v1',canon:'farshad_canon_v1',autoCat:'farshad_autocat_v1',privacy:'farshad_privacy_v1',autoSync:'farshad_autosync_v1',featTodaySummary:'farshad_feat_today_summary_v1',featDailyGoal:'farshad_feat_daily_goal_v1',widgetTiming:'farshad_widget_timing_v1',widgetTimingHours:'farshad_widget_timing_hours_v1'};
 function getSetting(key,def){try{const v=localStorage.getItem(key);return v===null||v===undefined?def:v}catch(e){return def}}
 function setSetting(key,val){try{localStorage.setItem(key,val)}catch(e){}}
 function shareSetting(){return String(getSetting(FARSHAD_SETTINGS.share,'1/3')||'1/3')}
@@ -3623,6 +3622,11 @@ function autoCatOn(){return getSetting(FARSHAD_SETTINGS.autoCat,'1')==='1'}
 function privacyOn(){return getSetting(FARSHAD_SETTINGS.privacy,'0')==='1'}
 function featTodaySummaryOn(){return getSetting(FARSHAD_SETTINGS.featTodaySummary,'1')==='1'}
 function featDailyGoalOn(){return getSetting(FARSHAD_SETTINGS.featDailyGoal,'1')==='1'}
+function widgetTimingOn(){return getSetting(FARSHAD_SETTINGS.widgetTiming,'0')==='1'}
+function widgetTimingHours(){const h=Number(getSetting(FARSHAD_SETTINGS.widgetTimingHours,'24'));return [12,24,48,72].includes(h)?h:24}
+function notifyWidgetTiming(){const key=(widgetTimingOn()?'1':'0')+':'+widgetTimingHours();if(window.__farshadWidgetTimingNotified===key)return;window.__farshadWidgetTimingNotified=key;try{if(window.AndroidBridge&&typeof window.AndroidBridge.setWidgetTiming==='function')window.AndroidBridge.setWidgetTiming(widgetTimingOn(),widgetTimingHours())}catch(e){}}
+function toggleWidgetTiming(){setSetting(FARSHAD_SETTINGS.widgetTiming,widgetTimingOn()?'0':'1');setToggleOn('setWidgetTiming',widgetTimingOn());notifyWidgetTiming()}
+function setWidgetTimingHours(h){if(![12,24,48,72].includes(h))return;setSetting(FARSHAD_SETTINGS.widgetTimingHours,String(h));setSegOn('setSegWidgetTiming',String(h));notifyWidgetTiming()}
 function notifyDailyGoalWidget(on){window.__farshadDailyGoalEnabled=!!on;if(window.__farshadDailyGoalNotified===!!on)return;window.__farshadDailyGoalNotified=!!on;try{if(window.AndroidBridge&&typeof window.AndroidBridge.setDailyGoalEnabled==='function')window.AndroidBridge.setDailyGoalEnabled(!!on)}catch(e){}}
 function autoSyncOn(){return getSetting(FARSHAD_SETTINGS.autoSync,'1')==='1'}
 function updateAutoSyncSettingUI(signedIn){const btn=document.getElementById('setAutoSync');if(!btn)return;const row=btn.closest('.set-row'),small=row?row.querySelector('small'):null;const isIn=typeof signedIn==='boolean'?signedIn:!!window.cloudSignedIn;const on=isIn&&autoSyncOn();btn.disabled=!isIn;btn.classList.toggle('on',on);btn.setAttribute('aria-pressed',String(on));if(small){small.classList.add('autosync-note');small.textContent=isIn?(autoSyncOn()?'وارد شده‌ای؛ هر ۲۴ ساعت با حساب گوگل همگام می‌شود.':'وارد شده‌ای؛ همگام‌سازی خودکار خاموش است.'):'حساب گوگل وارد نشده؛ اول از بخش اتصال گوگل وارد شو.'}}
@@ -3644,7 +3648,7 @@ function saveInvoicePhone(el){setSetting(FARSHAD_SETTINGS.invoicePhone,String(el
 
 function saveCustomPct(el){const p=Math.min(100,Math.max(1,Number(el.value)||40));el.value=p;setSetting(FARSHAD_SETTINGS.share,'pct:'+p);render()}
 function loadSettingsPage(){
-  setToggleOn('setStars',starsOn());setToggleOn('setShowShare',showShare());setToggleOn('setSmart',smartOn());setToggleOn('setCanon',canonOn());setToggleOn('setAutoCat',autoCatOn());setToggleOn('setPrivacy',privacyOn());setToggleOn('setFeatTodaySummary',featTodaySummaryOn());setToggleOn('setFeatDailyGoal',featDailyGoalOn());updateAutoSyncSettingUI();
+  setToggleOn('setStars',starsOn());setToggleOn('setShowShare',showShare());setToggleOn('setSmart',smartOn());setToggleOn('setCanon',canonOn());setToggleOn('setAutoCat',autoCatOn());setToggleOn('setPrivacy',privacyOn());setToggleOn('setFeatTodaySummary',featTodaySummaryOn());setToggleOn('setFeatDailyGoal',featDailyGoalOn());setToggleOn('setWidgetTiming',widgetTimingOn());setSegOn('setSegWidgetTiming',String(widgetTimingHours()));notifyWidgetTiming();updateAutoSyncSettingUI();
   setSegOn('setSegFont',fontLargeOn()?'large':'normal');setSegOn('setSegCount',String(defaultCountVal()));setSegOn('setSegPaid',defaultPaidVal()?'paid':'unpaid');
   const sh=shareSetting();const sv=sh.indexOf('pct:')===0?'custom':sh;setSegOn('setSegShare',sv);
   const cp=document.getElementById('setCustomPct');if(cp)cp.style.display=sv==='custom'?'flex':'none';
@@ -4335,7 +4339,6 @@ function applyTheme(mode){
  const status=document.getElementById('themeSettingsStatus');if(status)status.textContent='حالت فعال: '+(light?'تم روز':'تم شب');
 }
 window.setAppThemeMode=function(mode){if(mode!=='light'&&mode!=='dark')return;try{localStorage.setItem('water-accounting-theme-mode',mode)}catch(e){}const root=document.documentElement;root.classList.add('theme-switching');applyTheme(mode);void document.body.offsetHeight;requestAnimationFrame(()=>{requestAnimationFrame(()=>root.classList.remove('theme-switching'))})};
-window.setAppThemePalette=function(){return};
 (function setupTheme(){let mode='light';try{const saved=localStorage.getItem('water-accounting-theme-mode');if(saved==='dark'||saved==='light')mode=saved;else{mode='light';localStorage.setItem('water-accounting-theme-mode',mode)}localStorage.removeItem('water-accounting-theme-palette');localStorage.removeItem('water-accounting-theme')}catch(e){}applyTheme(mode);document.addEventListener('click',e=>{const b=e.target&&e.target.closest?e.target.closest('#themeToggle'):null;if(!b)return;window.setAppThemeMode(document.body.classList.contains('light')?'dark':'light')});document.documentElement.classList.add('app-ready')})();
 // init() is started after all application scripts are parsed.
 // همگام‌سازی ابری: داده‌ها و عکس‌ها به قطعات کوچک Firestore می‌روند.

@@ -48,6 +48,7 @@ public class WidgetListService extends RemoteViewsService {
         private void reload() {
             List<JSONObject> out = new ArrayList<>();
             try {
+                WidgetStore.pruneExpired(context);
                 JSONArray services = WidgetStore.services(context);
                 Set<String> seen = new HashSet<>();
                 for (int pass = 0; pass < 2; pass++) {
