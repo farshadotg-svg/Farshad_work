@@ -68,6 +68,15 @@ public class WidgetFormActivity extends Activity {
         if (sources.length == 0) sources = WidgetStore.DEFAULT_SOURCES.clone();
 
         LinearLayout card = WidgetUi.card(this);
+        // Model 1 glass (v122, style only): dark-purple gradient
+        // #241B3D -> #171126 with a thin gold frame.
+        GradientDrawable cardBg = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{Color.rgb(36, 27, 61), Color.rgb(23, 17, 38)});
+        cardBg.setCornerRadius(WidgetUi.dp(this, 22));
+        cardBg.setStroke(Math.max(1, WidgetUi.dp(this, 1)),
+                Color.argb(170, 232, 200, 122));
+        card.setBackground(cardBg);
 
         LinearLayout head = new LinearLayout(this);
         head.setOrientation(LinearLayout.HORIZONTAL);
@@ -83,21 +92,26 @@ public class WidgetFormActivity extends Activity {
         close.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
         int cpad = WidgetUi.dp(this, 8);
         close.setPadding(cpad, cpad, cpad, cpad);
-        close.setBackground(WidgetUi.glass(this, Color.argb(120, 20, 16, 40), 14));
+        close.setBackground(WidgetUi.goldCircle(this));
         close.setClickable(true);
         int s = WidgetUi.dp(this, 28);
         head.addView(close, new LinearLayout.LayoutParams(s, s));
         close.setOnClickListener(v -> finish());
         card.addView(head);
 
+        label(card, "نام مشتری");
         customer = field(card, "نام مشتری را وارد کنید", false);
+        label(card, "محل آب‌گیری");
         sourceField(card);
+        label(card, "مبلغ");
         price = field(card, "مبلغ را وارد کنید", true);
         // Price digits read left-to-right with thousand separators, but the
         // field itself aligns exactly like the others (start = right in RTL),
         // so the whole form has one clean edge.
         price.setTextDirection(View.TEXT_DIRECTION_LTR);
+        label(card, "روز");
         day = field(card, "روز را بنویس، مثلاً امروز یا فردا", false);
+        label(card, "توضیحات");
         description = field(card, "توضیحات را بنویس", false);
         // Amount lines at the BOTTOM of the form, directly above
         // the افزودن به ویجت button, live (v119; they sat mid-form
@@ -157,15 +171,43 @@ public class WidgetFormActivity extends Activity {
         save.setBackground(WidgetUi.glass(this, Color.rgb(217, 181, 108), 18));
         save.setTextColor(Color.rgb(42, 31, 8));
         save.setTypeface(null, android.graphics.Typeface.BOLD);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+        // Save (solid gold) + cancel (outlined), model 1 glass.
+        LinearLayout buttons = new LinearLayout(this);
+        buttons.setOrientation(LinearLayout.HORIZONTAL);
+        buttons.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, WidgetUi.dp(this, 48));
-        lp.topMargin = WidgetUi.dp(this, 10);
-        card.addView(save, lp);
+        blp.topMargin = WidgetUi.dp(this, 10);
+        card.addView(buttons, blp);
+        buttons.addView(save, new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.MATCH_PARENT, 2f));
         save.setOnClickListener(v -> save(existing));
+        TextView cancel = WidgetUi.glassButton(this, "انصراف", false);
+        cancel.setBackground(WidgetUi.glass(this, Color.TRANSPARENT, 18));
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
+        clp.setMarginStart(WidgetUi.dp(this, 8));
+        buttons.addView(cancel, clp);
+        cancel.setOnClickListener(v -> finish());
 
         // Compact glass card like the app/preview (330dp), not a
         // big flat sheet.
         WidgetUi.wrap(this, card, 330);
+    }
+
+    /** Small gold label above a field (model 1 glass, v122). */
+    private void label(LinearLayout card, String text) {
+        TextView t = new TextView(this);
+        t.setText(text);
+        t.setTextSize(11.5f);
+        t.setTextColor(Color.rgb(207, 198, 232));
+        t.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = WidgetUi.dp(this, 9);
+        lp.setMarginStart(WidgetUi.dp(this, 4));
+        card.addView(t, lp);
     }
 
     private EditText field(LinearLayout card, String hint, boolean numeric) {
@@ -185,7 +227,7 @@ public class WidgetFormActivity extends Activity {
         // Fixed height: every field exactly the same, price included.
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, WidgetUi.dp(this, 42));
-        lp.topMargin = WidgetUi.dp(this, 8);
+        lp.topMargin = WidgetUi.dp(this, 4);
         card.addView(e, lp);
         return e;
     }
@@ -207,7 +249,8 @@ public class WidgetFormActivity extends Activity {
         trigger.setPadding(WidgetUi.dp(this, 14), 0, WidgetUi.dp(this, 10), 0);
         GradientDrawable trigBg = new GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{Color.rgb(28, 34, 66), Color.rgb(20, 25, 54)});
+                new int[]{Color.argb(46, 255, 255, 255),
+                        Color.argb(30, 255, 255, 255)});
         trigBg.setCornerRadius(WidgetUi.dp(this, 14));
         trigBg.setStroke(Math.max(1, WidgetUi.dp(this, 1)),
                 Color.argb(102, 217, 181, 108));
@@ -242,7 +285,7 @@ public class WidgetFormActivity extends Activity {
 
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, WidgetUi.dp(this, 42));
-        lp.topMargin = WidgetUi.dp(this, 8);
+        lp.topMargin = WidgetUi.dp(this, 4);
         card.addView(trigger, lp);
         trigger.setOnClickListener(v -> showSourceMenu());
     }
