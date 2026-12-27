@@ -870,6 +870,37 @@ public final class WidgetStore {
                 return iso(cal);
             }
         }
+        // Smart typed date (v123): «28 دی» / «۲۸دی» / «28دی» for all
+        // 12 Jalali months, Persian/English/Arabic digits, with or
+        // without space/ZWNJ, ي/ك variants. Anchored to a month name
+        // right after a 1-2 digit day, so amounts/names never match.
+        {
+            StringBuilder nb = new StringBuilder();
+            for (char ch : s.toCharArray()) {
+                if (ch >= '\u06F0' && ch <= '\u06F9') nb.append((char) ('0' + (ch - '\u06F0')));
+                else if (ch >= '\u0660' && ch <= '\u0669') nb.append((char) ('0' + (ch - '\u0660')));
+                else if (ch == '\u064A') nb.append('\u06CC');
+                else if (ch == '\u0643') nb.append('\u06A9');
+                else if (ch != '\u200C') nb.append(ch);
+            }
+            String[] months = {"\u0641\u0631\u0648\u0631\u062F\u06CC\u0646","\u0627\u0631\u062F\u06CC\u0628\u0647\u0634\u062A","\u062E\u0631\u062F\u0627\u062F","\u062A\u06CC\u0631","\u0645\u0631\u062F\u0627\u062F","\u0634\u0647\u0631\u06CC\u0648\u0631","\u0645\u0647\u0631","\u0622\u0628\u0627\u0646","\u0622\u0630\u0631","\u062F\u06CC","\u0628\u0647\u0645\u0646","\u0627\u0633\u0641\u0646\u062F"};
+            String flat2 = nb.toString();
+            for (int mi = 0; mi < 12; mi++) {
+                java.util.regex.Matcher mm = java.util.regex.Pattern
+                        .compile("(?<!\\d)(\\d{1,2})\\s*" + months[mi] + "(?!\\d)")
+                        .matcher(flat2);
+                if (mm.find()) {
+                    int jd = Integer.parseInt(mm.group(1));
+                    int jm = mi + 1;
+                    int maxDay = jm <= 6 ? 31 : 30;
+                    if (jd >= 1 && jd <= maxDay) {
+                        int jy = currentJalaliYear(cal);
+                        int[] gg = jalaliToGregorian(jy, jm, jd);
+                        return String.format(Locale.US, "%04d-%02d-%02d", gg[0], gg[1], gg[2]);
+                    }
+                }
+            }
+        }
         // Jalali yyyy/mm/dd typed with English or Persian digits
         String norm = s.replaceAll("[۰-۹]", "0");
         StringBuilder sb = new StringBuilder();
@@ -893,6 +924,25 @@ public final class WidgetStore {
 
     private static String iso(Calendar cal) {
         return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(cal.getTime());
+    }
+
+    private static int currentJalaliYear(Calendar cal) {
+        int gy = cal.get(Calendar.YEAR);
+        int gm = cal.get(Calendar.MONTH) + 1;
+        int gd = cal.get(Calendar.DAY_OF_MONTH);
+        // Gregorian -> Jalali (standard arithmetic conversion).
+        int[] gdm = {0,31,59,90,120,151,181,212,243,273,304,334};
+        int jy = gy <= 1600 ? 0 : 979;
+        gy -= gy <= 1600 ? 621 : 1600;
+        int gy2 = gm > 2 ? gy + 1 : gy;
+        int days = 365 * gy + (gy2 + 3) / 4 - (gy2 + 99) / 100
+                + (gy2 + 399) / 400 - 80 + gd + gdm[gm - 1];
+        jy += 33 * (days / 12053);
+        days %= 12053;
+        jy += 4 * (days / 1461);
+        days %= 1461;
+        if (days > 365) jy += (days - 1) / 365;
+        return jy;
     }
 
     private static int[] jalaliToGregorian(int jy, int jm, int jd) {

@@ -77,6 +77,9 @@ public class WidgetFormActivity extends Activity {
         cardBg.setStroke(Math.max(1, WidgetUi.dp(this, 1)),
                 Color.argb(170, 232, 200, 122));
         card.setBackground(cardBg);
+        // v123 compact: shorter window (Feri: too tall), style unchanged.
+        card.setPadding(WidgetUi.dp(this, 14), WidgetUi.dp(this, 10),
+                WidgetUi.dp(this, 14), WidgetUi.dp(this, 10));
 
         LinearLayout head = new LinearLayout(this);
         head.setOrientation(LinearLayout.HORIZONTAL);
@@ -168,7 +171,7 @@ public class WidgetFormActivity extends Activity {
         TextView save = WidgetUi.glassButton(this,
                 existing == null ? "افزودن به ویجت" : "ذخیره ویرایش", true);
         // Gold button like the app primary actions.
-        save.setBackground(WidgetUi.glass(this, Color.rgb(217, 181, 108), 18));
+        save.setBackground(WidgetUi.glass(this, Color.rgb(242, 201, 76), 13));
         save.setTextColor(Color.rgb(42, 31, 8));
         save.setTypeface(null, android.graphics.Typeface.BOLD);
         // Save (solid gold) + cancel (outlined), model 1 glass.
@@ -176,14 +179,14 @@ public class WidgetFormActivity extends Activity {
         buttons.setOrientation(LinearLayout.HORIZONTAL);
         buttons.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
         LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, WidgetUi.dp(this, 48));
-        blp.topMargin = WidgetUi.dp(this, 10);
+                ViewGroup.LayoutParams.MATCH_PARENT, WidgetUi.dp(this, 42));
+        blp.topMargin = WidgetUi.dp(this, 7);
         card.addView(buttons, blp);
         buttons.addView(save, new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.MATCH_PARENT, 2f));
         save.setOnClickListener(v -> save(existing));
         TextView cancel = WidgetUi.glassButton(this, "انصراف", false);
-        cancel.setBackground(WidgetUi.glass(this, Color.TRANSPARENT, 18));
+        cancel.setBackground(WidgetUi.glass(this, Color.TRANSPARENT, 13));
         LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.MATCH_PARENT, 1f);
         clp.setMarginStart(WidgetUi.dp(this, 8));
@@ -205,7 +208,7 @@ public class WidgetFormActivity extends Activity {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = WidgetUi.dp(this, 9);
+        lp.topMargin = WidgetUi.dp(this, 5);
         lp.setMarginStart(WidgetUi.dp(this, 4));
         card.addView(t, lp);
     }
@@ -214,7 +217,7 @@ public class WidgetFormActivity extends Activity {
         EditText e = new EditText(this);
         e.setHint(hint);
         e.setHintTextColor(Color.argb(150, 255, 255, 255));
-        e.setTextColor(Color.WHITE);
+        e.setTextColor(Color.rgb(243, 233, 200));
         e.setTextSize(13.5f);
         e.setSingleLine(true);
         e.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
@@ -226,8 +229,8 @@ public class WidgetFormActivity extends Activity {
         if (numeric) e.setInputType(InputType.TYPE_CLASS_NUMBER);
         // Fixed height: every field exactly the same, price included.
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, WidgetUi.dp(this, 42));
-        lp.topMargin = WidgetUi.dp(this, 4);
+                ViewGroup.LayoutParams.MATCH_PARENT, WidgetUi.dp(this, 36));
+        lp.topMargin = WidgetUi.dp(this, 3);
         card.addView(e, lp);
         return e;
     }
@@ -284,8 +287,8 @@ public class WidgetFormActivity extends Activity {
         trigger.addView(chevron, new LinearLayout.LayoutParams(cs, cs));
 
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, WidgetUi.dp(this, 42));
-        lp.topMargin = WidgetUi.dp(this, 4);
+                ViewGroup.LayoutParams.MATCH_PARENT, WidgetUi.dp(this, 36));
+        lp.topMargin = WidgetUi.dp(this, 3);
         card.addView(trigger, lp);
         trigger.setOnClickListener(v -> showSourceMenu());
     }
@@ -442,8 +445,8 @@ public class WidgetFormActivity extends Activity {
         summaryBox = new LinearLayout(this);
         summaryBox.setOrientation(LinearLayout.VERTICAL);
         summaryBox.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        summaryBox.setPadding(WidgetUi.dp(this, 12), WidgetUi.dp(this, 7),
-                WidgetUi.dp(this, 12), WidgetUi.dp(this, 7));
+        summaryBox.setPadding(WidgetUi.dp(this, 12), WidgetUi.dp(this, 4),
+                WidgetUi.dp(this, 12), WidgetUi.dp(this, 4));
         summaryBox.setBackground(WidgetUi.glass(this,
                 Color.argb(30, 255, 255, 255), 14));
         // Always visible at the form bottom (v119), zeros until an
@@ -465,7 +468,7 @@ public class WidgetFormActivity extends Activity {
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = WidgetUi.dp(this, 8);
+        lp.topMargin = WidgetUi.dp(this, 5);
         card.addView(summaryBox, lp);
     }
 
@@ -494,7 +497,7 @@ public class WidgetFormActivity extends Activity {
                 ViewGroup.LayoutParams.MATCH_PARENT));
 
         summaryBox.addView(row, new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, WidgetUi.dp(this, 20)));
+                ViewGroup.LayoutParams.MATCH_PARENT, WidgetUi.dp(this, 17)));
         return value;
     }
 

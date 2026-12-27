@@ -238,11 +238,11 @@ public class MainActivity extends FragmentActivity {
                         .create();
                 dialog.setOnShowListener(d -> {
                     android.graphics.drawable.GradientDrawable bg = new android.graphics.drawable.GradientDrawable();
-                    bg.setColor(android.graphics.Color.rgb(23, 27, 37));
+                    bg.setColor(android.graphics.Color.rgb(36, 27, 61));
                     bg.setCornerRadius(24 * getResources().getDisplayMetrics().density);
-                    bg.setStroke((int)(1 * getResources().getDisplayMetrics().density), android.graphics.Color.rgb(65, 72, 88));
+                    bg.setStroke((int)(1 * getResources().getDisplayMetrics().density), android.graphics.Color.argb(170, 232, 200, 122));
                     if (dialog.getWindow() != null) dialog.getWindow().setBackgroundDrawable(bg);
-                    dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setTextColor(android.graphics.Color.rgb(132, 190, 255));
+                    dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setTextColor(android.graphics.Color.rgb(242, 201, 76));
                     dialog.getButton(android.app.AlertDialog.BUTTON_NEGATIVE).setTextColor(android.graphics.Color.rgb(205, 211, 222));
                 });
                 dialog.show();
