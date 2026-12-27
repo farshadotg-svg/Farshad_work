@@ -203,7 +203,7 @@ public class WidgetFormActivity extends Activity {
         TextView t = new TextView(this);
         t.setText(text);
         t.setTextSize(11.5f);
-        t.setTextColor(Color.rgb(207, 198, 232));
+        t.setTextColor(Color.rgb(216, 201, 154));
         t.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -216,8 +216,10 @@ public class WidgetFormActivity extends Activity {
     private EditText field(LinearLayout card, String hint, boolean numeric) {
         EditText e = new EditText(this);
         e.setHint(hint);
-        e.setHintTextColor(Color.argb(150, 255, 255, 255));
-        e.setTextColor(Color.rgb(243, 233, 200));
+        e.setHintTextColor(Color.argb(170, 169, 154, 114));
+        // v124: typed text gold, exactly as approved preview.
+        e.setTextColor(Color.rgb(242, 201, 76));
+        e.setTypeface(null, android.graphics.Typeface.BOLD);
         e.setTextSize(13.5f);
         e.setSingleLine(true);
         e.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
@@ -225,7 +227,7 @@ public class WidgetFormActivity extends Activity {
         e.setTextAlignment(View.TEXT_ALIGNMENT_VIEW_START);
         e.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         e.setPadding(WidgetUi.dp(this, 14), 0, WidgetUi.dp(this, 14), 0);
-        e.setBackground(WidgetUi.glass(this, Color.argb(38, 255, 255, 255), 14));
+        e.setBackground(WidgetUi.glass(this, Color.argb(13, 255, 255, 255), 13));
         if (numeric) e.setInputType(InputType.TYPE_CLASS_NUMBER);
         // Fixed height: every field exactly the same, price included.
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
@@ -252,19 +254,20 @@ public class WidgetFormActivity extends Activity {
         trigger.setPadding(WidgetUi.dp(this, 14), 0, WidgetUi.dp(this, 10), 0);
         GradientDrawable trigBg = new GradientDrawable(
                 GradientDrawable.Orientation.TOP_BOTTOM,
-                new int[]{Color.argb(46, 255, 255, 255),
-                        Color.argb(30, 255, 255, 255)});
-        trigBg.setCornerRadius(WidgetUi.dp(this, 14));
+                new int[]{Color.argb(13, 255, 255, 255),
+                        Color.argb(13, 255, 255, 255)});
+        trigBg.setCornerRadius(WidgetUi.dp(this, 13));
         trigBg.setStroke(Math.max(1, WidgetUi.dp(this, 1)),
-                Color.argb(102, 217, 181, 108));
+                Color.argb(128, 212, 175, 55));
         trigger.setBackground(trigBg);
         trigger.setClickable(true);
         trigger.setFocusable(true);
 
         sourceLabel = new TextView(this);
         sourceLabel.setText(sources[selectedSource]);
-        sourceLabel.setTextColor(Color.rgb(242, 237, 255));
-        sourceLabel.setTextSize(14);
+        sourceLabel.setTextColor(Color.rgb(242, 201, 76));
+        sourceLabel.setTypeface(null, android.graphics.Typeface.BOLD);
+        sourceLabel.setTextSize(13.5f);
         sourceLabel.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         trigger.addView(sourceLabel, new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
@@ -279,9 +282,9 @@ public class WidgetFormActivity extends Activity {
         chevron.setPadding(vpad, vpad, vpad, vpad);
         GradientDrawable ring = new GradientDrawable();
         ring.setShape(GradientDrawable.OVAL);
-        ring.setColor(Color.argb(158, 49, 40, 69));
+        ring.setColor(Color.TRANSPARENT);
         ring.setStroke(Math.max(1, WidgetUi.dp(this, 1)),
-                Color.argb(97, 217, 181, 108));
+                Color.argb(179, 212, 175, 55));
         chevron.setBackground(ring);
         int cs = WidgetUi.dp(this, 22);
         trigger.addView(chevron, new LinearLayout.LayoutParams(cs, cs));
@@ -318,16 +321,17 @@ public class WidgetFormActivity extends Activity {
         int pad = WidgetUi.dp(this, 5);
         menu.setPadding(pad, pad, pad, pad);
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Color.rgb(23, 29, 56));
-        bg.setCornerRadius(WidgetUi.dp(this, 13));
+        // v124: menu in same dark-purple/gold family as form.
+        bg.setColor(Color.rgb(29, 23, 48));
+        bg.setCornerRadius(WidgetUi.dp(this, 15));
         bg.setStroke(Math.max(1, WidgetUi.dp(this, 1)),
-                Color.argb(160, 217, 181, 108));
+                Color.argb(140, 212, 175, 55));
         menu.setBackground(bg);
 
         for (int i = 0; i < sources.length; i++) {
             if (i > 0) {
                 View divider = new View(this);
-                divider.setBackgroundColor(Color.argb(20, 255, 255, 255));
+                divider.setBackgroundColor(Color.argb(64, 212, 175, 55));
                 LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.MATCH_PARENT,
                         Math.max(1, WidgetUi.dp(this, 1)));
@@ -348,7 +352,7 @@ public class WidgetFormActivity extends Activity {
             row.setFocusable(true);
             if (selected) {
                 row.setBackground(WidgetUi.glass(this,
-                        Color.argb(72, 217, 181, 108), 9));
+                        Color.argb(41, 212, 175, 55), 11));
             }
 
             TextView check = new TextView(this);
@@ -367,7 +371,7 @@ public class WidgetFormActivity extends Activity {
             name.setEllipsize(android.text.TextUtils.TruncateAt.END);
             name.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
             name.setTextColor(selected
-                    ? Color.rgb(255, 227, 160) : Color.rgb(242, 245, 249));
+                    ? Color.rgb(242, 201, 76) : Color.rgb(243, 233, 200));
             if (selected) name.setTypeface(null, android.graphics.Typeface.BOLD);
             row.addView(name, new LinearLayout.LayoutParams(
                     0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
@@ -376,7 +380,7 @@ public class WidgetFormActivity extends Activity {
                 TextView costLabel = new TextView(this);
                 costLabel.setText("هزینه آب");
                 costLabel.setTextSize(11);
-                costLabel.setTextColor(Color.argb(190, 185, 176, 216));
+                costLabel.setTextColor(Color.rgb(216, 201, 154));
                 costLabel.setGravity(Gravity.CENTER_VERTICAL);
                 row.addView(costLabel, new LinearLayout.LayoutParams(
                         ViewGroup.LayoutParams.WRAP_CONTENT,
@@ -386,8 +390,8 @@ public class WidgetFormActivity extends Activity {
                 costValue.setText(WidgetStore.en(cost));
                 costValue.setTextDirection(View.TEXT_DIRECTION_LTR);
                 costValue.setTextSize(12);
-                costValue.setTextColor(selected
-                        ? Color.rgb(255, 227, 160) : WidgetUi.GOLD);
+                costValue.setTextColor(Color.rgb(242, 201, 76));
+                costValue.setTypeface(null, android.graphics.Typeface.BOLD);
                 // Fixed-width, right-aligned amount column: every
                 // row's number lines up on the same edge.
                 costValue.setGravity(Gravity.RIGHT | Gravity.CENTER_VERTICAL);
@@ -445,25 +449,32 @@ public class WidgetFormActivity extends Activity {
         summaryBox = new LinearLayout(this);
         summaryBox.setOrientation(LinearLayout.VERTICAL);
         summaryBox.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
-        summaryBox.setPadding(WidgetUi.dp(this, 12), WidgetUi.dp(this, 4),
-                WidgetUi.dp(this, 12), WidgetUi.dp(this, 4));
-        summaryBox.setBackground(WidgetUi.glass(this,
-                Color.argb(30, 255, 255, 255), 14));
+        summaryBox.setPadding(WidgetUi.dp(this, 13), WidgetUi.dp(this, 8),
+                WidgetUi.dp(this, 13), WidgetUi.dp(this, 8));
+        // v124: gold-glass gradient summary, approved preview.
+        GradientDrawable sumBg = new GradientDrawable(
+                GradientDrawable.Orientation.TL_BR,
+                new int[]{Color.argb(36, 212, 175, 55),
+                        Color.argb(10, 255, 255, 255)});
+        sumBg.setCornerRadius(WidgetUi.dp(this, 15));
+        sumBg.setStroke(Math.max(1, WidgetUi.dp(this, 1)),
+                Color.argb(166, 212, 175, 55));
+        summaryBox.setBackground(sumBg);
         // Always visible at the form bottom (v119), zeros until an
         // amount is typed, updating live on amount/source change.
 
-        sumGross = summaryRow("مبلغ کل", Color.WHITE, false);
-        sumCost = summaryRow("هزینه آب", Color.rgb(240, 180, 180), false);
+        sumGross = summaryRow("مبلغ کل", Color.WHITE, true, 12.5f);
+        sumCost = summaryRow("هزینه آب", Color.rgb(255, 157, 157), true, 12.5f);
         View divider = new View(this);
-        divider.setBackgroundColor(Color.argb(46, 232, 200, 122));
+        divider.setBackgroundColor(Color.argb(102, 212, 175, 55));
         LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
                 Math.max(1, WidgetUi.dp(this, 1)));
         dlp.topMargin = WidgetUi.dp(this, 2);
         dlp.bottomMargin = WidgetUi.dp(this, 2);
         summaryBox.addView(divider, dlp);
-        sumNet = summaryRow("مبلغ ثبت در دفتر", WidgetUi.GOLD, true);
-        sumShare = summaryRow("سهم تو", WidgetUi.GOLD, true);
+        sumNet = summaryRow("مبلغ ثبت در دفتر", Color.rgb(242, 201, 76), true, 13f);
+        sumShare = summaryRow("سهم تو", Color.rgb(242, 201, 76), true, 15f);
 
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT,
@@ -472,7 +483,7 @@ public class WidgetFormActivity extends Activity {
         card.addView(summaryBox, lp);
     }
 
-    private TextView summaryRow(String label, int valueColor, boolean bold) {
+    private TextView summaryRow(String label, int valueColor, boolean bold, float valueSize) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
@@ -481,14 +492,14 @@ public class WidgetFormActivity extends Activity {
         TextView name = new TextView(this);
         name.setText(label);
         name.setTextSize(12.5f);
-        name.setTextColor(Color.rgb(207, 198, 232));
+        name.setTextColor(Color.rgb(232, 220, 184));
         name.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
         row.addView(name, new LinearLayout.LayoutParams(
                 0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
 
         TextView value = new TextView(this);
         value.setTextDirection(View.TEXT_DIRECTION_LTR);
-        value.setTextSize(13);
+        value.setTextSize(valueSize);
         value.setTextColor(valueColor);
         if (bold) value.setTypeface(null, android.graphics.Typeface.BOLD);
         value.setGravity(Gravity.LEFT | Gravity.CENTER_VERTICAL);
