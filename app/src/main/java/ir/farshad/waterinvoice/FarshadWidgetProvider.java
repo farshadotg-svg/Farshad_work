@@ -50,7 +50,6 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
     /** Shared-prefs key (in WidgetStore.PREFS) for the daily-goal toggle. */
     public static final String KEY_GOAL_ENABLED = "farshad_goal_enabled";
 
-    private static final int MAX_ROWS = 10;
     // Height budget in dp, matching widget_farshad.xml / widget_row.xml.
     private static final int H_BASE = 76;      // padding 20 + header 32
                                                // + counter 18 + slack 6
@@ -86,7 +85,6 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
         JSONArray services = WidgetStore.services(context);
         String today = WidgetStore.todayIso();
         long gross = 0;
-        int done = 0;
         int doneVisible = 0;
         String next = "";
         // Undone first (stable within each group) so the tickable rows are
@@ -104,13 +102,13 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
                 ordered.add(o);
             }
         }
-        for (int i = 0; i < services.length(); i++) {
-            JSONObject o = services.optJSONObject(i);
-            if (o == null) continue;
+        // Gross/next derive from the same deduped visible rows the
+        // list and counter show, so a duplicated stored row can
+        // never inflate the money tiles or counter differently.
+        for (JSONObject o : ordered) {
             if (o.optBoolean("done")) {
-                done++;
                 if (today.equals(o.optString("dateIso"))) gross += o.optLong("price");
-            } else if (next.isEmpty()) {
+            } else if (next.isEmpty() && !WidgetStore.isPending(o)) {
                 next = o.optString("customer") + " — " + WidgetStore.en(o.optLong("price")) + " تومان";
             }
         }
@@ -205,7 +203,7 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
             if (sectionH == H_GOAL && !goalEnabled) continue;
             int used = H_BASE
                     + (showSubtitle ? H_SUBTITLE : 0)
-                    + (showCards ? H_CARDS : 0)
+                    + (showCards ? (narrow ? 104 : H_CARDS) : 0)
                     + (showGoal ? H_GOAL : 0)
                     + (showNext ? H_NEXT : 0)
                     + secH;
@@ -218,7 +216,7 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
         }
         int usedFinal = H_BASE
                 + (showSubtitle ? H_SUBTITLE : 0)
-                + (showCards ? H_CARDS : 0)
+                + (showCards ? (narrow ? 104 : H_CARDS) : 0)
                 + (showGoal ? H_GOAL : 0)
                 + (showNext ? H_NEXT : 0);
 
@@ -379,11 +377,14 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
     static void tick(Context context, JSONObject item, boolean done) {
         // Idempotent: a stale/double tap must not queue a second op
         // (that re-registered the same service in the ledger).
+        if (item.optString("id").isEmpty()) return;
         JSONObject current = WidgetStore.find(context, item.optString("id"));
-        if (current != null) {
-            if (current.optBoolean("done") == done) return;
-            item = current;
-        }
+        // Stale dialog/row for a service already hidden/deleted:
+        // never queue a ledger op for it (that resurrected records).
+        if (current == null) return;
+        if (WidgetStore.isPending(current)) return;
+        if (current.optBoolean("done") == done) return;
+        item = current;
         // Model 1: registering deducts the source's water cost from
         // the entered gross; price becomes net. Derived from gross
         // every time, so re-tick/edit never deducts twice. Un-tick
@@ -401,6 +402,10 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
             }
         } catch (Exception ignored) {}
         WidgetStore.upsert(context, item);
+        if (item.optString("recordId").isEmpty()) {
+            WidgetStore.refresh(context);
+            return;
+        }
         try {
             JSONObject op = new JSONObject();
             op.put("type", done ? "add" : "remove");

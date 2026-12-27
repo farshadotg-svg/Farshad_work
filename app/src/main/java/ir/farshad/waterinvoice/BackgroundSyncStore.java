@@ -310,23 +310,29 @@ final class BackgroundSyncStore {
     private static JSONArray applyOpToRecords(JSONArray records, JSONObject op)
             throws Exception {
         String recordId = op.optString("recordId", "");
+        if (recordId.isEmpty()) return records;
         JSONArray out = new JSONArray();
         JSONObject existing = null;
+        int existingIx = -1;
         for (int i = 0; i < records.length(); i++) {
             JSONObject r = records.optJSONObject(i);
-            if (r != null && recordId.equals(r.optString("id"))) existing = r;
-            else if (r != null) out.put(r);
+            if (r != null && recordId.equals(r.optString("id"))) {
+                if (existing == null) { existing = r; existingIx = out.length(); }
+            } else if (r != null) out.put(r);
         }
         if (!"remove".equals(op.optString("type"))) {
             long now = System.currentTimeMillis();
-            JSONObject item = new JSONObject();
+            // Start from the existing record so count/ignored/extra
+            // fields survive, exactly like the JS merge.
+            JSONObject item = existing != null
+                    ? new JSONObject(existing.toString()) : new JSONObject();
             item.put("classification", existing != null
                     ? existing.optString("classification", "دسته‌بندی نشده")
                     : "دسته‌بندی نشده");
             item.put("id", recordId);
             item.put("customer", op.optString("customer", ""));
             item.put("phone", existing != null ? existing.optString("phone", "") : "");
-            item.put("count", 1);
+            if (!item.has("count")) item.put("count", 1);
             // price is net of the water cost (model 1); gross and
             // waterCost ride along so the ledger keeps the breakdown.
             item.put("price", op.optLong("price", 0));
@@ -338,14 +344,24 @@ final class BackgroundSyncStore {
             item.put("waterCost", op.has("waterCost") ? op.optLong("waterCost", 0)
                     : existing != null ? existing.optLong("waterCost", 0) : 0);
             item.put("source", op.optString("source", ""));
-            item.put("date", op.optString("dateIso", ""));
+            String opDate = op.optString("dateIso", "");
+            item.put("date", opDate.isEmpty() && existing != null
+                    ? existing.optString("date", "") : opDate);
             item.put("description", op.optString("description", ""));
             item.put("paid", existing != null && existing.optBoolean("paid"));
-            item.put("ignored", false);
+            if (!item.has("ignored")) item.put("ignored", false);
             item.put("createdAt", existing != null
                     ? existing.optLong("createdAt", now) : now);
             item.put("updatedAt", now);
-            out.put(item);
+            if (existingIx >= 0) {
+                JSONArray placed = new JSONArray();
+                for (int i = 0; i < out.length(); i++) {
+                    if (i == existingIx) placed.put(item);
+                    placed.put(out.get(i));
+                }
+                if (existingIx >= out.length()) placed.put(item);
+                out = placed;
+            } else out.put(item);
         }
         return out;
     }

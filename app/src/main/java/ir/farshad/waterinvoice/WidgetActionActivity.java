@@ -20,6 +20,15 @@ public class WidgetActionActivity extends Activity {
     private static final String TAG = "FarshadWidget";
 
     @Override
+    protected void onNewIntent(android.content.Intent intent) {
+        super.onNewIntent(intent);
+        // singleInstance: a second service tap must not reuse the
+        // previous service's dialog.
+        setIntent(intent);
+        recreate();
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         String id = getIntent().getStringExtra("serviceId");

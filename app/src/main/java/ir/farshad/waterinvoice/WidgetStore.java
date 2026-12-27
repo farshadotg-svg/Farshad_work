@@ -273,7 +273,9 @@ public final class WidgetStore {
     static java.util.Set<String> removedIds(Context c) {
         java.util.Set<String> out = new java.util.HashSet<>();
         try {
-            JSONArray a = new JSONArray(prefs(c).getString(KEY_REMOVED, "[]"));
+            String raw = prefs(c).getString(KEY_REMOVED, null);
+            if (raw == null || raw.isEmpty() || "[]".equals(raw)) return out;
+            JSONArray a = new JSONArray(raw);
             long cutoff = System.currentTimeMillis() - REMOVED_KEEP_MS;
             for (int i = 0; i < a.length(); i++) {
                 JSONObject o = a.optJSONObject(i);
@@ -521,10 +523,6 @@ public final class WidgetStore {
             if (o == null) { changed = true; continue; }
             String action = o.optString("pendingAction");
             long until = o.optLong("pendingUntil", 0);
-            if (isRemoved(c, o.optString("id"))) {
-                changed = true; // duplicate of a finalised row: purge
-                continue;
-            }
             if (WidgetLogic.pendingExpired(action, until, now)) {
                 changed = true;
                 // Tombstone first: from here the row cannot return,
@@ -831,11 +829,19 @@ public final class WidgetStore {
      * Manual removal is via the centre dialog ("حذف از ویجت").
      */
     public static boolean visibleInWidget(Context c, JSONObject o) {
-        if (isRemoved(c, o.optString("id"))) return false;
+        // Callers pass rows from services(), which already filters
+        // finalised hide/delete tombstones at the single read point.
+        // Re-parsing the tombstone list for every row on every
+        // 125ms timer repaint was pure overhead.
         if (!o.optBoolean("done")) return true;
         if (o.optLong("doneAt", 0) <= 0) return true;
         String date = o.optString("dateIso");
-        return date.isEmpty() || todayIso().equals(date);
+        if (date.isEmpty() || todayIso().equals(date)) return true;
+        // Ticked today (early for tomorrow / late for yesterday):
+        // keep the row today so it can still be unticked.
+        String doneDay = new SimpleDateFormat("yyyy-MM-dd", Locale.US)
+                .format(new java.util.Date(o.optLong("doneAt", 0)));
+        return todayIso().equals(doneDay);
     }
 
     public static String todayIso() {
@@ -849,12 +855,15 @@ public final class WidgetStore {
         if (s.isEmpty() || s.contains("امروز")) return iso(cal);
         if (s.contains("پس") && s.contains("فردا")) { cal.add(Calendar.DAY_OF_YEAR, 2); return iso(cal); }
         if (s.contains("فردا")) { cal.add(Calendar.DAY_OF_YEAR, 1); return iso(cal); }
-        String[] names = {"شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"};
-        // Calendar: SUNDAY=1..SATURDAY=7 ; Persian week starts Saturday
-        int[] calDays = {Calendar.SATURDAY, Calendar.SUNDAY, Calendar.MONDAY, Calendar.TUESDAY,
-                Calendar.WEDNESDAY, Calendar.THURSDAY, Calendar.FRIDAY};
+        // Longest first: "شنبه" is a substring of یکشنبه/دوشنبه/
+        // سه‌شنبه/چهارشنبه/پنجشنبه, so checking it first resolved
+        // every weekday to Saturday.
+        String[] names = {"چهارشنبه", "پنجشنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "جمعه", "شنبه"};
+        int[] calDays = {Calendar.WEDNESDAY, Calendar.THURSDAY, Calendar.SUNDAY,
+                Calendar.MONDAY, Calendar.TUESDAY, Calendar.FRIDAY, Calendar.SATURDAY};
+        String flat = s.replace(" ", "").replace("‌", "");
         for (int i = 0; i < names.length; i++) {
-            if (s.contains(names[i].replace("‌", "")) || s.contains(names[i])) {
+            if (flat.contains(names[i].replace("‌", ""))) {
                 int diff = (calDays[i] - cal.get(Calendar.DAY_OF_WEEK) + 7) % 7;
                 if (diff == 0) diff = 7;
                 cal.add(Calendar.DAY_OF_YEAR, diff);
@@ -866,6 +875,7 @@ public final class WidgetStore {
         StringBuilder sb = new StringBuilder();
         for (char ch : s.toCharArray()) {
             if (ch >= '۰' && ch <= '۹') sb.append((char) ('0' + (ch - '۰')));
+            else if (ch >= '٠' && ch <= '٩') sb.append((char) ('0' + (ch - '٠')));
             else sb.append(ch);
         }
         norm = sb.toString();
@@ -873,6 +883,8 @@ public final class WidgetStore {
                 .compile("(\\d{4})[/\\-.](\\d{1,2})[/\\-.](\\d{1,2})").matcher(norm);
         if (m.find()) {
             int jy = Integer.parseInt(m.group(1)), jm = Integer.parseInt(m.group(2)), jd = Integer.parseInt(m.group(3));
+            int maxDay = jm >= 1 && jm <= 6 ? 31 : jm >= 7 && jm <= 11 ? 30 : jm == 12 ? 30 : 0;
+            if (jy < 1300 || jy > 1500 || maxDay == 0 || jd < 1 || jd > maxDay) return iso(cal);
             int[] g = jalaliToGregorian(jy, jm, jd);
             return String.format(Locale.US, "%04d-%02d-%02d", g[0], g[1], g[2]);
         }

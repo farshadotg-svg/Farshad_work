@@ -39,6 +39,16 @@ public class WidgetFormActivity extends Activity {
     // widget via AndroidBridge.setWaterSources; defaults match the app.
     private String[] sources = WidgetStore.DEFAULT_SOURCES.clone();
     private String editId = "";
+    private boolean saving = false;
+
+    @Override
+    protected void onNewIntent(android.content.Intent intent) {
+        super.onNewIntent(intent);
+        // singleInstance: a second service tap must not reuse the
+        // previous service's dialog.
+        setIntent(intent);
+        recreate();
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -47,9 +57,15 @@ public class WidgetFormActivity extends Activity {
         editId = getIntent().getStringExtra("serviceId");
         if (editId == null) editId = "";
         JSONObject existing = editId.isEmpty() ? null : WidgetStore.find(this, editId);
-        if (!editId.isEmpty() && existing == null) {
-            Log.w(TAG, "form: edit service not found, opening as add");
+        if (!editId.isEmpty() && (existing == null || WidgetStore.isPending(existing))) {
+            // Never silently turn a stale edit into a duplicate add.
+            Log.w(TAG, "form: edit service gone/pending, closing");
+            android.widget.Toast.makeText(this,
+                    "این سرویس دیگر در ویجت نیست", android.widget.Toast.LENGTH_SHORT).show();
+            finish();
+            return;
         }
+        if (sources.length == 0) sources = WidgetStore.DEFAULT_SOURCES.clone();
 
         LinearLayout card = WidgetUi.card(this);
 
@@ -494,6 +510,8 @@ public class WidgetFormActivity extends Activity {
     }
 
     private void save(JSONObject existing) {
+        if (saving) return; // double-tap must not create a duplicate
+        saving = true;
         String name = customer.getText().toString().trim();
         long amount = 0;
         try {
@@ -503,12 +521,23 @@ public class WidgetFormActivity extends Activity {
             Log.w(TAG, "form: save blocked, name or amount missing");
             android.widget.Toast.makeText(this,
                     "نام مشتری و مبلغ را کامل کن", android.widget.Toast.LENGTH_SHORT).show();
+            saving = false;
             return;
         }
-        JSONObject item = existing != null ? existing : new JSONObject();
+        // Re-read at save time: the row may have been hidden/deleted
+        // (or started its undo countdown) while this form was open.
+        JSONObject current = existing == null ? null
+                : WidgetStore.find(this, existing.optString("id"));
+        if (existing != null && (current == null || WidgetStore.isPending(current))) {
+            android.widget.Toast.makeText(this,
+                    "این سرویس دیگر در ویجت نیست", android.widget.Toast.LENGTH_SHORT).show();
+            finish();
+            return;
+        }
+        JSONObject item = current != null ? current : new JSONObject();
         try {
             if (existing == null) {
-                item.put("id", "s" + System.currentTimeMillis());
+                item.put("id", "s" + java.util.UUID.randomUUID().toString());
                 item.put("done", false);
                 item.put("recordId", "");
                 item.put("addedAt", System.currentTimeMillis());
@@ -521,8 +550,14 @@ public class WidgetFormActivity extends Activity {
             item.put("gross", amount);
             item.put("price", amount);
             WidgetStore.applyWaterCost(this, item);
-            item.put("day", day.getText().toString().trim());
-            item.put("dateIso", WidgetStore.resolveDay(day.getText().toString()));
+            String dayText = day.getText().toString().trim();
+            // Editing only the amount must not re-resolve a relative
+            // day ("فردا"/weekday) against today and move the record.
+            boolean dayUnchanged = current != null
+                    && dayText.equals(current.optString("day").trim())
+                    && !current.optString("dateIso").isEmpty();
+            item.put("day", dayText);
+            if (!dayUnchanged) item.put("dateIso", WidgetStore.resolveDay(dayText));
             item.put("description", description.getText().toString().trim());
         } catch (Exception e) {
             Log.e(TAG, "form: building service failed", e);

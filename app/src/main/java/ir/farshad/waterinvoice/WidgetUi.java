@@ -85,8 +85,6 @@ final class WidgetUi {
         return b;
     }
 
-    static void wrap(Activity a, View card) { wrap(a, card, 320); }
-
     /**
      * Compact dialog centred over the home screen, never full-width,
      * never stuck to the bottom. FrameLayout + explicit window

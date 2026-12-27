@@ -17,11 +17,27 @@ public class WidgetConfirmActivity extends Activity {
     private static final String TAG = "FarshadWidget";
 
     @Override
+    protected void onNewIntent(android.content.Intent intent) {
+        super.onNewIntent(intent);
+        // singleInstance: a second service tap must not reuse the
+        // previous service's dialog.
+        setIntent(intent);
+        recreate();
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         String id = getIntent().getStringExtra("serviceId");
         JSONObject item = id == null ? null : WidgetStore.find(this, id);
-        if (item == null) {
+        if (item != null && WidgetLogic.pendingExpired(
+                item.optString("pendingAction"), item.optLong("pendingUntil", 0),
+                System.currentTimeMillis())) {
+            if (WidgetStore.finalizeExpiredPending(this)) WidgetStore.refresh(this);
+            finish();
+            return;
+        }
+        if (item == null || WidgetStore.isPending(item) || !item.optBoolean("done")) {
             Log.w(TAG, "confirm dialog: service not found");
             finish();
             return;

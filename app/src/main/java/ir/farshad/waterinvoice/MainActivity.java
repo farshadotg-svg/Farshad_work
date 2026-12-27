@@ -170,10 +170,11 @@ public class MainActivity extends FragmentActivity {
             "var ops=[];try{ops=JSON.parse(AndroidBridge.getWidgetPending()||'[]')}catch(e){}" +
             "if(ops.length&&typeof records!=='undefined'){" +
             " ops.forEach(function(op){" +
+            "  if(!op.recordId)return;" +
             "  if(op.type==='remove'){records=records.filter(function(r){return r.id!==op.recordId})}" +
-            "  else{var item={classification:'دسته‌بندی نشده',id:op.recordId,customer:op.customer||'',phone:'',count:1,price:Number(op.price)||0,gross:(op.gross!=null?Number(op.gross)||0:Number(op.price)||0),grossPrice:(op.gross!=null?Number(op.gross)||0:Number(op.price)||0),waterCost:Number(op.waterCost)||0,source:op.source||'',date:op.dateIso||localISO(),description:op.description||'',paid:false,ignored:false,createdAt:Date.now(),updatedAt:Date.now()};" +
-            "   var ix=records.findIndex(function(r){return r.id===op.recordId});" +
-            "   if(ix>=0){item.createdAt=records[ix].createdAt;item.paid=records[ix].paid;item.classification=records[ix].classification||item.classification;records[ix]=item}else records.push(item)}" +
+            "  else{var old=null,ix=records.findIndex(function(r){return r.id===op.recordId});records=records.filter(function(r){if(r.id===op.recordId){if(!old)old=r;return false}return true});" +
+            "   var item={classification:(old&&old.classification)||'دسته‌بندی نشده',id:op.recordId,customer:op.customer||'',phone:(old&&old.phone)||'',count:(old&&old.count)||1,price:Number(op.price)||0,gross:(op.gross!=null?Number(op.gross)||0:Number(op.price)||0),grossPrice:(op.gross!=null?Number(op.gross)||0:Number(op.price)||0),waterCost:Number(op.waterCost)||0,source:op.source||'',date:op.dateIso||localISO(),description:op.description||'',paid:!!(old&&old.paid),ignored:!!(old&&old.ignored),createdAt:(old&&old.createdAt)||Date.now(),updatedAt:Date.now()};" +
+            "   records.splice(ix>=0?Math.min(ix,records.length):records.length,0,item)}" +
             " });" +
             " if(typeof persist==='function')persist();else localStorage.setItem('waterServiceLedger_v1',JSON.stringify(records));" +
             " AndroidBridge.clearWidgetPending();" +
@@ -1080,6 +1081,9 @@ public class MainActivity extends FragmentActivity {
                     android.app.AlarmManager alarms =
                             (android.app.AlarmManager) getSystemService(Context.ALARM_SERVICE);
                     if (alarms == null) return;
+                    // Parse/validate first: bad JSON must not wipe the
+                    // alarms that are already armed.
+                    org.json.JSONArray items = new org.json.JSONArray(json == null ? "[]" : json);
                     // Cancel previous reminder alarms (ids 9100..9299, multiple reminders).
                     for (int i = 0; i < 200; i++) {
                         Intent cancelIntent = new Intent(MainActivity.this, ReminderReceiver.class);
@@ -1089,7 +1093,6 @@ public class MainActivity extends FragmentActivity {
                                 MainActivity.this, 9100 + i, cancelIntent, flags);
                         if (existing != null) { alarms.cancel(existing); existing.cancel(); }
                     }
-                    org.json.JSONArray items = new org.json.JSONArray(json == null ? "[]" : json);
                     // Persist so ReminderReceiver can re-arm the alarms
                     // after a reboot (alarms do not survive BOOT_COMPLETED).
                     getSharedPreferences(ReminderReceiver.PREFS, Context.MODE_PRIVATE)
@@ -1103,7 +1106,8 @@ public class MainActivity extends FragmentActivity {
                     boolean canExact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S
                             || alarms.canScheduleExactAlarms();
                     for (int i = 0; i < items.length(); i++) {
-                        org.json.JSONObject item = items.getJSONObject(i);
+                        org.json.JSONObject item = items.optJSONObject(i);
+                        if (item == null) continue;
                         int id = item.optInt("id", 9100 + i);
                         long at = item.optLong("at", 0);
                         String text = item.optString("text", "یادآور");
