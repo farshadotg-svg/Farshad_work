@@ -145,8 +145,8 @@
     </LinearLayout>
 
 
-    <!-- Narrow only: gross/share stacked full-width rows (approved width
-         preview), shown instead of the side-by-side cards. -->
+    <!-- Narrow only: gross/share stacked one-line rows (v121):
+         label one side, amount the other; 30dp each + gaps = ~70dp. -->
     <LinearLayout
         android:id="@+id/widget_cards_stacked"
         android:layout_width="match_parent"
@@ -157,35 +157,32 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
+            android:layout_height="30dp"
             android:background="@drawable/widget_card"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="7dp">
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp">
 
-            <!-- Centred, one line, no «تومان» in tiles (v119) -->
             <TextView
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:gravity="center"
+                android:layout_weight="1"
                 android:maxLines="1"
                 android:text="کارکرد امروز"
-                android:textAlignment="center"
                 android:textColor="#B9B0D8"
                 android:textSize="11sp" />
 
             <TextView
                 android:id="@+id/widget_gross_narrow"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:autoSizeMaxTextSize="15sp"
                 android:autoSizeMinTextSize="11sp"
                 android:autoSizeStepGranularity="1sp"
                 android:autoSizeTextType="uniform"
-                android:gravity="center"
                 android:maxLines="1"
                 android:text="0"
-                android:textAlignment="center"
                 android:textColor="#E8C87A"
                 android:textSize="15sp"
                 android:textStyle="bold" />
@@ -193,36 +190,33 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="5dp"
+            android:layout_height="30dp"
+            android:layout_marginTop="4dp"
             android:background="@drawable/widget_card"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:padding="7dp">
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp">
 
-            <!-- Centred, one line, no «تومان» in tiles (v119) -->
             <TextView
-                android:layout_width="match_parent"
+                android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:gravity="center"
+                android:layout_weight="1"
                 android:maxLines="1"
                 android:text="سهم یک‌سوم تو"
-                android:textAlignment="center"
                 android:textColor="#B9B0D8"
                 android:textSize="11sp" />
 
             <TextView
                 android:id="@+id/widget_share_narrow"
-                android:layout_width="match_parent"
+                android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:autoSizeMaxTextSize="15sp"
                 android:autoSizeMinTextSize="11sp"
                 android:autoSizeStepGranularity="1sp"
                 android:autoSizeTextType="uniform"
-                android:gravity="center"
                 android:maxLines="1"
                 android:text="0"
-                android:textAlignment="center"
                 android:textColor="#E8C87A"
                 android:textSize="15sp"
                 android:textStyle="bold" />

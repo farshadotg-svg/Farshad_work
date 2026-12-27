@@ -193,9 +193,9 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
                 ? new int[]{H_CARDS, H_NEXT, H_GOAL, H_SUBTITLE}
                 : new int[]{H_CARDS, H_GOAL, H_NEXT, H_SUBTITLE};
         for (int sectionH : order) {
-            // Narrow tiles stack vertically (centred label over
-            // amount, no تومان): two tiles cost ~104dp.
-            int secH = (sectionH == H_CARDS && narrow) ? 104 : sectionH;
+            // Narrow tiles stack vertically (one-line label beside
+            // amount, no تومان): two one-line tiles cost ~70dp.
+            int secH = (sectionH == H_CARDS && narrow) ? 70 : sectionH;
             if (sectionH == H_NEXT && next.isEmpty()) continue;
             // Subtitle only as a caption to the cards in tall sizes; never
             // on its own in a short widget just because it is cheap.
@@ -203,7 +203,7 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
             if (sectionH == H_GOAL && !goalEnabled) continue;
             int used = H_BASE
                     + (showSubtitle ? H_SUBTITLE : 0)
-                    + (showCards ? (narrow ? 104 : H_CARDS) : 0)
+                    + (showCards ? (narrow ? 70 : H_CARDS) : 0)
                     + (showGoal ? H_GOAL : 0)
                     + (showNext ? H_NEXT : 0)
                     + secH;
@@ -216,7 +216,7 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
         }
         int usedFinal = H_BASE
                 + (showSubtitle ? H_SUBTITLE : 0)
-                + (showCards ? (narrow ? 104 : H_CARDS) : 0)
+                + (showCards ? (narrow ? 70 : H_CARDS) : 0)
                 + (showGoal ? H_GOAL : 0)
                 + (showNext ? H_NEXT : 0);
 
