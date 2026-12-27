@@ -57,8 +57,3 @@ afterEvaluate {
         finalizedBy('publishApkToRepo')
     }
 }
-
-
-
-
-// v125
