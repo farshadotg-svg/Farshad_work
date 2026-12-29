@@ -77,6 +77,112 @@ final class WidgetLogic {
         return Math.round(amount * pct / 100.0);
     }
 
+    // ---- Relative day label (v126 item 3) ----
+    // The label is DERIVED from the saved intended date (dateIso,
+    // Gregorian yyyy-MM-dd) against the current day on every repaint,
+    // never stored: a service entered for «فردا» reads «امروز» when
+    // that day arrives, then «دیروز», then its Jalali date. The saved
+    // record itself is never rewritten by the passage of time.
+
+    private static final String[] JALALI_MONTHS = {
+            "فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور",
+            "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"};
+
+    /** Parse yyyy-MM-dd into {y,m,d}, or null when malformed. */
+    static int[] parseIso(String iso) {
+        if (iso == null) return null;
+        String s = iso.trim();
+        if (s.length() != 10 || s.charAt(4) != '-' || s.charAt(7) != '-') return null;
+        try {
+            int y = Integer.parseInt(s.substring(0, 4));
+            int m = Integer.parseInt(s.substring(5, 7));
+            int d = Integer.parseInt(s.substring(8, 10));
+            if (y < 1900 || y > 2100 || m < 1 || m > 12 || d < 1 || d > 31) return null;
+            return new int[]{y, m, d};
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    /** Days since civil epoch (Howard Hinnant's algorithm). */
+    static long daysFromCivil(int y, int m, int d) {
+        int yy = m <= 2 ? y - 1 : y;
+        int era = (yy >= 0 ? yy : yy - 399) / 400;
+        int yoe = yy - era * 400;
+        int mp = (m + 9) % 12;
+        int doy = (153 * mp + 2) / 5 + d - 1;
+        int doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+        return era * 146097L + doe;
+    }
+
+    /** Gregorian -> Jalali {jy,jm,jd} (standard arithmetic conversion,
+     *  same family as WidgetStore.jalaliToGregorian, its inverse). */
+    static int[] gregorianToJalali(int gy, int gm, int gd) {
+        int[] gdm = {0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334};
+        int jy = gy <= 1600 ? 0 : 979;
+        int g = gy - (gy <= 1600 ? 621 : 1600);
+        int g2 = gm > 2 ? g + 1 : g;
+        int days = 365 * g + (g2 + 3) / 4 - (g2 + 99) / 100
+                + (g2 + 399) / 400 - 80 + gd + gdm[gm - 1];
+        jy += 33 * (days / 12053);
+        days %= 12053;
+        jy += 4 * (days / 1461);
+        days %= 1461;
+        if (days > 365) {
+            jy += (days - 1) / 365;
+            days = (days - 1) % 365;
+        }
+        int jm = days < 186 ? 1 + days / 31 : 7 + (days - 186) / 30;
+        int jd = 1 + (days < 186 ? days % 31 : (days - 186) % 30);
+        return new int[]{jy, jm, jd};
+    }
+
+    /**
+     * Label for a service date relative to today:
+     *   +2 پس‌فردا, +1 فردا, 0 امروز, -1 دیروز,
+     *   otherwise the Jalali date («12 دی», year added when it is not
+     *   the current Jalali year). English digits, like widget amounts.
+     * A missing/malformed dateIso (legacy rows) falls back to the
+     * stored raw day text, then to «امروز» -- the old behaviour.
+     */
+    static String relativeDayLabel(String dateIso, String todayIso, String fallbackDay) {
+        int[] date = parseIso(dateIso);
+        int[] today = parseIso(todayIso);
+        if (date == null || today == null) {
+            String f = fallbackDay == null ? "" : fallbackDay.trim();
+            return f.isEmpty() ? "امروز" : f;
+        }
+        long diff = daysFromCivil(date[0], date[1], date[2])
+                - daysFromCivil(today[0], today[1], today[2]);
+        if (diff == 2) return "پس‌فردا";
+        if (diff == 1) return "فردا";
+        if (diff == 0) return "امروز";
+        if (diff == -1) return "دیروز";
+        int[] j = gregorianToJalali(date[0], date[1], date[2]);
+        int[] jt = gregorianToJalali(today[0], today[1], today[2]);
+        String label = j[2] + " " + JALALI_MONTHS[j[1] - 1];
+        if (j[0] != jt[0]) label += " " + j[0];
+        return label;
+    }
+
+    // ---- Widget theme (v126 item 4) ----
+    // Mode: "light" | "dark" | "app" (follow the app day/night theme).
+    // Anything unrecognised means "app", the default.
+
+    static String normalizeWidgetThemeMode(String mode) {
+        if (mode == null) return "app";
+        String m = mode.trim().toLowerCase(java.util.Locale.US);
+        return ("light".equals(m) || "dark".equals(m)) ? m : "app";
+    }
+
+    /** Effective widget appearance: true = cream/gold light version. */
+    static boolean widgetIsLight(String mode, String appTheme) {
+        String m = normalizeWidgetThemeMode(mode);
+        if ("light".equals(m)) return true;
+        if ("dark".equals(m)) return false;
+        return appTheme != null && "light".equals(appTheme.trim().toLowerCase(java.util.Locale.US));
+    }
+
     /** English digits only; Persian and Arabic-Indic digits converted. */
     static String digitsOnly(String raw) {
         if (raw == null) return "";

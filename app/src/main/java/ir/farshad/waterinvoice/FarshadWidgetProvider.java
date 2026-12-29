@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetManager;
 import android.appwidget.AppWidgetProvider;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -68,6 +69,65 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
     public void onAppWidgetOptionsChanged(Context context, AppWidgetManager mgr, int id,
                                           Bundle options) {
         updateOne(context, mgr, id);
+    }
+
+    /**
+     * Widget theme (v126 item 4): manual light / manual dark /
+     * follow the app day/night theme (WidgetStore.widgetIsLight).
+     * Dark is the approved dark-purple/gold exactly as before;
+     * light is its cream/gold twin (same geometry, *_light
+     * drawables). Every colour/background is set on every update,
+     * both ways, so flipping the setting repaints cleanly.
+     * Row colours/backgrounds live in WidgetListService.
+     */
+    static void applyTheme(Context context, RemoteViews rv) {
+        boolean light = WidgetStore.widgetIsLight(context);
+        int title = light ? Color.rgb(59, 47, 26) : Color.WHITE;
+        int muted = light ? Color.rgb(138, 115, 80) : Color.rgb(185, 176, 216);
+        int gold = light ? Color.rgb(154, 107, 31) : Color.rgb(232, 200, 122);
+        int card = light ? R.drawable.widget_card_light : R.drawable.widget_card;
+        rv.setInt(R.id.widget_root, "setBackgroundResource",
+                light ? R.drawable.widget_bg_light : R.drawable.widget_bg);
+        rv.setInt(R.id.widget_logo, "setBackgroundResource",
+                light ? R.drawable.widget_logo_circle_light
+                        : R.drawable.widget_logo_circle);
+        rv.setTextColor(R.id.widget_logo, gold);
+        rv.setTextColor(R.id.widget_title, title);
+        rv.setTextColor(R.id.widget_plus,
+                light ? Color.rgb(185, 138, 62) : Color.rgb(232, 200, 122));
+        rv.setTextColor(R.id.widget_subtitle, muted);
+        rv.setInt(R.id.widget_card_gross, "setBackgroundResource", card);
+        rv.setInt(R.id.widget_card_share, "setBackgroundResource", card);
+        rv.setInt(R.id.widget_card_gross_narrow, "setBackgroundResource", card);
+        rv.setInt(R.id.widget_card_share_narrow, "setBackgroundResource", card);
+        rv.setTextColor(R.id.widget_gross_label, muted);
+        rv.setTextColor(R.id.widget_share_label, muted);
+        rv.setTextColor(R.id.widget_gross_label_narrow, muted);
+        rv.setTextColor(R.id.widget_share_label_narrow, muted);
+        rv.setTextColor(R.id.widget_gross, gold);
+        rv.setTextColor(R.id.widget_share, gold);
+        rv.setTextColor(R.id.widget_gross_narrow, gold);
+        rv.setTextColor(R.id.widget_share_narrow, gold);
+        // No setProgressDrawableResource exists; tint the bar
+        // instead (API 31+; older launchers keep the XML gold bar,
+        // whose track is merely faint on cream).
+        if (Build.VERSION.SDK_INT >= 31) {
+            rv.setColorStateList(R.id.widget_goal_bar, "setProgressTintList",
+                    android.content.res.ColorStateList.valueOf(
+                            light ? Color.rgb(199, 150, 73)
+                                    : Color.rgb(232, 200, 122)));
+            rv.setColorStateList(R.id.widget_goal_bar,
+                    "setProgressBackgroundTintList",
+                    android.content.res.ColorStateList.valueOf(
+                            light ? Color.argb(51, 185, 138, 62)
+                                    : Color.argb(51, 255, 255, 255)));
+        }
+        rv.setTextColor(R.id.widget_goal_text, muted);
+        rv.setTextColor(R.id.widget_goal_pct, gold);
+        rv.setInt(R.id.widget_next, "setBackgroundResource", card);
+        rv.setTextColor(R.id.widget_next, title);
+        rv.setTextColor(R.id.widget_empty, muted);
+        rv.setTextColor(R.id.widget_counter, gold);
     }
 
     static void updateOne(Context context, AppWidgetManager mgr, int widgetId) {
@@ -238,8 +298,11 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
         Intent svc = new Intent(context, WidgetListService.class);
         svc.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, widgetId);
         svc.putExtra("tier", narrow ? 0 : medium ? 1 : 2);
+        // Theme in the data URI too: flipping light/dark rebinds the
+        // row factory, so rows can never keep the old theme's colours.
         svc.setData(Uri.parse("farshad://list/" + widgetId + "/"
-                + (narrow ? 0 : medium ? 1 : 2)));
+                + (narrow ? 0 : medium ? 1 : 2) + "/"
+                + (WidgetStore.widgetIsLight(context) ? "light" : "dark")));
         rv.setRemoteAdapter(R.id.widget_list, svc);
         rv.setEmptyView(R.id.widget_list, R.id.widget_empty);
         // One mutable template; each row fills in serviceId/rowAction.
@@ -267,6 +330,7 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
                     android.util.TypedValue.COMPLEX_UNIT_DIP);
         }
 
+        applyTheme(context, rv);
         mgr.updateAppWidget(widgetId, rv);
       } catch (Exception e) {
         // Logged, not swallowed silently; a crashing provider can
@@ -279,6 +343,15 @@ public class FarshadWidgetProvider extends AppWidgetProvider {
     @Override
     public void onReceive(Context context, Intent intent) {
         super.onReceive(context, intent);
+        // Day rolled over (or timezone changed): repaint so relative
+        // day labels step پس‌فردا -> فردا -> امروز -> دیروز on time
+        // (v126 item 3). The 30-min updatePeriodMillis is the backstop
+        // if the launcher delays these broadcasts.
+        if (Intent.ACTION_DATE_CHANGED.equals(intent.getAction())
+                || Intent.ACTION_TIMEZONE_CHANGED.equals(intent.getAction())) {
+            WidgetStore.refresh(context);
+            return;
+        }
         if (ACTION_EXPIRE.equals(intent.getAction())) {
             // Backup alarm (1s tick or expiry; see WidgetStore): the
             // primary engine is PendingTimerService's Handler, this

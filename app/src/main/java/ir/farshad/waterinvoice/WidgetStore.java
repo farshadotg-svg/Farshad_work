@@ -32,6 +32,16 @@ public final class WidgetStore {
     public static final String KEY_TIMING_ENABLED = "farshad_widget_timing_enabled";
     public static final String KEY_TIMING_HOURS = "farshad_widget_timing_hours";
     public static final String KEY_SOURCES = "farshad_water_sources_v1";
+    /** Widget theme mode (v126 item 4): "light" | "dark" | "app"
+     *  (follow the app day/night theme). Default "app". Pushed by the
+     *  app via AndroidBridge.setWidgetTheme(mode, appTheme); the app
+     *  keeps the choice in localStorage 'farshad-widget-theme'. */
+    public static final String KEY_WIDGET_THEME = "farshad_widget_theme";
+    /** Last app day/night theme pushed by the app: "light" | "dark"
+     *  (localStorage 'water-accounting-theme-mode'). Default "dark"
+     *  = unknown yet, so the approved dark widget shows unchanged
+     *  until the app first pushes its real theme. */
+    public static final String KEY_APP_THEME = "farshad_app_theme";
     public static final String[] DEFAULT_SOURCES = {"نیروگاه", "ملارد", "حامد", "حسین"};
 
     private WidgetStore() {}
@@ -844,6 +854,61 @@ public final class WidgetStore {
         return todayIso().equals(doneDay);
     }
 
+    // ---- Widget theme (v126 item 4) ----
+
+    public static String widgetThemeMode(Context c) {
+        return WidgetLogic.normalizeWidgetThemeMode(
+                prefs(c).getString(KEY_WIDGET_THEME, "app"));
+    }
+
+    public static String appTheme(Context c) {
+        String t = prefs(c).getString(KEY_APP_THEME, "dark");
+        return "light".equals(t) ? "light" : "dark";
+    }
+
+    /** Effective appearance: true = cream/gold light, false = the
+     *  approved dark-purple/gold. Read on every repaint, so a theme
+     *  change only needs a refresh() to show. */
+    public static boolean widgetIsLight(Context c) {
+        return WidgetLogic.widgetIsLight(widgetThemeMode(c), appTheme(c));
+    }
+
+    /**
+     * Store the widget theme choice + current app theme (either may
+     * be null/empty = keep the stored value) and repaint if the
+     * effective appearance flipped. Called from
+     * AndroidBridge.setWidgetTheme on setting/app-theme change and
+     * re-pushed by MainActivity on every resume, so follow-app can
+     * never drift from the app theme for long.
+     */
+    public static void setWidgetTheme(Context c, String mode, String appTheme) {
+        boolean wasLight = widgetIsLight(c);
+        SharedPreferences.Editor e = prefs(c).edit();
+        if (mode != null && !mode.trim().isEmpty()) {
+            e.putString(KEY_WIDGET_THEME,
+                    WidgetLogic.normalizeWidgetThemeMode(mode));
+        }
+        if (appTheme != null && !appTheme.trim().isEmpty()) {
+            e.putString(KEY_APP_THEME,
+                    "light".equals(appTheme.trim().toLowerCase(Locale.US))
+                            ? "light" : "dark");
+        }
+        e.commit();
+        if (widgetIsLight(c) != wasLight) refresh(c);
+    }
+
+    /**
+     * Day label shown for a service, derived from its saved intended
+     * date (dateIso) against today on every repaint (v126 item 3):
+     * پس‌فردا -> فردا -> امروز -> دیروز -> Jalali date. The stored
+     * record (day/dateIso) is never rewritten by this.
+     */
+    public static String dayLabel(JSONObject o) {
+        if (o == null) return "امروز";
+        return WidgetLogic.relativeDayLabel(
+                o.optString("dateIso"), todayIso(), o.optString("day"));
+    }
+
     public static String todayIso() {
         return new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Calendar.getInstance().getTime());
     }
@@ -855,6 +920,10 @@ public final class WidgetStore {
         if (s.isEmpty() || s.contains("امروز")) return iso(cal);
         if (s.contains("پس") && s.contains("فردا")) { cal.add(Calendar.DAY_OF_YEAR, 2); return iso(cal); }
         if (s.contains("فردا")) { cal.add(Calendar.DAY_OF_YEAR, 1); return iso(cal); }
+        // v126: the derived label can read «دیروز» in the edit form;
+        // it must resolve back to yesterday, never to today.
+        if (s.contains("پریروز")) { cal.add(Calendar.DAY_OF_YEAR, -2); return iso(cal); }
+        if (s.contains("دیروز")) { cal.add(Calendar.DAY_OF_YEAR, -1); return iso(cal); }
         // Longest first: "شنبه" is a substring of یکشنبه/دوشنبه/
         // سه‌شنبه/چهارشنبه/پنجشنبه, so checking it first resolved
         // every weekday to Saturday.

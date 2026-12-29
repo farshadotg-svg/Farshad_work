@@ -64,6 +64,9 @@
                 <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
                 <action android:name="ir.farshad.waterinvoice.WIDGET_TICK" />
                 <action android:name="ir.farshad.waterinvoice.WIDGET_EXPIRE" />
+                <!-- Relative day labels step at midnight (v126) -->
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
             <meta-data android:name="android.appwidget.provider"
                 android:resource="@xml/widget_farshad_info" />

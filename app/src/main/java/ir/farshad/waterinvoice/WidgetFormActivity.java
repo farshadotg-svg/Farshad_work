@@ -40,6 +40,10 @@ public class WidgetFormActivity extends Activity {
     private String[] sources = WidgetStore.DEFAULT_SOURCES.clone();
     private String editId = "";
     private boolean saving = false;
+    /** Day text as shown when the edit form opened (the derived
+     *  relative label, v126 item 3). Saving with this text untouched
+     *  keeps the stored intended dateIso exactly. */
+    private String initialDayText = "";
 
     @Override
     protected void onNewIntent(android.content.Intent intent) {
@@ -163,7 +167,11 @@ public class WidgetFormActivity extends Activity {
             long p = existing.has("gross") ? existing.optLong("gross")
                     : existing.optLong("price") + existing.optLong("waterCost");
             price.setText(p > 0 ? String.format(Locale.US, "%,d", p) : "");
-            day.setText(existing.optString("day"));
+            // Show the derived label for the saved date (v126 item 3),
+            // not the stale typed text: a service entered as «فردا»
+            // reads «امروز» here once that day has arrived.
+            initialDayText = WidgetStore.dayLabel(existing);
+            day.setText(initialDayText);
             description.setText(existing.optString("description"));
         }
         updateSummary();
@@ -610,8 +618,12 @@ public class WidgetFormActivity extends Activity {
             String dayText = day.getText().toString().trim();
             // Editing only the amount must not re-resolve a relative
             // day ("فردا"/weekday) against today and move the record.
+            // Untouched = the derived label shown on open (v126) or
+            // the originally typed text; either keeps dateIso as the
+            // intended actual date.
             boolean dayUnchanged = current != null
-                    && dayText.equals(current.optString("day").trim())
+                    && (dayText.equals(initialDayText)
+                        || dayText.equals(current.optString("day").trim()))
                     && !current.optString("dateIso").isEmpty();
             item.put("day", dayText);
             if (!dayUnchanged) item.put("dateIso", WidgetStore.resolveDay(dayText));

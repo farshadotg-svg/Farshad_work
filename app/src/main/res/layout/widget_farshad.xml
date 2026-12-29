@@ -3,6 +3,7 @@
      FarshadWidgetProvider shows/hides subtitle/cards/goal/next and adds as
      many row RemoteViews as fit the current size (2x2 .. 4x4). -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_bg"
@@ -70,6 +71,7 @@
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:id="@+id/widget_card_gross"
             android:layout_marginEnd="4dp"
             android:layout_weight="1"
             android:background="@drawable/widget_card"
@@ -83,6 +85,7 @@
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:maxLines="1"
+                android:id="@+id/widget_gross_label"
                 android:text="کارکرد امروز"
                 android:textAlignment="center"
                 android:textColor="#B9B0D8"
@@ -108,6 +111,7 @@
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
+            android:id="@+id/widget_card_share"
             android:layout_marginStart="4dp"
             android:layout_weight="1"
             android:background="@drawable/widget_card"
@@ -121,6 +125,7 @@
                 android:layout_height="wrap_content"
                 android:gravity="center"
                 android:maxLines="1"
+                android:id="@+id/widget_share_label"
                 android:text="سهم یک‌سوم تو"
                 android:textAlignment="center"
                 android:textColor="#B9B0D8"
@@ -157,6 +162,7 @@
 
         <LinearLayout
             android:layout_width="match_parent"
+            android:id="@+id/widget_card_gross_narrow"
             android:layout_height="30dp"
             android:background="@drawable/widget_card"
             android:gravity="center_vertical"
@@ -169,6 +175,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:maxLines="1"
+                android:id="@+id/widget_gross_label_narrow"
                 android:text="کارکرد امروز"
                 android:textColor="#B9B0D8"
                 android:textSize="11sp" />
@@ -190,6 +197,7 @@
 
         <LinearLayout
             android:layout_width="match_parent"
+            android:id="@+id/widget_card_share_narrow"
             android:layout_height="30dp"
             android:layout_marginTop="4dp"
             android:background="@drawable/widget_card"
@@ -203,6 +211,7 @@
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
                 android:maxLines="1"
+                android:id="@+id/widget_share_label_narrow"
                 android:text="سهم یک‌سوم تو"
                 android:textColor="#B9B0D8"
                 android:textSize="11sp" />

@@ -101,6 +101,44 @@ public final class WidgetLogicTest {
         eq(54, WidgetLogic.listHeightDp(4, 54, 20), "list at least one row");
         eq(108, WidgetLogic.listHeightDp(2, 54, 0), "unknown available = content");
 
+        // Relative day label (v126 item 3): derived from dateIso vs
+        // today, so the same saved record relabels as days pass.
+        // Anchor: 2026-12-30 = 9 Dey 1405.
+        eq("پس‌فردا", WidgetLogic.relativeDayLabel("2027-01-01", "2026-12-30", "فردا"), "label +2");
+        eq("فردا", WidgetLogic.relativeDayLabel("2026-12-31", "2026-12-30", ""), "label +1");
+        eq("امروز", WidgetLogic.relativeDayLabel("2026-12-30", "2026-12-30", "فردا"), "label 0 (entered as فردا yesterday)");
+        eq("دیروز", WidgetLogic.relativeDayLabel("2026-12-29", "2026-12-30", "امروز"), "label -1");
+        eq("7 دی", WidgetLogic.relativeDayLabel("2026-12-28", "2026-12-30", ""), "label -2 jalali");
+        eq("12 دی", WidgetLogic.relativeDayLabel("2027-01-02", "2026-12-30", ""), "label +3 jalali");
+        // Month/year boundaries: 2026-03-21 = 1 Farvardin 1405.
+        eq("امروز", WidgetLogic.relativeDayLabel("2026-03-21", "2026-03-21", ""), "nowruz today");
+        eq("29 اسفند 1404", WidgetLogic.relativeDayLabel("2026-03-20", "2026-03-23", ""), "prev jalali year shown");
+        eq("5 فروردین 1406", WidgetLogic.relativeDayLabel("2027-03-25", "2026-12-30", ""), "next jalali year shown");
+        // Leap-year February and a 31-day month edge.
+        eq("فردا", WidgetLogic.relativeDayLabel("2028-02-29", "2028-02-28", ""), "leap day +1");
+        eq("دیروز", WidgetLogic.relativeDayLabel("2026-12-31", "2027-01-01", ""), "gregorian year edge -1");
+        // Legacy/malformed dateIso: stored raw day, else امروز.
+        eq("فردا", WidgetLogic.relativeDayLabel("", "2026-12-30", "فردا"), "legacy raw day");
+        eq("امروز", WidgetLogic.relativeDayLabel(null, "2026-12-30", ""), "no date no day");
+        eq("امروز", WidgetLogic.relativeDayLabel("garbage", "2026-12-30", null), "malformed date");
+
+        // Gregorian -> Jalali anchors.
+        eq(1405, WidgetLogic.gregorianToJalali(2026, 12, 30)[0], "jalali year anchor");
+        eq(10, WidgetLogic.gregorianToJalali(2026, 12, 30)[1], "jalali month anchor (Dey)");
+        eq(9, WidgetLogic.gregorianToJalali(2026, 12, 30)[2], "jalali day anchor");
+        eq(1, WidgetLogic.gregorianToJalali(2026, 3, 21)[2], "nowruz 1405 day");
+        eq(1404, WidgetLogic.gregorianToJalali(2026, 3, 20)[0], "last day of 1404");
+
+        // Widget theme resolution (v126 item 4).
+        eq(1, WidgetLogic.widgetIsLight("light", "dark") ? 1 : 0, "manual light wins");
+        eq(0, WidgetLogic.widgetIsLight("dark", "light") ? 1 : 0, "manual dark wins");
+        eq(1, WidgetLogic.widgetIsLight("app", "light") ? 1 : 0, "follow app light");
+        eq(0, WidgetLogic.widgetIsLight("app", "dark") ? 1 : 0, "follow app dark");
+        eq(0, WidgetLogic.widgetIsLight(null, null) ? 1 : 0, "default app, unknown app theme = dark");
+        eq(0, WidgetLogic.widgetIsLight("bogus", "dark") ? 1 : 0, "bogus mode = follow app");
+        eq("app", WidgetLogic.normalizeWidgetThemeMode(""), "empty mode = app");
+        eq("light", WidgetLogic.normalizeWidgetThemeMode(" Light "), "mode trimmed/lowered");
+
         System.out.println("WidgetLogicTest: " + checks + " checks passed");
     }
 }

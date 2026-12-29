@@ -93,14 +93,27 @@ public class WidgetListService extends RemoteViewsService {
                     tier == 2 ? R.layout.widget_row : R.layout.widget_row_narrow);
             boolean done = o.optBoolean("done");
             String id = o.optString("id");
+            // Theme read on every bind (v126 item 4): dark = approved
+            // dark-purple/gold unchanged, light = cream/gold twin.
+            boolean light = WidgetStore.widgetIsLight(context);
+            int nameColor = light ? Color.rgb(59, 47, 26) : Color.WHITE;
+            int subColor = light ? Color.rgb(138, 115, 80)
+                    : Color.rgb(185, 176, 216);
+            int goldColor = light ? Color.rgb(154, 107, 31)
+                    : Color.rgb(232, 200, 122);
+            rv.setInt(R.id.row_card, "setBackgroundResource",
+                    light ? R.drawable.widget_card_light
+                            : R.drawable.widget_card);
+            // Day label derived from the saved dateIso vs today on
+            // every repaint (v126 item 3), never the raw stored text:
+            // پس‌فردا -> فردا -> امروز -> دیروز -> Jalali date.
+            String dayLabel = WidgetStore.dayLabel(o);
 
             rv.setTextViewText(R.id.row_name, o.optString("customer"));
             if (tier == 2) {
                 String sub = o.optString("source");
-                String day = o.optString("day");
                 rv.setTextViewText(R.id.row_sub,
-                        (sub.isEmpty() ? "" : sub + " · ")
-                                + (day.isEmpty() ? "امروز" : day));
+                        (sub.isEmpty() ? "" : sub + " · ") + dayLabel);
                 rv.setTextViewText(R.id.row_price, WidgetStore.en(o.optLong("price")));
                 rv.setTextViewText(R.id.row_share,
                         WidgetStore.en(WidgetStore.shareOf(context, o.optLong("price"))));
@@ -111,23 +124,26 @@ public class WidgetListService extends RemoteViewsService {
             } else {
                 // Narrow preview: prices hidden, name + source · day.
                 String src = o.optString("source");
-                String d = o.optString("day");
                 rv.setTextViewText(R.id.row_sub,
-                        (src.isEmpty() ? "" : src + " · ")
-                                + (d.isEmpty() ? "امروز" : d));
+                        (src.isEmpty() ? "" : src + " · ") + dayLabel);
             }
             rv.setTextViewText(R.id.row_tick, done ? "✓" : "");
             rv.setInt(R.id.row_tick, "setBackgroundResource",
-                    done ? R.drawable.widget_tick_done : R.drawable.widget_tick_empty);
+                    done ? (light ? R.drawable.widget_tick_done_light
+                                  : R.drawable.widget_tick_done)
+                         : (light ? R.drawable.widget_tick_empty_light
+                                  : R.drawable.widget_tick_empty));
+            rv.setTextColor(R.id.row_tick,
+                    light ? Color.rgb(58, 42, 8) : Color.rgb(36, 26, 69));
             // Solid colours always (v119): done rows used alpha-faded
             // text, which read as shadowed/double-printed amounts
             // under the name during and after the timer. The gold
             // tick alone marks a service done.
-            rv.setTextColor(R.id.row_name, Color.WHITE);
-            rv.setTextColor(R.id.row_sub, Color.rgb(185, 176, 216));
+            rv.setTextColor(R.id.row_name, nameColor);
+            rv.setTextColor(R.id.row_sub, subColor);
             if (tier == 2) {
-                rv.setTextColor(R.id.row_price, Color.rgb(232, 200, 122));
-                rv.setTextColor(R.id.row_share, Color.rgb(185, 176, 216));
+                rv.setTextColor(R.id.row_price, goldColor);
+                rv.setTextColor(R.id.row_share, subColor);
             }
 
             Intent tick = new Intent();
@@ -176,13 +192,26 @@ public class WidgetListService extends RemoteViewsService {
                     pending ? android.view.View.GONE : android.view.View.VISIBLE);
             rv.setViewVisibility(R.id.row_pending,
                     pending ? android.view.View.VISIBLE : android.view.View.GONE);
+            // Pending overlay follows the theme too, set on every
+            // bind like everything else (recycled row views).
+            int pendingGold = light ? Color.rgb(140, 104, 43)
+                    : Color.rgb(232, 200, 122);
+            rv.setInt(R.id.row_pending, "setBackgroundResource",
+                    light ? R.drawable.widget_pending_bg_light
+                            : R.drawable.widget_pending_bg);
+            rv.setTextColor(R.id.row_pending_text, pendingGold);
+            rv.setTextColor(R.id.row_timer, pendingGold);
+            rv.setTextColor(R.id.row_undo, pendingGold);
+            rv.setInt(R.id.row_undo, "setBackgroundResource",
+                    light ? R.drawable.widget_undo_pill_light
+                            : R.drawable.widget_undo_pill);
             rv.setTextViewText(R.id.row_timer, String.valueOf(count));
             // Bitmap only on the pending row: attaching it to every row
             // would bloat each RemoteViews parcel (~83KB/row) and slow
             // the per-second repaint. A recycled normal row keeps the
             // old ring, but its overlay is GONE, so it never shows.
             if (pending) rv.setImageViewBitmap(R.id.row_timer_ring,
-                    timerRing(WidgetStore.pendingFraction(o)));
+                    timerRing(WidgetStore.pendingFraction(o), light));
             // Short texts exactly, every size (v119): the long
             // sentences were squeezed/clipped, above all narrow.
             rv.setTextViewText(R.id.row_pending_text,
@@ -207,33 +236,37 @@ public class WidgetListService extends RemoteViewsService {
         // moves smoothly while the number steps once a second.
         // 96px is the 36dp timer at ~2.7x density; the old 144px
         // bitmap bloated every repaint parcel for no visible gain.
-        private static final Bitmap[] RINGS = new Bitmap[81];
+        // One cache per theme (v126): [0]=dark, [1]=light.
+        private static final Bitmap[][] RINGS = new Bitmap[2][81];
 
-        private static Bitmap timerRing(float fraction) {
+        private static Bitmap timerRing(float fraction, boolean light) {
             int step = Math.max(0, Math.min(80, Math.round(fraction * 80f)));
-            Bitmap cached = RINGS[step];
+            Bitmap cached = RINGS[light ? 1 : 0][step];
             if (cached != null) return cached;
             int size = 96;
             Bitmap bmp = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888);
             Canvas canvas = new Canvas(bmp);
             Paint fill = new Paint(Paint.ANTI_ALIAS_FLAG);
-            fill.setColor(Color.argb(255, 30, 20, 64));
+            fill.setColor(light ? Color.rgb(255, 243, 214)
+                    : Color.argb(255, 30, 20, 64));
             canvas.drawCircle(size / 2f, size / 2f, size / 2f - 1f, fill);
             float stroke = 7f;
             RectF arc = new RectF(stroke, stroke, size - stroke, size - stroke);
             Paint track = new Paint(Paint.ANTI_ALIAS_FLAG);
             track.setStyle(Paint.Style.STROKE);
             track.setStrokeWidth(stroke);
-            track.setColor(Color.argb(64, 232, 200, 122));
+            track.setColor(light ? Color.argb(64, 199, 150, 73)
+                    : Color.argb(64, 232, 200, 122));
             canvas.drawArc(arc, 0f, 360f, false, track);
             Paint progress = new Paint(Paint.ANTI_ALIAS_FLAG);
             progress.setStyle(Paint.Style.STROKE);
             progress.setStrokeWidth(stroke);
             progress.setStrokeCap(Paint.Cap.ROUND);
-            progress.setColor(Color.rgb(232, 200, 122));
+            progress.setColor(light ? Color.rgb(199, 150, 73)
+                    : Color.rgb(232, 200, 122));
             // Sweep is exactly proportional to elapsed 1..10s.
             canvas.drawArc(arc, -90f, step * 4.5f, false, progress);
-            RINGS[step] = bmp;
+            RINGS[light ? 1 : 0][step] = bmp;
             return bmp;
         }
     }

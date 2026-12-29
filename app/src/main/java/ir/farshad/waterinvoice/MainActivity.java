@@ -187,6 +187,15 @@ public class MainActivity extends FragmentActivity {
             "if(AndroidBridge.setWidgetState)AndroidBridge.setWidgetState(goal||0,pct);" +
             "if(AndroidBridge.setDailyGoalEnabled)AndroidBridge.setDailyGoalEnabled(!(typeof featDailyGoalOn==='function')||featDailyGoalOn());" +
             "if(AndroidBridge.setWidgetTiming&&typeof widgetTimingOn==='function')AndroidBridge.setWidgetTiming(widgetTimingOn(),widgetTimingHours());" +
+            // Widget theme (v126 item 4): choice in localStorage
+            // 'farshad-widget-theme' (app|light|dark, default app =
+            // follow app), app theme in 'water-accounting-theme-mode'.
+            // Re-pushed on every resume so follow-app stays in sync
+            // even if the setting UI only writes localStorage.
+            "if(AndroidBridge.setWidgetTheme){var wt='app',at='dark';" +
+            " try{wt=localStorage.getItem('farshad-widget-theme')||'app'}catch(e){}" +
+            " try{at=localStorage.getItem('water-accounting-theme-mode')||((document.body&&document.body.classList.contains('light'))?'light':'dark')}catch(e){}" +
+            " AndroidBridge.setWidgetTheme(wt,at);}" +
             "}catch(e){}})();";
         webView.post(() -> webView.evaluateJavascript(script, null));
     }
@@ -924,6 +933,18 @@ public class MainActivity extends FragmentActivity {
 
         @JavascriptInterface public void setWidgetTiming(boolean enabled, int hours) {
             WidgetStore.setTiming(MainActivity.this, enabled, hours);
+        }
+
+        /**
+         * Widget theme (v126 item 4). mode: "app" (follow the app
+         * day/night theme, default) | "light" | "dark";
+         * appTheme: current app theme "light" | "dark".
+         * App side: keep the choice in localStorage
+         * 'farshad-widget-theme' and call this on change and on
+         * app-theme change for an instant widget repaint.
+         */
+        @JavascriptInterface public void setWidgetTheme(String mode, String appTheme) {
+            WidgetStore.setWidgetTheme(MainActivity.this, mode, appTheme);
         }
 
         @JavascriptInterface public void setWaterSources(String json) {
